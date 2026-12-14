@@ -546,16 +546,20 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
    stack), sized by both width and height so the whole slide — cards,
    English word + pinyin/zhuyin, helper line, then the blue caption bar
    below them — fits one screen even in a shorter in-app browser. */
-.story-stage{padding:38px 12px 12px}
-.story-counter{top:14px;right:12px;font-size:13px;padding:4px 11px}
+.story-stage{padding:14px 12px 12px}
+/* the "Word x of 8" badge sits in normal flow in its own row above the
+   cards (under the progress bar), so it can never overlap the picture
+   or character card on any slide, however short the screen is */
+.story-counter{position:relative;top:auto;right:auto;align-self:flex-end;flex:0 0 auto;
+  margin:0 0 4px;font-size:13px;line-height:1.25;padding:3px 11px}
 .story-content{width:100%;min-width:0;min-height:0;flex:1 1 auto;
   overflow:hidden;justify-content:center;gap:2px}
 .story-word{flex:0 0 auto;width:100%;max-width:540px;flex-wrap:nowrap;
   gap:clamp(6px,2vw,12px);padding:2px}
-.story-pic,.story-char{flex:0 1 auto;width:min(31vw,20dvh,154px);height:auto;
+.story-pic,.story-char{flex:0 1 auto;width:min(29.5vw,19dvh,150px);height:auto;
   aspect-ratio:1/1;border-radius:clamp(20px,6vw,34px)}
-.story-pic{font-size:min(19vw,12.5dvh,96px)}
-.story-char{font-size:min(19vw,12.5dvh,94px)}
+.story-pic{font-size:min(18vw,12dvh,94px)}
+.story-char{font-size:min(18vw,12dvh,92px)}
 .story-char.two-char{font-size:min(13vw,8.8dvh,66px)}
 .story-pic .dots.big i{width:min(7.5vw,4.8dvh,30px);height:min(7.5vw,4.8dvh,30px)}
 .story-equals{flex:0 0 auto;font-size:clamp(22px,6vw,32px)}
@@ -585,8 +589,8 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
   .story-skip{padding:10px 8px;min-height:50px}
 }
 @media (max-height:640px){
-  .story-stage{padding-top:34px}
-  .story-pic,.story-char{width:min(30vw,18.5dvh,140px)}
+  .story-stage{padding-top:13px}
+  .story-pic,.story-char{width:min(28.5vw,17.5dvh,136px)}
   .story-caption{font-size:14.5px;padding:8px 12px}
   .story-controls{margin-top:8px}
   .story-ctl{width:40px;height:40px}
