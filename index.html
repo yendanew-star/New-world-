@@ -1159,7 +1159,7 @@ button{min-height:40px}
       </div>
     </div>
     <div class="cat-grid" id="catGrid"></div>
-    <p class="home-note">Start with Level 1 — every adventure begins with a story, and the words grow a little harder each level. <span class="zh">從第一關開始，慢慢挑戰更難的字！</span></p>
+    <p class="home-note">Start with Page 1 — every adventure begins with a story, and the words grow a little harder each page. <span class="zh">從第一頁開始，慢慢挑戰更難的字！</span></p>
   </main>
 
   <!-- STORY INTRO -->
@@ -1296,7 +1296,7 @@ button{min-height:40px}
 <div class="panel-backdrop" id="panelBackdrop">
   <div class="panel" role="dialog" aria-label="For parents">
     <h2>For Parents<span class="zh">給爸媽</span></h2>
-    <p class="panel-sub">Each adventure starts with a short English story that introduces every word and picture before the game begins. In the game the question never shows the Chinese character, and pinyin under the choices stays hidden until the sound hint. Words go from simple strokes to harder ones, level by level.</p>
+    <p class="panel-sub">Each adventure starts with a short English story that introduces every word and picture before the game begins. In the game the question never shows the Chinese character, and pinyin under the choices stays hidden until the sound hint. Words go from simple strokes to harder ones, page by page.</p>
 
     <div class="setting-row">
       <div><div class="s-label">Sound &amp; voice</div><div class="s-desc">English guidance, Mandarin words, cheers</div></div>
@@ -1696,8 +1696,8 @@ function renderHome(){
     for(var s=0;s<cat.words.length;s++) stars += starSVG(s<earned);
     var btn = document.createElement("button");
     btn.className = "cat-card"; btn.style.setProperty("--cat", cat.color);
-    btn.setAttribute("aria-label","Play "+cat.en+", level "+(i+1));
-    btn.innerHTML = '<span class="cat-level">Level '+(i+1)+'</span>'
+    btn.setAttribute("aria-label","Play "+cat.en+", page "+(i+1));
+    btn.innerHTML = '<span class="cat-level">Page '+(i+1)+'</span>'
       + '<span class="cat-icon" aria-hidden="true">'+cat.icon+'</span>'
       + '<span class="cat-en">'+cat.en+'</span>'
       + '<span class="cat-zh zh">'+cat.zh+'</span>'
