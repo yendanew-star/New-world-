@@ -1224,6 +1224,20 @@ button{min-height:40px}
 .review-grid.count-20 .ri-pinyin{font-size:clamp(9.5px,calc(1.65*var(--u)),12px);line-height:1.22}
 .review-grid.count-20 .ri-en{font-size:clamp(9px,calc(1.6*var(--u)),11.5px);
   line-height:1.16;min-height:1.16em}
+
+/* long single English words (chrysanthemum, strawberry) shrink + wrap */
+.review-item.long-en .ri-en{font-size:clamp(8.5px,calc(1.45*var(--u)),10.5px);overflow-wrap:anywhere}
+.story-recap-item.long-en .sr-en{font-size:clamp(8px,calc(1.35*var(--u)),10px);overflow-wrap:anywhere}
+/* ---------- three-character words (二十四, 長頸鹿, 冰淇淋...) ----------
+   shrink a step further so they never clip in tiles or cards */
+.opt.three-char .opt-char{font-size:clamp(24px,min(8vw,calc(6.4*var(--u))),46px);white-space:nowrap}
+.story-char.three-char{font-size:min(10.5vw,calc(7.2*var(--u)),54px);white-space:nowrap}
+.stage-char.three-char{font-size:clamp(46px,14.5vw,86px);white-space:nowrap}
+.story-recap-item.three-char .sr-char{font-size:clamp(12.5px,calc(2.7*var(--u)),20px);white-space:nowrap}
+.story-recap.count-20 .three-char .sr-char{font-size:clamp(11px,calc(2.3*var(--u)),17px)}
+.review-item.three-char .ri-char{font-size:clamp(13.5px,calc(2.9*var(--u)),22px);white-space:nowrap}
+.review-grid.count-15 .three-char .ri-char{font-size:clamp(12.5px,calc(2.7*var(--u)),20px)}
+.review-grid.count-20 .three-char .ri-char{font-size:clamp(11.5px,calc(2.4*var(--u)),18px)}
 </style>
 </head>
 <body>
@@ -1412,7 +1426,7 @@ button{min-height:40px}
 <div class="panel-backdrop" id="panelBackdrop">
   <div class="panel" role="dialog" aria-label="For parents">
     <h2>For Parents<span class="zh">給爸媽</span></h2>
-    <p class="panel-sub">Use the L1 / L2 / L3 buttons at the top to switch levels: L1 has 6 pages of 10 words, L2 has 8 pages of 15 words, and L3 has 10 pages of 20 words. Higher levels keep the earlier words and add new ones. Each adventure starts with a short English story that introduces every word and picture before the game begins. In the game the question never shows the Chinese character, and pinyin under the choices stays hidden until the sound hint.</p>
+    <p class="panel-sub">Use the L1 / L2 / L3 buttons at the top to switch levels: L1 has 6 pages of 10 words (60 words), L2 has 8 pages of 15 words (120 new words), and L3 has 10 pages of 20 words (200 new words) — 380 words in all. Every level teaches completely different words, so finishing L1, then L2, then L3 covers the common words young children learn first. The only word that returns is 十 (ten), which comes back in L3 Numbers as the start of place value: 十, 百, 千, 萬, 億, 兆. Each adventure starts with a short English story that introduces every word and picture before the game begins. In the game the question never shows the Chinese character, and pinyin under the choices stays hidden until the sound hint.</p>
 
     <div class="setting-row">
       <div><div class="s-label">Sound &amp; voice</div><div class="s-desc">English guidance, Mandarin words, cheers</div></div>
@@ -1610,203 +1624,411 @@ var STORY_LINES = {
   ]
 };
 
-/* ================= L2 / L3 extra words =================
-   Cumulative levels: L1 = the 6 pages above x 10 words.
-   L2 = those 6 pages grown to 15 words + Colors + Actions (8 x 15).
-   L3 = those 8 pages grown to 20 words + Weather + School (10 x 20).
-   Each extra word is a tuple:
+/* ================= L2 / L3: all-new words =================
+   Three levels, no repeated words: L1 = 6 pages x 10 = 60 words.
+   L2 = 8 pages x 15 = 120 brand-new words (none from L1).
+   L3 = 10 pages x 20 = 200 brand-new words (none from L1 or L2),
+   with one deliberate exception: 十 returns in L3 Numbers as the
+   place-value anchor (十, 百, 千, 萬, 億, 兆). Total: 380 words.
+   Each word is a tuple:
    [zh, en, pinyin, zhuyin, picture, spoken hint, story line]
    Numbers use the Arabic numeral as the picture, like L1. */
-var EXTRA_L2 = {
-  numbers:[
-    ["十一","eleven","shíyī","ㄕˊㄧ",11,"Look — it's the number 11!","Eleven stones sparkled beyond the treasure gate."],
-    ["十二","twelve","shí'èr","ㄕˊㄦˋ",12,"Look — it's the number 12!","Twelve stones crossed a bubbling brook."],
-    ["十三","thirteen","shísān","ㄕˊㄙㄢ",13,"Look — it's the number 13!","Thirteen stones circled a sleepy turtle."],
-    ["十四","fourteen","shísì","ㄕˊㄙˋ",14,"Look — it's the number 14!","Fourteen stones led to a picnic blanket."],
-    ["十五","fifteen","shíwǔ","ㄕˊㄨˇ",15,"Look — it's the number 15!","Fifteen stones reached Panda's cozy tree house."]
-  ],
-  animals:[
-    ["虎","tiger","hǔ","ㄏㄨˇ","🐯","It has orange stripes and roars!","A tiger with orange stripes gave a friendly roar."],
-    ["鹿","deer","lù","ㄌㄨˋ","🦌","It has antlers and tiptoes through the forest!","A gentle deer tiptoed between the trees."],
-    ["蛙","frog","wā","ㄨㄚ","🐸","It hops and says ribbit!","A green frog hopped from leaf to leaf. Ribbit!"],
-    ["熊","bear","xióng","ㄒㄩㄥˊ","🐻","It is big, furry, and loves honey!","A big bear sniffed for sweet honey."],
-    ["蟲","bug","chóng","ㄔㄨㄥˊ","🐛","A tiny creeping creature with many legs!","A tiny bug wiggled along a leaf."]
-  ],
-  body:[
-    ["眉","eyebrow","méi","ㄇㄟˊ","🤨","It sits above your eye!","Panda raised one eyebrow. Surprise!"],
-    ["舌","tongue","shé","ㄕㄜˊ","👅","You taste yummy food with it!","Panda stuck out its tongue to taste a berry."],
-    ["指","finger","zhǐ","ㄓˇ","👆","You point with it!","Panda pointed one finger at the stars."],
-    ["肩","shoulder","jiān","ㄐㄧㄢ","🧍","It is between your neck and arm — shrug it!","Panda shrugged its shoulders up and down."],
-    ["腿","leg","tuǐ","ㄊㄨㄟˇ","🦵","You kick a ball with it!","Panda kicked a ball with its leg."]
-  ],
-  plants:[
-    ["月","moon","yuè","ㄩㄝˋ","🌙","It glows in the night sky!","The moon glowed softly over the garden."],
-    ["河","river","hé","ㄏㄜˊ","🏞️","Water flows along it!","A river sparkled as it flowed past the garden."],
-    ["海","sea","hǎi","ㄏㄞˇ","🌊","It is big, blue, and full of waves!","Far away, the sea rolled with blue waves."],
-    ["星","star","xīng","ㄒㄧㄥ","⭐","It twinkles in the night sky!","One star twinkled above the tallest tree."],
-    ["林","forest","lín","ㄌㄧㄣˊ","🌲","Many trees grow together there!","Panda peeked into a cool, green forest."]
-  ],
-  food:[
-    ["湯","soup","tāng","ㄊㄤ","🍲","Warm and yummy in a bowl — sip it!","Panda sipped warm soup from a big bowl."],
-    ["包子","bun","bāozi","ㄅㄠ˙ㄗ","🥟","A soft steamed bun with yummy filling!","A fluffy bun steamed in the basket."],
-    ["餅乾","cookie","bǐnggān","ㄅㄧㄥˇㄍㄢ","🍪","Crunchy, sweet, and round!","Panda nibbled a crunchy cookie."],
-    ["香蕉","banana","xiāngjiāo","ㄒㄧㄤㄐㄧㄠ","🍌","A yellow fruit you peel!","Panda peeled a yellow banana."],
-    ["鹽","salt","yán","ㄧㄢˊ","🧂","A tiny sprinkle makes food tasty!","Panda sprinkled a tiny pinch of salt."]
-  ],
-  family:[
-    ["伯伯","Dad's older brother","bóbo","ㄅㄛˊ˙ㄅㄛ","👨‍🦳","Dad's older brother!","Dad's older brother arrived with a warm smile."],
-    ["姑姑","Dad's sister","gūgu","ㄍㄨ˙ㄍㄨ","👩‍🦳","Dad's sister!","Dad's sister brought a basket of fruit."],
-    ["舅舅","Mom's brother","jiùjiu","ㄐㄧㄡˋ˙ㄐㄧㄡ","🧔‍♂️","Mom's brother!","Mom's brother told a very funny joke."],
-    ["表哥","older boy cousin","biǎogē","ㄅㄧㄠˇㄍㄜ","🧑","Your older boy cousin!","Older boy cousin taught Panda a new game."],
-    ["表姐","older girl cousin","biǎojiě","ㄅㄧㄠˇㄐㄧㄝˇ","👩‍🦰","Your older girl cousin!","Older girl cousin braided a flower crown."]
-  ],
-  colors:[
-    ["白","white","bái","ㄅㄞˊ","⚪","Like fresh snow!","Panda painted a white cloud."],
-    ["黑","black","hēi","ㄏㄟ","⚫","Like the night sky!","Panda drew a black night sky."],
-    ["紅","red","hóng","ㄏㄨㄥˊ","🔴","Like a shiny apple!","Panda splashed bright red on the paper."],
-    ["黃","yellow","huáng","ㄏㄨㄤˊ","🟡","Like the sunny sun!","A yellow sun smiled from the corner."],
-    ["藍","blue","lán","ㄌㄢˊ","🔵","Like the deep sea!","Panda painted blue waves below."],
-    ["綠","green","lǜ","ㄌㄩˋ","🟢","Like fresh grass!","Green grass grew along the bottom."],
-    ["紫","purple","zǐ","ㄗˇ","🟣","Like juicy grapes!","Panda dotted purple grapes on a vine."],
-    ["灰","gray","huī","ㄏㄨㄟ","🩶","Like a soft rain cloud!","A gray cloud drifted across the top."],
-    ["橘色","orange","júsè","ㄐㄩˊㄙㄜˋ","🍊","Like a juicy orange!","Panda squeezed orange paint onto a pumpkin."],
-    ["棕","brown","zōng","ㄗㄨㄥ","🟤","Like a tree trunk!","Panda painted a brown tree trunk."],
-    ["金","gold","jīn","ㄐㄧㄣ","🥇","Shiny like a winner's medal!","Gold sparkles twinkled around the sun."],
-    ["銀","silver","yín","ㄧㄣˊ","🥈","Shiny like the moon!","Silver stars shimmered in the sky."],
-    ["粉紅","pink","fěnhóng","ㄈㄣˇㄏㄨㄥˊ","🩷","Soft like cherry blossoms!","Pink blossoms floated over the garden."],
-    ["彩虹","rainbow","cǎihóng","ㄘㄞˇㄏㄨㄥˊ","🌈","Colors arch across the sky after rain!","A rainbow arched over Panda's painting."],
-    ["顏色","color","yánsè","ㄧㄢˊㄙㄜˋ","🎨","Red, blue, and green are each one!","Panda mixed every color on the palette."]
-  ],
-  actions:[
-    ["走","walk","zǒu","ㄗㄡˇ","🚶","Move step by step!","Panda decided to walk to the park."],
-    ["坐","sit","zuò","ㄗㄨㄛˋ","🪑","Rest on a chair!","Panda can sit on the bench."],
-    ["站","stand","zhàn","ㄓㄢˋ","🧍","Up on your feet!","Panda can stand tall like a tree."],
-    ["吃","eat","chī","ㄔ","🍽️","Yummy food goes in your mouth!","Panda can eat a crunchy apple."],
-    ["喝","drink","hē","ㄏㄜ","🥤","Sip some water!","Panda can drink cool water."],
-    ["看","look","kàn","ㄎㄢˋ","👀","Use your eyes!","Panda can look at the rainbow."],
-    ["聽","listen","tīng","ㄊㄧㄥ","🎧","Use your ears!","Panda can listen to the birds sing."],
-    ["說","speak","shuō","ㄕㄨㄛ","🗣️","Words come out of your mouth!","Panda can speak in a friendly voice."],
-    ["笑","laugh","xiào","ㄒㄧㄠˋ","😄","Ha ha ha!","Panda can laugh at a funny joke."],
-    ["哭","cry","kū","ㄎㄨ","😢","Tears roll down!","Panda might cry when it feels sad."],
-    ["跑","run","pǎo","ㄆㄠˇ","🏃","Fast, fast, fast!","Panda can run around the track."],
-    ["跳","jump","tiào","ㄊㄧㄠˋ","🤸","Up into the air!","Panda can jump over a puddle."],
-    ["睡","sleep","shuì","ㄕㄨㄟˋ","😴","Close your eyes and rest!","Panda can sleep under a cozy blanket."],
-    ["拍手","clap","pāishǒu","ㄆㄞㄕㄡˇ","👏","Put your hands together — clap clap!","Panda can clap to the music."],
-    ["揮手","wave","huīshǒu","ㄏㄨㄟㄕㄡˇ","👋","Move your hand to say hello!","Panda can wave hello to friends."]
-  ]
-};
-var EXTRA_L3 = {
-  numbers:[
-    ["十六","sixteen","shíliù","ㄕˊㄌㄧㄡˋ",16,"Look — it's the number 16!","Sixteen stones twinkled in the morning light."],
-    ["十七","seventeen","shíqī","ㄕˊㄑㄧ",17,"Look — it's the number 17!","Seventeen stones hopped over tiny puddles."],
-    ["十八","eighteen","shíbā","ㄕˊㄅㄚ",18,"Look — it's the number 18!","Eighteen stones wound through tall bamboo."],
-    ["十九","nineteen","shíjiǔ","ㄕˊㄐㄧㄡˇ",19,"Look — it's the number 19!","Nineteen stones climbed toward a rainbow."],
-    ["二十","twenty","èrshí","ㄦˋㄕˊ",20,"Look — it's the number 20!","Twenty stones reached the top of Adventure Hill!"]
-  ],
-  animals:[
-    ["猴","monkey","hóu","ㄏㄡˊ","🐵","It swings from trees and loves bananas!","A monkey swung from branch to branch."],
-    ["象","elephant","xiàng","ㄒㄧㄤˋ","🐘","It is huge and sprays water with its trunk!","An elephant sprayed water with its long trunk."],
-    ["獅","lion","shī","ㄕ","🦁","It has a big mane and roars!","A lion shook its big, fluffy mane."],
-    ["蝶","butterfly","dié","ㄉㄧㄝˊ","🦋","It flutters with colorful wings!","A butterfly fluttered over the flowers."],
-    ["雞","chicken","jī","ㄐㄧ","🐔","It clucks and lays eggs!","A chicken clucked and pecked at seeds."]
-  ],
-  body:[
-    ["手臂","arm","shǒubì","ㄕㄡˇㄅㄧˋ","💪","You lift and hug with it!","Panda flexed its arm like a strong hero."],
-    ["肚子","tummy","dùzi","ㄉㄨˋ˙ㄗ","👕","It rumbles when you are hungry!","Panda's tummy rumbled. Time for a snack!"],
-    ["脖子","neck","bózi","ㄅㄛˊ˙ㄗ","🧣","A scarf wraps around it!","Panda wrapped a scarf around its neck."],
-    ["膝蓋","knee","xīgài","ㄒㄧㄍㄞˋ","🩹","It bends in the middle of your leg!","Panda bent its knee and took a bow."],
-    ["頭髮","hair","tóufa","ㄊㄡˊ˙ㄈㄚ","👩‍🦰","It grows on your head — brush it!","Panda brushed the hair on its head until it shone."]
-  ],
-  plants:[
-    ["土","soil","tǔ","ㄊㄨˇ","🪴","Plants grow in it!","Panda patted the soft soil around a seed."],
-    ["石","stone","shí","ㄕˊ","🪨","It is hard and gray!","A smooth stone sat beside the path."],
-    ["田","field","tián","ㄊㄧㄢˊ","🌾","Rice and vegetables grow there!","A green field stretched toward the hills."],
-    ["湖","lake","hú","ㄏㄨˊ","🪷","Calm water where lotus flowers float!","A calm lake mirrored the blue sky."],
-    ["島","island","dǎo","ㄉㄠˇ","🏝️","Land with water all around it!","A tiny island sat in the middle of the sea."]
-  ],
-  food:[
-    ["葡萄","grapes","pútao","ㄆㄨˊ˙ㄊㄠ","🍇","Round purple fruit in a bunch!","Juicy grapes hung in a purple bunch."],
-    ["西瓜","watermelon","xīguā","ㄒㄧㄍㄨㄚ","🍉","Big, green outside and red inside!","Panda shared a sweet slice of watermelon."],
-    ["漢堡","hamburger","hànbǎo","ㄏㄢˋㄅㄠˇ","🍔","A bun with yummy layers inside!","A hamburger stacked up tall and yummy."],
-    ["披薩","pizza","pīsà","ㄆㄧㄙㄚˋ","🍕","A cheesy triangle slice!","Panda pulled a cheesy slice of pizza."],
-    ["冰棒","popsicle","bīngbàng","ㄅㄧㄥㄅㄤˋ","🍦","A cold, sweet treat on a stick!","Panda licked a cold, sweet popsicle."]
-  ],
-  family:[
-    ["寶寶","baby","bǎobao","ㄅㄠˇ˙ㄅㄠ","👶🏻","A tiny little one who giggles!","The baby giggled and kicked tiny feet."],
-    ["兒童","child","értóng","ㄦˊㄊㄨㄥˊ","🧒🏻","A young kid, just like you!","A child ran in to play with Panda."],
-    ["家人","family","jiārén","ㄐㄧㄚㄖㄣˊ","👨‍👩‍👧","The people who love you at home!","Panda's family gathered for a big hug."],
-    ["朋友","friend","péngyou","ㄆㄥˊ˙ㄧㄡ","🧑‍🤝‍🧑","Someone you play and share with!","Panda's friend brought a ball to share."],
-    ["鄰居","neighbor","línjū","ㄌㄧㄣˊㄐㄩ","🏡","Someone who lives next door!","A friendly neighbor waved from next door."]
-  ],
-  colors:[
-    ["青色","teal","qīngsè","ㄑㄧㄥㄙㄜˋ","🩵","Blue and green together!","Panda brushed teal water into the pond."],
-    ["草綠","grass green","cǎolǜ","ㄘㄠˇㄌㄩˋ","🌿","The green of fresh grass!","Grass-green leaves rustled in the breeze."],
-    ["桃色","peach pink","táosè","ㄊㄠˊㄙㄜˋ","🍑","Soft pink like a peach!","A peach-pink sunset glowed behind the hills."],
-    ["米色","beige","mǐsè","ㄇㄧˇㄙㄜˋ","🍞","Pale like warm bread!","Panda painted a beige sandy path."],
-    ["透明","clear","tòumíng","ㄊㄡˋㄇㄧㄥˊ","🫧","You can see right through it!","Clear, transparent bubbles floated upward."]
-  ],
-  actions:[
-    ["游泳","swim","yóuyǒng","ㄧㄡˊㄩㄥˇ","🏊","Splash and paddle in water!","Panda can swim across the pool."],
-    ["唱歌","sing","chànggē","ㄔㄤˋㄍㄜ","🎤","Make music with your voice!","Panda can sing a happy song."],
-    ["跳舞","dance","tiàowǔ","ㄊㄧㄠˋㄨˇ","💃","Move your body to music!","Panda can dance and twirl."],
-    ["畫畫","draw","huàhuà","ㄏㄨㄚˋㄏㄨㄚˋ","🎨","Make a picture with crayons!","Panda can draw a sunny house."],
-    ["讀書","read","dúshū","ㄉㄨˊㄕㄨ","📖","Look at words in a book!","Panda can read a bedtime story."]
-  ],
-  weather:[
-    ["雨","rain","yǔ","ㄩˇ","🌧️","Water falls from clouds!","Rain pattered on Panda's umbrella."],
-    ["雪","snow","xuě","ㄒㄩㄝˇ","❄️","White flakes fall in winter!","Snow covered the ground in white."],
-    ["風","wind","fēng","ㄈㄥ","🌬️","It whooshes and moves the trees!","Wind whooshed through the tall trees."],
-    ["雲","cloud","yún","ㄩㄣˊ","☁️","Fluffy and white in the sky!","A fluffy cloud drifted overhead."],
-    ["電","lightning","diàn","ㄉㄧㄢˋ","⚡","A bright flash in a storm!","Lightning flashed across the dark sky."],
-    ["冰","ice","bīng","ㄅㄧㄥ","🧊","Frozen water, cold and hard!","Ice sparkled on the frozen pond."],
-    ["冷","cold","lěng","ㄌㄥˇ","🥶","Brr! You need a coat!","Panda shivered. Brr, it felt cold!"],
-    ["熱","hot","rè","ㄖㄜˋ","🥵","You sweat and want shade!","Panda fanned itself. Phew, it felt hot!"],
-    ["晴","sunny","qíng","ㄑㄧㄥˊ","☀️","The sun shines bright!","It was sunny, so Panda wore sunglasses."],
-    ["陰","cloudy","yīn","ㄧㄣ","🌥️","Clouds cover the sun!","It turned cloudy, and the sun hid away."],
-    ["雷","thunder","léi","ㄌㄟˊ","⛈️","Boom! A loud storm sound!","Thunder boomed. Boom, boom!"],
-    ["霧","fog","wù","ㄨˋ","🌫️","Misty air you can hardly see through!","Fog wrapped the hills in soft mist."],
-    ["涼","cool","liáng","ㄌㄧㄤˊ","🍃","A little cold, just right!","A cool breeze tickled Panda's ears."],
-    ["暖","warm","nuǎn","ㄋㄨㄢˇ","🌤️","Cozy like sunshine on your face!","Warm sunshine hugged Panda's cheeks."],
-    ["乾","dry","gān","ㄍㄢ","🏜️","No water at all!","The dry ground cracked under the sun."],
-    ["濕","wet","shī","ㄕ","💦","Covered in water!","Panda's feet got wet in the puddle."],
-    ["春天","spring","chūntiān","ㄔㄨㄣㄊㄧㄢ","🌸","Flowers bloom and birds sing!","In spring, flowers bloomed everywhere."],
-    ["夏天","summer","xiàtiān","ㄒㄧㄚˋㄊㄧㄢ","🏖️","Hot days for swimming!","In summer, Panda splashed at the beach."],
-    ["秋天","autumn","qiūtiān","ㄑㄧㄡㄊㄧㄢ","🍂","Leaves turn orange and fall!","In autumn, leaves floated down."],
-    ["冬天","winter","dōngtiān","ㄉㄨㄥㄊㄧㄢ","⛄","Cold days with snow!","In winter, Panda built a snowman."]
-  ],
-  school:[
-    ["門","door","mén","ㄇㄣˊ","🚪","You open it to go in!","Panda opened the door and peeked inside."],
-    ["尺","ruler","chǐ","ㄔˇ","📏","It measures how long things are!","Panda measured the desk with a ruler."],
-    ["書","book","shū","ㄕㄨ","📚","Pages with stories inside!","Panda opened a book full of pictures."],
-    ["筆","pen","bǐ","ㄅㄧˇ","🖊️","You write with it!","Panda wrote its name with a pen."],
-    ["紙","paper","zhǐ","ㄓˇ","📄","You draw and write on it!","Panda folded a sheet of paper."],
-    ["窗","window","chuāng","ㄔㄨㄤ","🪟","You look outside through it!","Sunlight streamed through the window."],
-    ["桌子","desk","zhuōzi","ㄗㄨㄛ˙ㄗ","🍽️","You put your book on it!","Panda put a book on the desk."],
-    ["椅子","chair","yǐzi","ㄧˇ˙ㄗ","🪑","You sit on it!","Panda pulled out a chair and sat down."],
-    ["書包","schoolbag","shūbāo","ㄕㄨㄅㄠ","🎒","Carry your books on your back!","Panda packed its schoolbag for class."],
-    ["鉛筆","pencil","qiānbǐ","ㄑㄧㄢㄅㄧˇ","✏️","You draw and write with it — sharpen it!","Panda sharpened a yellow pencil."],
-    ["橡皮","eraser","xiàngpí","ㄒㄧㄤˋㄆㄧˊ","🧽","It rubs out pencil marks!","An eraser rubbed out the wobbly line."],
-    ["剪刀","scissors","jiǎndāo","ㄐㄧㄢˇㄉㄠ","✂️","Snip, snip — they cut paper!","Scissors snipped the paper. Snip, snip!"],
-    ["老師","teacher","lǎoshī","ㄌㄠˇㄕ","👩‍🏫","She helps you learn at school!","The teacher smiled and said good morning."],
-    ["學生","student","xuéshēng","ㄒㄩㄝˊㄕㄥ","🧑‍🎓","A kid who learns at school!","Every student raised a hand."],
-    ["同學","classmate","tóngxué","ㄊㄨㄥˊㄒㄩㄝˊ","🧑‍🤝‍🧑","A friend in your class!","Panda shared crayons with a classmate."],
-    ["學校","school","xuéxiào","ㄒㄩㄝˊㄒㄧㄠˋ","🏫","The place where you learn!","Panda walked into school with a smile."],
-    ["教室","classroom","jiàoshì","ㄐㄧㄠˋㄕˋ","🧑‍🏫","The room where your class learns!","The classroom buzzed with happy voices."],
-    ["黑板","blackboard","hēibǎn","ㄏㄟㄅㄢˇ","⬛","The teacher writes on it!","Words appeared on the blackboard."],
-    ["作業","homework","zuòyè","ㄗㄨㄛˋㄧㄝˋ","📝","Schoolwork you do at home!","Panda finished its homework before dinner."],
-    ["玩具","toy","wánjù","ㄨㄢˊㄐㄩˋ","🧸","Something fun to play with!","Panda shared a toy at playtime."]
-  ]
-};
-var NEW_CAT_META = {
-  colors:{ en:"Colors", zh:"顏色", icon:"🌈", color:"#f15bb5",
-    opening:"Panda found a box of rainbow paints! Let's splash, mix, and meet the colors." },
-  actions:{ en:"Actions", zh:"動作", icon:"🏃", color:"#00a896",
-    opening:"Panda is full of energy today! Let's move, play, and meet the action words." },
-  weather:{ en:"Weather", zh:"天氣", icon:"⛈️", color:"#3a86ff",
-    opening:"Panda looked out the window all year long. Let's watch the sky and meet the weather words!" },
-  school:{ en:"School", zh:"學校", icon:"🎒", color:"#fb8500",
-    opening:"Panda packed a schoolbag and headed to class. Let's look around and meet the school words!" }
-};
+var LEVEL2_DEFS = [
+ { id:"numbers", en:"Numbers", zh:"數字", icon:"🔢", color:"#ff7a59",
+   opening:"Panda found a longer treasure path with bigger counting stones. Let's count all the way to one hundred!",
+   tuples:[
+    ["十一", "eleven", "shíyī", "ㄕˊㄧ", 11, "Look — it's the number 11!", "Eleven stepping stones sparkled on Panda's new path."],
+    ["十八", "eighteen", "shíbā", "ㄕˊㄅㄚ", 18, "Look — it's the number 18!", "Eighteen stones hopped over tiny puddles."],
+    ["二十四", "twenty-four", "èrshísì", "ㄦˋㄕˊㄙˋ", 24, "Look — it's the number 24!", "Twenty-four stones wound through tall bamboo."],
+    ["三十一", "thirty-one", "sānshíyī", "ㄙㄢㄕˊㄧ", 31, "Look — it's the number 31!", "Thirty-one stones circled a sleepy turtle."],
+    ["三十七", "thirty-seven", "sānshíqī", "ㄙㄢㄕˊㄑㄧ", 37, "Look — it's the number 37!", "Thirty-seven stones led to a picnic blanket."],
+    ["四十四", "forty-four", "sìshísì", "ㄙˋㄕˊㄙˋ", 44, "Look — it's the number 44!", "Forty-four stones climbed a sunny hill."],
+    ["五十", "fifty", "wǔshí", "ㄨˇㄕˊ", 50, "Look — it's the number 50!", "Fifty stones crossed a bubbling brook."],
+    ["五十七", "fifty-seven", "wǔshíqī", "ㄨˇㄕˊㄑㄧ", 57, "Look — it's the number 57!", "Fifty-seven stones twinkled under a rainbow."],
+    ["六十三", "sixty-three", "liùshísān", "ㄌㄧㄡˋㄕˊㄙㄢ", 63, "Look — it's the number 63!", "Sixty-three stones zigzagged past a waterfall."],
+    ["七十", "seventy", "qīshí", "ㄑㄧㄕˊ", 70, "Look — it's the number 70!", "Seventy stones curved around a big tree."],
+    ["七十六", "seventy-six", "qīshíliù", "ㄑㄧㄕˊㄌㄧㄡˋ", 76, "Look — it's the number 76!", "Seventy-six stones sparkled in morning light."],
+    ["八十三", "eighty-three", "bāshísān", "ㄅㄚㄕˊㄙㄢ", 83, "Look — it's the number 83!", "Eighty-three stones led through a flower field."],
+    ["八十九", "eighty-nine", "bāshíjiǔ", "ㄅㄚㄕˊㄐㄧㄡˇ", 89, "Look — it's the number 89!", "Eighty-nine stones climbed toward the clouds."],
+    ["九十六", "ninety-six", "jiǔshíliù", "ㄐㄧㄡˇㄕˊㄌㄧㄡˋ", 96, "Look — it's the number 96!", "Ninety-six stones glowed in the sunset."],
+    ["一百", "one hundred", "yìbǎi", "ㄧˋㄅㄞˇ", 100, "Look — it's the number 100!", "One hundred stones reached the treasure gate. We made it!"]
+   ]},
+ { id:"animals", en:"Animals", zh:"動物", icon:"🐼", color:"#2fbf71",
+   opening:"Panda went back to the farm and the pond to meet fifteen brand-new animals!",
+   tuples:[
+    ["虎", "tiger", "hǔ", "ㄏㄨˇ", "🐯", "It has orange stripes and roars!", "A tiger with orange stripes gave a friendly roar."],
+    ["鹿", "deer", "lù", "ㄌㄨˋ", "🦌", "It has antlers and tiptoes through the forest!", "A gentle deer tiptoed between the trees."],
+    ["蛙", "frog", "wā", "ㄨㄚ", "🐸", "It hops and says ribbit!", "A green frog hopped from leaf to leaf. Ribbit!"],
+    ["熊", "bear", "xióng", "ㄒㄩㄥˊ", "🐻", "It is big, furry, and loves honey!", "A big bear sniffed for sweet honey."],
+    ["蟲", "bug", "chóng", "ㄔㄨㄥˊ", "🐛", "A tiny creeping creature with many legs!", "A tiny bug wiggled along a leaf."],
+    ["猴", "monkey", "hóu", "ㄏㄡˊ", "🐵", "It swings from trees and loves bananas!", "A monkey swung from branch to branch."],
+    ["象", "elephant", "xiàng", "ㄒㄧㄤˋ", "🐘", "It is huge and sprays water with its trunk!", "An elephant sprayed water with its long trunk."],
+    ["獅", "lion", "shī", "ㄕ", "🦁", "It has a big mane and roars!", "A lion shook its big, fluffy mane."],
+    ["蝶", "butterfly", "dié", "ㄉㄧㄝˊ", "🦋", "It flutters with colorful wings!", "A butterfly fluttered over the flowers."],
+    ["雞", "chicken", "jī", "ㄐㄧ", "🐔", "It clucks and lays eggs!", "A chicken clucked and pecked at seeds."],
+    ["鵝", "goose", "é", "ㄜˊ", "🪿", "It honks and waddles!", "A goose honked and waddled to the pond."],
+    ["蛇", "snake", "shé", "ㄕㄜˊ", "🐍", "It slithers and hisses!", "A snake slithered through the grass. Sss!"],
+    ["龜", "turtle", "guī", "ㄍㄨㄟ", "🐢", "It carries its house on its back!", "A turtle carried its shell house everywhere."],
+    ["蝦", "shrimp", "xiā", "ㄒㄧㄚ", "🦐", "A pink sea creature that curls up!", "A shrimp curled its pink tail and swam."],
+    ["蟹", "crab", "xiè", "ㄒㄧㄝˋ", "🦀", "It walks sideways and snaps its claws!", "A crab walked sideways, snapping its claws."]
+   ]},
+ { id:"body", en:"My Body", zh:"身體", icon:"✋", color:"#4a90e2",
+   opening:"Panda is learning more body words today. Wiggle, point, and shrug along!",
+   tuples:[
+    ["眉", "eyebrow", "méi", "ㄇㄟˊ", "🤨", "It sits above your eye!", "Panda raised one eyebrow. Surprise!"],
+    ["舌", "tongue", "shé", "ㄕㄜˊ", "👅", "You taste yummy food with it!", "Panda stuck out its tongue to taste a berry."],
+    ["指", "finger", "zhǐ", "ㄓˇ", "👆", "You point with it!", "Panda pointed one finger at the stars."],
+    ["肩", "shoulder", "jiān", "ㄐㄧㄢ", "🧍", "It is between your neck and arm — shrug it!", "Panda shrugged its shoulders up and down."],
+    ["腿", "leg", "tuǐ", "ㄊㄨㄟˇ", "🦵", "You kick a ball with it!", "Panda kicked a ball with its leg."],
+    ["背", "back", "bèi", "ㄅㄟˋ", "🧍‍♂️", "Your backpack rests on it!", "Panda carried a backpack on its back."],
+    ["胸", "chest", "xiōng", "ㄒㄩㄥ", "🫁", "It rises when you take a deep breath!", "Panda puffed out its chest and breathed deeply."],
+    ["腰", "waist", "yāo", "ㄧㄠ", "👖", "A belt goes around it!", "Panda tied a belt around its waist."],
+    ["膝", "knee", "xī", "ㄒㄧ", "🦿", "It bends in the middle of your leg!", "Panda bent its knee and took a bow."],
+    ["肘", "elbow", "zhǒu", "ㄓㄡˇ", "💪", "It bends in the middle of your arm!", "Panda bent its elbow and flexed."],
+    ["腕", "wrist", "wàn", "ㄨㄢˋ", "⌚", "A watch goes around it!", "Panda wore a watch on its wrist."],
+    ["頸", "neck", "jǐng", "ㄐㄧㄥˇ", "🧣", "A scarf wraps around it!", "Panda wrapped a scarf around its neck."],
+    ["喉", "throat", "hóu", "ㄏㄡˊ", "🗣️", "Your voice comes through it!", "Panda cleared its throat and sang."],
+    ["唇", "lips", "chún", "ㄔㄨㄣˊ", "💋", "You smile and kiss with them!", "Panda puckered its lips for a kiss."],
+    ["頰", "cheek", "jiá", "ㄐㄧㄚˊ", "😊", "It turns pink when you blush!", "Panda's cheek turned pink with a smile."]
+   ]},
+ { id:"plants", en:"Plants & Nature", zh:"植物", icon:"🌸", color:"#e85a9e",
+   opening:"Panda explored rivers, seas, and forests. Let's see what nature shows us today!",
+   tuples:[
+    ["月", "moon", "yuè", "ㄩㄝˋ", "🌙", "It glows in the night sky!", "The moon glowed softly over the garden."],
+    ["河", "river", "hé", "ㄏㄜˊ", "🏞️", "Water flows along it!", "A river sparkled as it flowed past the garden."],
+    ["海", "sea", "hǎi", "ㄏㄞˇ", "🌊", "It is big, blue, and full of waves!", "Far away, the sea rolled with blue waves."],
+    ["星", "star", "xīng", "ㄒㄧㄥ", "⭐", "It twinkles in the night sky!", "One star twinkled above the tallest tree."],
+    ["林", "forest", "lín", "ㄌㄧㄣˊ", "🌲", "Many trees grow together there!", "Panda peeked into a cool, green forest."],
+    ["土", "soil", "tǔ", "ㄊㄨˇ", "🪴", "Plants grow in it!", "Panda patted the soft soil around a seed."],
+    ["石", "stone", "shí", "ㄕˊ", "🪨", "It is hard and gray!", "A smooth stone sat beside the path."],
+    ["田", "field", "tián", "ㄊㄧㄢˊ", "🌾", "Rice and vegetables grow there!", "A green field stretched toward the hills."],
+    ["湖", "lake", "hú", "ㄏㄨˊ", "🪷", "Calm water where lotus flowers float!", "A calm lake mirrored the blue sky."],
+    ["島", "island", "dǎo", "ㄉㄠˇ", "🏝️", "Land with water all around it!", "A tiny island sat in the middle of the sea."],
+    ["樹", "tree", "shù", "ㄕㄨˋ", "🌳", "Birds sit in its branches!", "A tall tree stretched its branches to the sky."],
+    ["泉", "spring", "quán", "ㄑㄩㄢˊ", "⛲", "Water bubbles up from the ground!", "A spring bubbled up, cool and clear."],
+    ["溪", "stream", "xī", "ㄒㄧ", "💦", "A small river that trickles along!", "A stream trickled over smooth stones."],
+    ["沙", "sand", "shā", "ㄕㄚ", "🏖️", "Tiny grains at the beach!", "Panda built a castle in the sand."],
+    ["火", "fire", "huǒ", "ㄏㄨㄛˇ", "🔥", "It is hot and glows orange!", "A campfire crackled and glowed orange."]
+   ]},
+ { id:"food", en:"Yummy Food", zh:"食物", icon:"🍚", color:"#f39c2c",
+   opening:"Snack time again — with fifteen new yummy foods to discover!",
+   tuples:[
+    ["湯", "soup", "tāng", "ㄊㄤ", "🍲", "Warm and yummy in a bowl — sip it!", "Panda sipped warm soup from a big bowl."],
+    ["包子", "bun", "bāozi", "ㄅㄠ˙ㄗ", "🥟", "A soft steamed bun with yummy filling!", "A fluffy bun steamed in the basket."],
+    ["餅乾", "cookie", "bǐnggān", "ㄅㄧㄥˇㄍㄢ", "🍪", "Crunchy, sweet, and round!", "Panda nibbled a crunchy cookie."],
+    ["香蕉", "banana", "xiāngjiāo", "ㄒㄧㄤㄐㄧㄠ", "🍌", "A yellow fruit you peel!", "Panda peeled a yellow banana."],
+    ["鹽", "salt", "yán", "ㄧㄢˊ", "🧂", "A tiny sprinkle makes food tasty!", "Panda sprinkled a tiny pinch of salt."],
+    ["葡萄", "grapes", "pútao", "ㄆㄨˊ˙ㄊㄠ", "🍇", "Round purple fruit in a bunch!", "Juicy grapes hung in a purple bunch."],
+    ["西瓜", "watermelon", "xīguā", "ㄒㄧㄍㄨㄚ", "🍉", "Big, green outside and red inside!", "Panda shared a sweet slice of watermelon."],
+    ["漢堡", "hamburger", "hànbǎo", "ㄏㄢˋㄅㄠˇ", "🍔", "A bun with yummy layers inside!", "A hamburger stacked up tall and yummy."],
+    ["披薩", "pizza", "pīsà", "ㄆㄧㄙㄚˋ", "🍕", "A cheesy triangle slice!", "Panda pulled a cheesy slice of pizza."],
+    ["冰棒", "popsicle", "bīngbàng", "ㄅㄧㄥㄅㄤˋ", "🍦", "A cold, sweet treat on a stick!", "Panda licked a cold, sweet popsicle."],
+    ["蘋果", "apple", "píngguǒ", "ㄆㄧㄥˊㄍㄨㄛˇ", "🍎", "Red, round, and crunchy!", "Panda crunched a shiny red apple."],
+    ["草莓", "strawberry", "cǎoméi", "ㄘㄠˇㄇㄟˊ", "🍓", "Red with tiny seeds outside!", "Panda picked a sweet strawberry."],
+    ["麵包", "bread", "miànbāo", "ㄇㄧㄢˋㄅㄠ", "🍞", "Soft slices for sandwiches!", "Warm bread came out of the oven."],
+    ["巧克力", "chocolate", "qiǎokèlì", "ㄑㄧㄠˇㄎㄜˋㄌㄧˋ", "🍫", "Brown, sweet, and melts in your mouth!", "Chocolate melted sweetly on Panda's tongue."],
+    ["冰淇淋", "ice cream", "bīngqílín", "ㄅㄧㄥㄑㄧˊㄌㄧㄣˊ", "🍨", "Cold, creamy scoops in a cone!", "Panda licked a scoop of ice cream."]
+   ]},
+ { id:"family", en:"My Family", zh:"家人", icon:"🏠", color:"#8e6fd8",
+   opening:"More family and friends are visiting Panda today. Let's say hello to everyone!",
+   tuples:[
+    ["伯伯", "Dad's older brother", "bóbo", "ㄅㄛˊ˙ㄅㄛ", "👨‍🦳", "Dad's older brother!", "Dad's older brother arrived with a warm smile."],
+    ["姑姑", "Dad's sister", "gūgu", "ㄍㄨ˙ㄍㄨ", "👩‍🦳", "Dad's sister!", "Dad's sister brought a basket of fruit."],
+    ["舅舅", "Mom's brother", "jiùjiu", "ㄐㄧㄡˋ˙ㄐㄧㄡ", "🧔‍♂️", "Mom's brother!", "Mom's brother told a very funny joke."],
+    ["表哥", "older boy cousin", "biǎogē", "ㄅㄧㄠˇㄍㄜ", "🧑", "Your older boy cousin!", "Older boy cousin taught Panda a new game."],
+    ["表姐", "older girl cousin", "biǎojiě", "ㄅㄧㄠˇㄐㄧㄝˇ", "👩‍🦰", "Your older girl cousin!", "Older girl cousin braided a flower crown."],
+    ["寶寶", "baby", "bǎobao", "ㄅㄠˇ˙ㄅㄠ", "👶🏻", "A tiny little one who giggles!", "The baby giggled and kicked tiny feet."],
+    ["兒童", "child", "értóng", "ㄦˊㄊㄨㄥˊ", "🧒🏻", "A young kid, just like you!", "A child ran in to play with Panda."],
+    ["家人", "family", "jiārén", "ㄐㄧㄚㄖㄣˊ", "👨‍👩‍👧", "The people who love you at home!", "Panda's family gathered for a big hug."],
+    ["朋友", "friend", "péngyou", "ㄆㄥˊ˙ㄧㄡ", "🧑‍🤝‍🧑", "Someone you play and share with!", "Panda's friend brought a ball to share."],
+    ["鄰居", "neighbor", "línjū", "ㄌㄧㄣˊㄐㄩ", "🏡", "Someone who lives next door!", "A friendly neighbor waved from next door."],
+    ["男生", "boy", "nánshēng", "ㄋㄢˊㄕㄥ", "👦", "A young male kid!", "A boy kicked a ball across the park."],
+    ["女生", "girl", "nǚshēng", "ㄋㄩˇㄕㄥ", "👧", "A young female kid!", "A girl skipped rope and laughed."],
+    ["大人", "grown-up", "dàrén", "ㄉㄚˋㄖㄣˊ", "🧑", "Not a kid anymore — tall and grown!", "A grown-up helped Panda reach the shelf."],
+    ["小孩", "kid", "xiǎohái", "ㄒㄧㄠˇㄏㄞˊ", "🧒", "A young child, just like you!", "A kid waved and ran over to play."],
+    ["老人", "elderly person", "lǎorén", "ㄌㄠˇㄖㄣˊ", "🧓", "An older person with gray hair!", "An elderly person told stories on the bench."]
+   ]},
+ { id:"colors", en:"Colors", zh:"顏色", icon:"🌈", color:"#f15bb5",
+   opening:"Panda found a box of rainbow paints! Let's splash, mix, and meet the colors.",
+   tuples:[
+    ["白", "white", "bái", "ㄅㄞˊ", "⚪", "Like fresh snow!", "Panda painted a white cloud."],
+    ["黑", "black", "hēi", "ㄏㄟ", "⚫", "Like the night sky!", "Panda drew a black night sky."],
+    ["紅", "red", "hóng", "ㄏㄨㄥˊ", "🔴", "Like a shiny apple!", "Panda splashed bright red on the paper."],
+    ["黃", "yellow", "huáng", "ㄏㄨㄤˊ", "🟡", "Like the sunny sun!", "A yellow sun smiled from the corner."],
+    ["藍", "blue", "lán", "ㄌㄢˊ", "🔵", "Like the deep sea!", "Panda painted blue waves below."],
+    ["綠", "green", "lǜ", "ㄌㄩˋ", "🟢", "Like fresh grass!", "Green grass grew along the bottom."],
+    ["紫", "purple", "zǐ", "ㄗˇ", "🟣", "Like juicy grapes!", "Panda dotted purple grapes on a vine."],
+    ["灰", "gray", "huī", "ㄏㄨㄟ", "🩶", "Like a soft rain cloud!", "A gray cloud drifted across the top."],
+    ["橘色", "orange", "júsè", "ㄐㄩˊㄙㄜˋ", "🍊", "Like a juicy orange!", "Panda squeezed orange paint onto a pumpkin."],
+    ["棕", "brown", "zōng", "ㄗㄨㄥ", "🟤", "Like a tree trunk!", "Panda painted a brown tree trunk."],
+    ["金", "gold", "jīn", "ㄐㄧㄣ", "🥇", "Shiny like a winner's medal!", "Gold sparkles twinkled around the sun."],
+    ["銀", "silver", "yín", "ㄧㄣˊ", "🥈", "Shiny like the moon!", "Silver stars shimmered in the sky."],
+    ["粉紅", "pink", "fěnhóng", "ㄈㄣˇㄏㄨㄥˊ", "🩷", "Soft like cherry blossoms!", "Pink blossoms floated over the garden."],
+    ["彩虹", "rainbow", "cǎihóng", "ㄘㄞˇㄏㄨㄥˊ", "🌈", "Colors arch across the sky after rain!", "A rainbow arched over Panda's painting."],
+    ["顏色", "color", "yánsè", "ㄧㄢˊㄙㄜˋ", "🎨", "Red, blue, and green are each one!", "Panda mixed every color on the palette."]
+   ]},
+ { id:"actions", en:"Actions", zh:"動作", icon:"🏃", color:"#00a896",
+   opening:"Panda is full of energy today! Let's move, play, and meet the action words.",
+   tuples:[
+    ["走", "walk", "zǒu", "ㄗㄡˇ", "🚶", "Move step by step!", "Panda decided to walk to the park."],
+    ["坐", "sit", "zuò", "ㄗㄨㄛˋ", "🪑", "Rest on a chair!", "Panda can sit on the bench."],
+    ["站", "stand", "zhàn", "ㄓㄢˋ", "🧍", "Up on your feet!", "Panda can stand tall like a tree."],
+    ["吃", "eat", "chī", "ㄔ", "🍽️", "Yummy food goes in your mouth!", "Panda can eat a crunchy apple."],
+    ["喝", "drink", "hē", "ㄏㄜ", "🥤", "Sip some water!", "Panda can drink cool water."],
+    ["看", "look", "kàn", "ㄎㄢˋ", "👀", "Use your eyes!", "Panda can look at the rainbow."],
+    ["聽", "listen", "tīng", "ㄊㄧㄥ", "🎧", "Use your ears!", "Panda can listen to the birds sing."],
+    ["說", "speak", "shuō", "ㄕㄨㄛ", "🗣️", "Words come out of your mouth!", "Panda can speak in a friendly voice."],
+    ["笑", "laugh", "xiào", "ㄒㄧㄠˋ", "😄", "Ha ha ha!", "Panda can laugh at a funny joke."],
+    ["哭", "cry", "kū", "ㄎㄨ", "😢", "Tears roll down!", "Panda might cry when it feels sad."],
+    ["跑", "run", "pǎo", "ㄆㄠˇ", "🏃", "Fast, fast, fast!", "Panda can run around the track."],
+    ["跳", "jump", "tiào", "ㄊㄧㄠˋ", "🤸", "Up into the air!", "Panda can jump over a puddle."],
+    ["睡", "sleep", "shuì", "ㄕㄨㄟˋ", "😴", "Close your eyes and rest!", "Panda can sleep under a cozy blanket."],
+    ["拍手", "clap", "pāishǒu", "ㄆㄞㄕㄡˇ", "👏", "Put your hands together — clap clap!", "Panda can clap to the music."],
+    ["揮手", "wave", "huīshǒu", "ㄏㄨㄟㄕㄡˇ", "👋", "Move your hand to say hello!", "Panda can wave hello to friends."]
+   ]}
+];
+var LEVEL3_DEFS = [
+ { id:"numbers", en:"Numbers", zh:"數字", icon:"🔢", color:"#ff7a59",
+   opening:"Panda opened a giant counting book. Let's learn tens, hundreds, thousands, and how numbers work!",
+   tuples:[
+    ["十", "ten", "shí", "ㄕˊ", "10", "Ten ones make one of these!", "Panda counted ten ones and bundled them into one ten."],
+    ["百", "hundred", "bǎi", "ㄅㄞˇ", "100", "Ten tens make one of these!", "Ten bundles of ten became one big hundred."],
+    ["千", "thousand", "qiān", "ㄑㄧㄢ", "1K", "Ten hundreds make one of these!", "Panda stacked ten hundreds into a tall thousand."],
+    ["萬", "ten thousand", "wàn", "ㄨㄢˋ", "10K", "Ten thousands make one of these!", "Stars filled the sky — ten thousand twinkles!"],
+    ["億", "hundred million", "yì", "ㄧˋ", "100M", "A huge number — one hundred million!", "Panda imagined a hundred million grains of sand."],
+    ["兆", "trillion", "zhào", "ㄓㄠˋ", "1T", "An enormous number — one trillion!", "A trillion stars sparkled beyond counting."],
+    ["零", "zero", "líng", "ㄌㄧㄥˊ", "0", "Nothing at all — zero cookies left!", "Panda ate the last cookie. Zero were left!"],
+    ["個", "counter word", "gè", "ㄍㄜˋ", "🍎", "We say one of these for an apple!", "Panda picked one apple — one counter word!"],
+    ["位", "place", "wèi", "ㄨㄟˋ", "💺", "Every digit sits in its own spot!", "Each number found its own place to sit."],
+    ["數", "number", "shù", "ㄕㄨˋ", "🔢", "One, two, three — each one is this!", "Panda wrote every number on a big chart."],
+    ["加", "plus", "jiā", "ㄐㄧㄚ", "➕", "Put together and count more!", "Two apples plus one apple made three."],
+    ["減", "minus", "jiǎn", "ㄐㄧㄢˇ", "➖", "Take some away and count fewer!", "Three cookies minus one left two."],
+    ["乘", "times", "chéng", "ㄔㄥˊ", "✖️", "Groups of the same number, counted fast!", "Two groups of three stars made six."],
+    ["除", "divided by", "chú", "ㄔㄨˊ", "➗", "Share equally into groups!", "Six berries divided by two gave three each."],
+    ["半", "half", "bàn", "ㄅㄢˋ", "½", "One of two equal pieces!", "Panda shared half the watermelon with a friend."],
+    ["雙", "pair", "shuāng", "ㄕㄨㄤ", "👟", "Two that go together, like shoes!", "Panda put on a pair of red shoes."],
+    ["對", "pair of", "duì", "ㄉㄨㄟˋ", "🧦", "Two matching ones, like socks!", "A pair of socks kept Panda's feet warm."],
+    ["倍", "times as many", "bèi", "ㄅㄟˋ", "✌️", "Twice as many is two of these!", "Panda's tower grew twice as tall!"],
+    ["共", "together", "gòng", "ㄍㄨㄥˋ", "🤝", "Everyone and everything together!", "Altogether, Panda and friends had ten balloons."],
+    ["總", "total", "zǒng", "ㄗㄨㄥˇ", "🧾", "Add it all up — this is the whole amount!", "Panda counted the total: twenty stars!"]
+   ]},
+ { id:"animals", en:"Animals", zh:"動物", icon:"🐼", color:"#2fbf71",
+   opening:"Panda traveled to the jungle, the ocean, and the ice to meet twenty amazing animals!",
+   tuples:[
+    ["狼", "wolf", "láng", "ㄌㄤˊ", "🐺", "It howls at the moon!", "A wolf howled at the moon. Awoo!"],
+    ["狐", "fox", "hú", "ㄏㄨˊ", "🦊", "It has a bushy tail and pointy ears!", "A fox peeked out with its bushy tail."],
+    ["豹", "leopard", "bào", "ㄅㄠˋ", "🐆", "It has spots and runs fast!", "A spotted leopard dashed through the trees."],
+    ["鯨", "whale", "jīng", "ㄐㄧㄥ", "🐳", "The biggest animal in the sea!", "A huge whale spouted water into the sky."],
+    ["鯊", "shark", "shā", "ㄕㄚ", "🦈", "It has sharp teeth and a fin!", "A shark fin glided through the waves."],
+    ["鷹", "eagle", "yīng", "ㄧㄥ", "🦅", "It soars high with strong wings!", "An eagle soared high above the mountains."],
+    ["鴿", "pigeon", "gē", "ㄍㄜ", "🕊️", "It coos and pecks in the park!", "A pigeon cooed and pecked at crumbs."],
+    ["燕", "swallow", "yàn", "ㄧㄢˋ", "🐦", "A small bird with a forked tail!", "A swallow swooped under the roof eaves."],
+    ["蜂", "bee", "fēng", "ㄈㄥ", "🐝", "It buzzes and makes honey!", "A bee buzzed from flower to flower."],
+    ["蟻", "ant", "yǐ", "ㄧˇ", "🐜", "Tiny but very strong!", "A tiny ant carried a big crumb home."],
+    ["鼠", "mouse", "shǔ", "ㄕㄨˇ", "🐭", "Small, gray, and squeaky!", "A mouse squeaked and nibbled cheese."],
+    ["驢", "donkey", "lǘ", "ㄌㄩˊ", "🫏", "It has long ears and says hee-haw!", "A donkey with long ears said hee-haw!"],
+    ["斑馬", "zebra", "bānmǎ", "ㄅㄢㄇㄚˇ", "🦓", "Black and white stripes all over!", "A zebra showed off its black and white stripes."],
+    ["長頸鹿", "giraffe", "chángjǐnglù", "ㄔㄤˊㄐㄧㄥˇㄌㄨˋ", "🦒", "The tallest animal, with a very long neck!", "A giraffe stretched its long neck to the leaves."],
+    ["駱駝", "camel", "luòtuo", "ㄌㄨㄛˋ˙ㄊㄨㄛ", "🐫", "It has humps and walks in the desert!", "A camel crossed the sandy desert."],
+    ["袋鼠", "kangaroo", "dàishǔ", "ㄉㄞˋㄕㄨˇ", "🦘", "It hops and carries its baby in a pouch!", "A kangaroo hopped with a baby in its pouch."],
+    ["企鵝", "penguin", "qì'é", "ㄑㄧˋㄜˊ", "🐧", "It waddles on ice and swims!", "A penguin waddled across the ice."],
+    ["海豚", "dolphin", "hǎitún", "ㄏㄞˇㄊㄨㄣˊ", "🐬", "It jumps and splashes in the sea!", "A dolphin leaped and splashed with joy."],
+    ["蝸牛", "snail", "wōniú", "ㄨㄛㄋㄧㄡˊ", "🐌", "Slow, slow, with a spiral shell!", "A snail inched along, slow and steady."],
+    ["螢火蟲", "firefly", "yínghuǒchóng", "ㄧㄥˊㄏㄨㄛˇㄔㄨㄥˊ", "🪲", "It glows like a tiny lantern at night!", "A firefly glowed like a tiny lantern."]
+   ]},
+ { id:"body", en:"My Body", zh:"身體", icon:"✋", color:"#4a90e2",
+   opening:"Panda is a body explorer now! Let's discover twenty more parts of us, head to toe.",
+   tuples:[
+    ["手臂", "arm", "shǒubì", "ㄕㄡˇㄅㄧˋ", "💪", "You lift and hug with it!", "Panda flexed its arm like a strong hero."],
+    ["肚子", "tummy", "dùzi", "ㄉㄨˋ˙ㄗ", "👕", "It rumbles when you are hungry!", "Panda's tummy rumbled. Time for a snack!"],
+    ["脖子", "neck", "bózi", "ㄅㄛˊ˙ㄗ", "🧣", "A scarf wraps around it!", "Panda wrapped a scarf around its neck."],
+    ["頭髮", "hair", "tóufa", "ㄊㄡˊ˙ㄈㄚ", "👩‍🦰", "It grows on your head — brush it!", "Panda brushed the hair on its head until it shone."],
+    ["腳趾", "toes", "jiǎozhǐ", "ㄐㄧㄠˇㄓˇ", "🦶", "Ten little wigglers on your feet!", "Panda wiggled all its toes in the sand."],
+    ["手掌", "palm", "shǒuzhǎng", "ㄕㄡˇㄓㄤˇ", "🖐️", "The flat part of your hand!", "Panda pressed its palm against a friend's palm."],
+    ["指甲", "nail", "zhǐjia", "ㄓˇ˙ㄐㄧㄚ", "💅", "It grows at the end of your finger!", "Panda painted each nail a bright color."],
+    ["皮膚", "skin", "pífū", "ㄆㄧˊㄈㄨ", "🧴", "It covers your whole body!", "Panda put lotion on its skin."],
+    ["骨頭", "bone", "gǔtou", "ㄍㄨˇ˙ㄊㄡ", "🦴", "Hard parts inside your body!", "Panda learned every bone helps it stand tall."],
+    ["肌肉", "muscle", "jīròu", "ㄐㄧㄖㄡˋ", "🏋️", "It helps you lift heavy things!", "Panda's muscle grew strong from lifting."],
+    ["汗", "sweat", "hàn", "ㄏㄢˋ", "💦", "It drips when you run and play!", "Sweat dripped after Panda ran fast."],
+    ["眼淚", "tears", "yǎnlèi", "ㄧㄢˇㄌㄟˋ", "😢", "They roll down when you cry!", "Tears rolled down, then Panda felt better."],
+    ["鼻孔", "nostril", "bíkǒng", "ㄅㄧˊㄎㄨㄥˇ", "👃", "Air goes in and out of it!", "Panda sniffed a flower through each nostril."],
+    ["耳朵", "ear", "ěrduo", "ㄦˇ˙ㄉㄨㄛ", "👂", "You hear music with it!", "Panda listened to music with each ear."],
+    ["眼睛", "eyes", "yǎnjing", "ㄧㄢˇ˙ㄐㄧㄥ", "👀", "You see the world with them!", "Panda opened its eyes wide with wonder."],
+    ["眉毛", "eyebrows", "méimao", "ㄇㄟˊ˙ㄇㄠ", "🤨", "They sit above your eyes!", "Panda raised its eyebrows in surprise."],
+    ["嘴巴", "mouth", "zuǐba", "ㄗㄨㄟˇ˙ㄅㄚ", "👄", "You eat and talk with it!", "Panda opened its mouth for a big bite."],
+    ["下巴", "chin", "xiàba", "ㄒㄧㄚˋ˙ㄅㄚ", "😀", "It is below your mouth!", "Panda rested its chin on its paws."],
+    ["屁股", "bottom", "pìgu", "ㄆㄧˋ˙ㄍㄨ", "🍑", "You sit on it!", "Panda plopped its bottom onto a cushion."],
+    ["肚臍", "belly button", "dùqí", "ㄉㄨˋㄑㄧˊ", "⭕", "A tiny circle on your tummy!", "Panda giggled when its belly button was tickled."]
+   ]},
+ { id:"plants", en:"Plants & Nature", zh:"植物", icon:"🌸", color:"#e85a9e",
+   opening:"Panda wandered through gardens, beaches, and under the sea. Nature has twenty new surprises!",
+   tuples:[
+    ["種子", "seed", "zhǒngzi", "ㄓㄨㄥˇ˙ㄗ", "🌱", "Plant it and a sprout will grow!", "Panda planted a seed and waited."],
+    ["根", "root", "gēn", "ㄍㄣ", "🫚", "It drinks water under the ground!", "Roots drank water deep under the ground."],
+    ["枝", "branch", "zhī", "ㄓ", "🌿", "Leaves grow on it!", "A branch held green leaves and a nest."],
+    ["芽", "sprout", "yá", "ㄧㄚˊ", "🌱", "A baby plant popping up!", "A green sprout popped out of the soil."],
+    ["松樹", "pine tree", "sōngshù", "ㄙㄨㄥㄕㄨˋ", "🌲", "It stays green all winter!", "A pine tree stayed green in the snow."],
+    ["柳樹", "willow", "liǔshù", "ㄌㄧㄡˇㄕㄨˋ", "🌳", "Its long branches sway by the river!", "A willow swayed its long branches by the river."],
+    ["荷花", "lotus", "héhuā", "ㄏㄜˊㄏㄨㄚ", "🪷", "A pink flower floating on a pond!", "A lotus bloomed pink on the pond."],
+    ["菊花", "chrysanthemum", "júhuā", "ㄐㄩˊㄏㄨㄚ", "🌼", "A round autumn flower!", "Chrysanthemums bloomed round and golden."],
+    ["梅花", "plum blossom", "méihuā", "ㄇㄟˊㄏㄨㄚ", "🌸", "It blooms in cold winter!", "Plum blossoms opened in the winter cold."],
+    ["向日葵", "sunflower", "xiàngrìkuí", "ㄒㄧㄤˋㄖˋㄎㄨㄟˊ", "🌻", "It turns its face to the sun!", "A sunflower turned its face to the sun."],
+    ["仙人掌", "cactus", "xiānrénzhǎng", "ㄒㄧㄢㄖㄣˊㄓㄤˇ", "🌵", "Green and spiky in the desert!", "A cactus stood spiky in the desert."],
+    ["蘑菇", "mushroom", "mógu", "ㄇㄛˊㄍㄨ", "🍄", "It pops up after rain with a cap!", "A mushroom popped up after the rain."],
+    ["貝殼", "shell", "bèiké", "ㄅㄟˋㄎㄜˊ", "🐚", "You find it on the beach!", "Panda found a spiral shell on the beach."],
+    ["珊瑚", "coral", "shānhú", "ㄕㄢㄏㄨˊ", "🪸", "Colorful branches under the sea!", "Coral branches waved under the sea."],
+    ["珍珠", "pearl", "zhēnzhū", "ㄓㄣㄓㄨ", "🦪", "A shiny white ball from an oyster!", "A pearl shone white inside the shell."],
+    ["沙灘", "beach", "shātān", "ㄕㄚㄊㄢ", "🏝️", "Sand beside the sea!", "Panda ran across the warm beach."],
+    ["岩石", "rock", "yánshí", "ㄧㄢˊㄕˊ", "🪨", "A big, hard stone!", "Panda climbed a big, smooth rock."],
+    ["泥土", "soil", "nítǔ", "ㄋㄧˊㄊㄨˇ", "🪴", "Plants grow in it!", "Panda patted the soil around a sprout."],
+    ["天空", "sky", "tiānkōng", "ㄊㄧㄢㄎㄨㄥ", "🌤️", "Blue above us, where clouds float!", "The sky turned pink at sunset."],
+    ["太陽", "sun", "tàiyáng", "ㄊㄞˋㄧㄤˊ", "☀️", "It shines bright every day!", "The sun smiled down on Panda."]
+   ]},
+ { id:"food", en:"Yummy Food", zh:"食物", icon:"🍚", color:"#f39c2c",
+   opening:"Panda visited a big market full of fruits, vegetables, and treats. Let's taste twenty new foods!",
+   tuples:[
+    ["梨", "pear", "lí", "ㄌㄧˊ", "🍐", "Green, juicy, and sweet!", "Panda bit a juicy green pear."],
+    ["桃", "peach", "táo", "ㄊㄠˊ", "🍑", "Soft, pink, and fuzzy!", "A soft peach smelled sweet and summery."],
+    ["芒果", "mango", "mángguǒ", "ㄇㄤˊㄍㄨㄛˇ", "🥭", "Golden, juicy, and tropical!", "Panda slurped a golden mango."],
+    ["鳳梨", "pineapple", "fènglí", "ㄈㄥˋㄌㄧˊ", "🍍", "Spiky outside, sweet inside!", "A pineapple wore a spiky green crown."],
+    ["檸檬", "lemon", "níngméng", "ㄋㄧㄥˊㄇㄥˊ", "🍋", "Yellow and very sour!", "Panda puckered at the sour lemon."],
+    ["櫻桃", "cherry", "yīngtáo", "ㄧㄥㄊㄠˊ", "🍒", "Two red balls on one stem!", "Two cherries hung from one stem."],
+    ["藍莓", "blueberry", "lánméi", "ㄌㄢˊㄇㄟˊ", "🫐", "Tiny, round, and blue!", "Panda popped tiny blueberries one by one."],
+    ["胡蘿蔔", "carrot", "húluóbo", "ㄏㄨˊㄌㄨㄛˊ˙ㄅㄛ", "🥕", "Orange and crunchy — rabbits love it!", "A rabbit crunched an orange carrot."],
+    ["馬鈴薯", "potato", "mǎlíngshǔ", "ㄇㄚˇㄌㄧㄥˊㄕㄨˇ", "🥔", "Brown outside, soft when cooked!", "Panda baked a potato until it was soft."],
+    ["玉米", "corn", "yùmǐ", "ㄩˋㄇㄧˇ", "🌽", "Yellow kernels in neat rows!", "Panda nibbled rows of sweet corn."],
+    ["番茄", "tomato", "fānqié", "ㄈㄢㄑㄧㄝˊ", "🍅", "Red and juicy in salads!", "A red tomato ripened on the vine."],
+    ["黃瓜", "cucumber", "huángguā", "ㄏㄨㄤˊㄍㄨㄚ", "🥒", "Long, green, and crunchy!", "Panda crunched a cool cucumber slice."],
+    ["南瓜", "pumpkin", "nánguā", "ㄋㄢˊㄍㄨㄚ", "🎃", "Big, orange, and round!", "A big pumpkin grinned in the patch."],
+    ["洋蔥", "onion", "yángcōng", "ㄧㄤˊㄘㄨㄥ", "🧅", "It makes your eyes water!", "An onion made Panda's eyes water."],
+    ["辣椒", "chili pepper", "làjiāo", "ㄌㄚˋㄐㄧㄠ", "🌶️", "Red and spicy hot!", "A chili pepper was spicy, spicy, hot!"],
+    ["蜂蜜", "honey", "fēngmì", "ㄈㄥㄇㄧˋ", "🍯", "Golden and sweet, made by bees!", "Honey dripped golden from the spoon."],
+    ["起司", "cheese", "qǐsī", "ㄑㄧˇㄙ", "🧀", "Yellow with holes, yummy on pizza!", "Cheese stretched in long, gooey strings."],
+    ["優格", "yogurt", "yōugé", "ㄧㄡㄍㄜˊ", "🥣", "Creamy and tangy in a cup!", "Panda spooned creamy yogurt with berries."],
+    ["果汁", "juice", "guǒzhī", "ㄍㄨㄛˇㄓ", "🧃", "Squeezed from fruit, sip it up!", "Panda sipped sweet juice through a straw."],
+    ["汽水", "soda", "qìshuǐ", "ㄑㄧˋㄕㄨㄟˇ", "🥤", "Bubbly and fizzy to drink!", "Soda bubbles tickled Panda's nose."]
+   ]},
+ { id:"family", en:"My Family", zh:"家人", icon:"🏠", color:"#8e6fd8",
+   opening:"Panda's whole neighborhood came to visit — cousins, grandparents, and helpful grown-ups!",
+   tuples:[
+    ["表弟", "little boy cousin", "biǎodì", "ㄅㄧㄠˇㄉㄧˋ", "👦🏻", "Your younger boy cousin!", "Little boy cousin hid behind the curtain."],
+    ["表妹", "little girl cousin", "biǎomèi", "ㄅㄧㄠˇㄇㄟˋ", "👧🏻", "Your younger girl cousin!", "Little girl cousin clapped with joy."],
+    ["堂哥", "older boy cousin", "tánggē", "ㄊㄤˊㄍㄜ", "🧑🏻", "Dad's brother's older son!", "Older boy cousin taught Panda to ride a bike."],
+    ["堂姐", "older girl cousin", "tángjiě", "ㄊㄤˊㄐㄧㄝˇ", "👩🏻", "Dad's brother's older daughter!", "Older girl cousin read Panda a story."],
+    ["堂弟", "little boy cousin", "tángdì", "ㄊㄤˊㄉㄧˋ", "👦🏽", "Dad's brother's younger son!", "Little boy cousin giggled and chased bubbles."],
+    ["堂妹", "little girl cousin", "tángmèi", "ㄊㄤˊㄇㄟˋ", "👧🏽", "Dad's brother's younger daughter!", "Little girl cousin drew a rainbow."],
+    ["外公", "Mom's dad", "wàigōng", "ㄨㄞˋㄍㄨㄥ", "👴🏻", "Mom's father — grandpa!", "Mom's dad planted tomatoes in the garden."],
+    ["外婆", "Mom's mom", "wàipó", "ㄨㄞˋㄆㄛˊ", "👵🏻", "Mom's mother — grandma!", "Mom's mom baked warm buns."],
+    ["祖父", "grandfather", "zǔfù", "ㄗㄨˇㄈㄨˋ", "👴🏽", "Dad's father, formally!", "Grandfather showed Panda old photos."],
+    ["祖母", "grandmother", "zǔmǔ", "ㄗㄨˇㄇㄨˇ", "👵🏽", "Dad's mother, formally!", "Grandmother knitted a cozy scarf."],
+    ["兒子", "son", "érzi", "ㄦˊ˙ㄗ", "👦🏾", "A boy child of his parents!", "The son helped carry the groceries."],
+    ["女兒", "daughter", "nǚ'ér", "ㄋㄩˇㄦˊ", "👧🏾", "A girl child of her parents!", "The daughter planted flowers with Mom."],
+    ["孫子", "grandson", "sūnzi", "ㄙㄨㄣ˙ㄗ", "🧒🏻", "A son of your son or daughter!", "The grandson waved from the school gate."],
+    ["孫女", "granddaughter", "sūnnǚ", "ㄙㄨㄣㄋㄩˇ", "👧🏿", "A daughter of your son or daughter!", "The granddaughter sang for Grandma."],
+    ["丈夫", "husband", "zhàngfu", "ㄓㄤˋ˙ㄈㄨ", "👨🏻", "A married man!", "The husband cooked dinner for the family."],
+    ["妻子", "wife", "qīzi", "ㄑㄧ˙ㄗ", "👩🏻‍🦱", "A married woman!", "The wife planted herbs by the window."],
+    ["醫生", "doctor", "yīshēng", "ㄧㄕㄥ", "👨‍⚕️", "She helps you feel better when sick!", "The doctor listened to Panda's heartbeat."],
+    ["護士", "nurse", "hùshì", "ㄏㄨˋㄕˋ", "👩‍⚕️", "He cares for sick people in hospital!", "The nurse gave Panda a sticker."],
+    ["警察", "police officer", "jǐngchá", "ㄐㄧㄥˇㄔㄚˊ", "👮", "She keeps everyone safe!", "A police officer helped Panda cross the street."],
+    ["廚師", "chef", "chúshī", "ㄔㄨˊㄕ", "👨‍🍳", "He cooks yummy food in a restaurant!", "The chef flipped pancakes high in the air."]
+   ]},
+ { id:"colors", en:"Colors", zh:"顏色", icon:"🌈", color:"#f15bb5",
+   opening:"Panda mixed paints like a real artist. Let's discover twenty beautiful new colors!",
+   tuples:[
+    ["青色", "teal", "qīngsè", "ㄑㄧㄥㄙㄜˋ", "🩵", "Blue and green together!", "Panda brushed teal water into the pond."],
+    ["草綠", "grass green", "cǎolǜ", "ㄘㄠˇㄌㄩˋ", "🌿", "The green of fresh grass!", "Grass-green leaves rustled in the breeze."],
+    ["桃色", "peach pink", "táosè", "ㄊㄠˊㄙㄜˋ", "🍑", "Soft pink like a peach!", "A peach-pink sunset glowed behind the hills."],
+    ["米色", "beige", "mǐsè", "ㄇㄧˇㄙㄜˋ", "🍞", "Pale like warm bread!", "Panda painted a beige sandy path."],
+    ["透明", "clear", "tòumíng", "ㄊㄡˋㄇㄧㄥˊ", "🫧", "You can see right through it!", "Clear, transparent bubbles floated upward."],
+    ["天藍", "sky blue", "tiānlán", "ㄊㄧㄢㄌㄢˊ", "🟦", "The blue of a clear sky!", "Panda painted the sky a bright sky blue."],
+    ["深藍", "dark blue", "shēnlán", "ㄕㄣㄌㄢˊ", "🔵", "Deep like the ocean at night!", "Dark blue waves rolled across the page."],
+    ["淺藍", "light blue", "qiǎnlán", "ㄑㄧㄢˇㄌㄢˊ", "🩵", "Pale like a baby blanket!", "Light blue clouds floated softly."],
+    ["深綠", "dark green", "shēnlǜ", "ㄕㄣㄌㄩˋ", "🟩", "Deep like a forest!", "Dark green pine trees filled the hill."],
+    ["淺綠", "light green", "qiǎnlǜ", "ㄑㄧㄢˇㄌㄩˋ", "💚", "Pale like new spring leaves!", "Light green sprouts peeked from the soil."],
+    ["桃紅", "peach red", "táohóng", "ㄊㄠˊㄏㄨㄥˊ", "🌸", "Pink-red like peach blossoms!", "Peach-red blossoms covered the tree."],
+    ["米白", "cream white", "mǐbái", "ㄇㄧˇㄅㄞˊ", "🤍", "Warm white like rice!", "Panda painted a cream-white sandy beach."],
+    ["咖啡色", "coffee brown", "kāfēisè", "ㄎㄚㄈㄟㄙㄜˋ", "🤎", "Brown like a cup of coffee!", "Coffee-brown soil filled the flowerpot."],
+    ["檸檬黃", "lemon yellow", "níngménghuáng", "ㄋㄧㄥˊㄇㄥˊㄏㄨㄤˊ", "🍋", "Bright yellow like a lemon!", "Lemon-yellow sunshine splashed everywhere."],
+    ["玫瑰紅", "rose red", "méiguihóng", "ㄇㄟˊ˙ㄍㄨㄟㄏㄨㄥˊ", "🌹", "Deep red like a rose!", "A rose-red rose bloomed in the garden."],
+    ["酒紅", "wine red", "jiǔhóng", "ㄐㄧㄡˇㄏㄨㄥˊ", "🍷", "Dark red like grape juice!", "Wine-red grapes hung in heavy bunches."],
+    ["墨綠", "ink green", "mòlǜ", "ㄇㄛˋㄌㄩˋ", "🌲", "Very dark green, almost black!", "Ink-green shadows hid under the trees."],
+    ["湖藍", "lake blue", "húlán", "ㄏㄨˊㄌㄢˊ", "💧", "Blue-green like lake water!", "Lake-blue water sparkled in the sun."],
+    ["奶油色", "cream", "nǎiyóusè", "ㄋㄞˇㄧㄡˊㄙㄜˋ", "🧈", "Pale yellow like butter!", "Panda frosted the cake a soft cream."],
+    ["珍珠白", "pearl white", "zhēnzhūbái", "ㄓㄣㄓㄨㄅㄞˊ", "🦪", "Shiny white like a pearl!", "Pearl-white shells lined the shore."]
+   ]},
+ { id:"actions", en:"Actions", zh:"動作", icon:"🏃", color:"#00a896",
+   opening:"Panda can do so many things now! Let's swim, sing, climb, and fly with twenty action words.",
+   tuples:[
+    ["游泳", "swim", "yóuyǒng", "ㄧㄡˊㄩㄥˇ", "🏊", "Splash and paddle in water!", "Panda can swim across the pool."],
+    ["唱歌", "sing", "chànggē", "ㄔㄤˋㄍㄜ", "🎤", "Make music with your voice!", "Panda can sing a happy song."],
+    ["跳舞", "dance", "tiàowǔ", "ㄊㄧㄠˋㄨˇ", "💃", "Move your body to music!", "Panda can dance and twirl."],
+    ["畫畫", "draw", "huàhuà", "ㄏㄨㄚˋㄏㄨㄚˋ", "🎨", "Make a picture with crayons!", "Panda can draw a sunny house."],
+    ["讀書", "read", "dúshū", "ㄉㄨˊㄕㄨ", "📖", "Look at words in a book!", "Panda can read a bedtime story."],
+    ["寫字", "write", "xiězì", "ㄒㄧㄝˇㄗˋ", "✍️", "Make words with a pencil!", "Panda can write its name neatly."],
+    ["刷牙", "brush teeth", "shuāyá", "ㄕㄨㄚㄧㄚˊ", "🪥", "Scrub your teeth clean!", "Panda can brush its teeth until they sparkle."],
+    ["洗澡", "take a bath", "xǐzǎo", "ㄒㄧˇㄗㄠˇ", "🛁", "Splash in warm, soapy water!", "Panda can take a bath with bubbles."],
+    ["穿衣", "get dressed", "chuānyī", "ㄔㄨㄢㄧ", "👕", "Put on your clothes!", "Panda can get dressed all by itself."],
+    ["拿", "take", "ná", "ㄋㄚˊ", "🤲", "Pick it up with your hand!", "Panda can take a book from the shelf."],
+    ["放", "put down", "fàng", "ㄈㄤˋ", "👇", "Set it down gently!", "Panda can put the cup down carefully."],
+    ["推", "push", "tuī", "ㄊㄨㄟ", "🫸", "Move it away from you!", "Panda can push the cart forward."],
+    ["拉", "pull", "lā", "ㄌㄚ", "🪢", "Move it toward you!", "Panda can pull the wagon behind it."],
+    ["抱", "hug", "bào", "ㄅㄠˋ", "🤗", "Wrap your arms around someone!", "Panda can hug its best friend."],
+    ["踢", "kick", "tī", "ㄊㄧ", "⚽", "Hit a ball with your foot!", "Panda can kick the ball into the goal."],
+    ["扔", "throw", "rēng", "ㄖㄥ", "🎾", "Toss it through the air!", "Panda can throw a ball high."],
+    ["接", "catch", "jiē", "ㄐㄧㄝ", "🧤", "Grab it as it flies to you!", "Panda can catch the ball with both hands."],
+    ["爬", "climb", "pá", "ㄆㄚˊ", "🧗", "Go up, up, up!", "Panda can climb to the top of the slide."],
+    ["飛", "fly", "fēi", "ㄈㄟ", "🪽", "Move through the air with wings!", "Panda watched a kite fly in the sky."],
+    ["騎車", "ride a bike", "qíchē", "ㄑㄧˊㄔㄜ", "🚲", "Pedal, pedal, ring the bell!", "Panda can ride a bike around the park."]
+   ]},
+ { id:"weather", en:"Weather", zh:"天氣", icon:"⛈️", color:"#3a86ff",
+   opening:"Panda looked out the window all year long. Let's watch the sky and meet the weather words!",
+   tuples:[
+    ["雨", "rain", "yǔ", "ㄩˇ", "🌧️", "Water falls from clouds!", "Rain pattered on Panda's umbrella."],
+    ["雪", "snow", "xuě", "ㄒㄩㄝˇ", "❄️", "White flakes fall in winter!", "Snow covered the ground in white."],
+    ["風", "wind", "fēng", "ㄈㄥ", "🌬️", "It whooshes and moves the trees!", "Wind whooshed through the tall trees."],
+    ["雲", "cloud", "yún", "ㄩㄣˊ", "☁️", "Fluffy and white in the sky!", "A fluffy cloud drifted overhead."],
+    ["電", "lightning", "diàn", "ㄉㄧㄢˋ", "⚡", "A bright flash in a storm!", "Lightning flashed across the dark sky."],
+    ["冰", "ice", "bīng", "ㄅㄧㄥ", "🧊", "Frozen water, cold and hard!", "Ice sparkled on the frozen pond."],
+    ["冷", "cold", "lěng", "ㄌㄥˇ", "🥶", "Brr! You need a coat!", "Panda shivered. Brr, it felt cold!"],
+    ["熱", "hot", "rè", "ㄖㄜˋ", "🥵", "You sweat and want shade!", "Panda fanned itself. Phew, it felt hot!"],
+    ["晴", "sunny", "qíng", "ㄑㄧㄥˊ", "☀️", "The sun shines bright!", "It was sunny, so Panda wore sunglasses."],
+    ["陰", "cloudy", "yīn", "ㄧㄣ", "🌥️", "Clouds cover the sun!", "It turned cloudy, and the sun hid away."],
+    ["雷", "thunder", "léi", "ㄌㄟˊ", "⛈️", "Boom! A loud storm sound!", "Thunder boomed. Boom, boom!"],
+    ["霧", "fog", "wù", "ㄨˋ", "🌫️", "Misty air you can hardly see through!", "Fog wrapped the hills in soft mist."],
+    ["涼", "cool", "liáng", "ㄌㄧㄤˊ", "🍃", "A little cold, just right!", "A cool breeze tickled Panda's ears."],
+    ["暖", "warm", "nuǎn", "ㄋㄨㄢˇ", "🌤️", "Cozy like sunshine on your face!", "Warm sunshine hugged Panda's cheeks."],
+    ["乾", "dry", "gān", "ㄍㄢ", "🏜️", "No water at all!", "The dry ground cracked under the sun."],
+    ["濕", "wet", "shī", "ㄕ", "💦", "Covered in water!", "Panda's feet got wet in the puddle."],
+    ["春天", "spring", "chūntiān", "ㄔㄨㄣㄊㄧㄢ", "🌸", "Flowers bloom and birds sing!", "In spring, flowers bloomed everywhere."],
+    ["夏天", "summer", "xiàtiān", "ㄒㄧㄚˋㄊㄧㄢ", "🏖️", "Hot days for swimming!", "In summer, Panda splashed at the beach."],
+    ["秋天", "autumn", "qiūtiān", "ㄑㄧㄡㄊㄧㄢ", "🍂", "Leaves turn orange and fall!", "In autumn, leaves floated down."],
+    ["冬天", "winter", "dōngtiān", "ㄉㄨㄥㄊㄧㄢ", "⛄", "Cold days with snow!", "In winter, Panda built a snowman."]
+   ]},
+ { id:"school", en:"School", zh:"學校", icon:"🎒", color:"#fb8500",
+   opening:"Panda packed a schoolbag and headed to class. Let's look around and meet the school words!",
+   tuples:[
+    ["門", "door", "mén", "ㄇㄣˊ", "🚪", "You open it to go in!", "Panda opened the door and peeked inside."],
+    ["尺", "ruler", "chǐ", "ㄔˇ", "📏", "It measures how long things are!", "Panda measured the desk with a ruler."],
+    ["書", "book", "shū", "ㄕㄨ", "📚", "Pages with stories inside!", "Panda opened a book full of pictures."],
+    ["筆", "pen", "bǐ", "ㄅㄧˇ", "🖊️", "You write with it!", "Panda wrote its name with a pen."],
+    ["紙", "paper", "zhǐ", "ㄓˇ", "📄", "You draw and write on it!", "Panda folded a sheet of paper."],
+    ["窗", "window", "chuāng", "ㄔㄨㄤ", "🪟", "You look outside through it!", "Sunlight streamed through the window."],
+    ["桌子", "desk", "zhuōzi", "ㄗㄨㄛ˙ㄗ", "🍽️", "You put your book on it!", "Panda put a book on the desk."],
+    ["椅子", "chair", "yǐzi", "ㄧˇ˙ㄗ", "🪑", "You sit on it!", "Panda pulled out a chair and sat down."],
+    ["書包", "schoolbag", "shūbāo", "ㄕㄨㄅㄠ", "🎒", "Carry your books on your back!", "Panda packed its schoolbag for class."],
+    ["鉛筆", "pencil", "qiānbǐ", "ㄑㄧㄢㄅㄧˇ", "✏️", "You draw and write with it — sharpen it!", "Panda sharpened a yellow pencil."],
+    ["橡皮", "eraser", "xiàngpí", "ㄒㄧㄤˋㄆㄧˊ", "🧽", "It rubs out pencil marks!", "An eraser rubbed out the wobbly line."],
+    ["剪刀", "scissors", "jiǎndāo", "ㄐㄧㄢˇㄉㄠ", "✂️", "Snip, snip — they cut paper!", "Scissors snipped the paper. Snip, snip!"],
+    ["老師", "teacher", "lǎoshī", "ㄌㄠˇㄕ", "👩‍🏫", "She helps you learn at school!", "The teacher smiled and said good morning."],
+    ["學生", "student", "xuéshēng", "ㄒㄩㄝˊㄕㄥ", "🧑‍🎓", "A kid who learns at school!", "Every student raised a hand."],
+    ["同學", "classmate", "tóngxué", "ㄊㄨㄥˊㄒㄩㄝˊ", "🧑‍🤝‍🧑", "A friend in your class!", "Panda shared crayons with a classmate."],
+    ["學校", "school", "xuéxiào", "ㄒㄩㄝˊㄒㄧㄠˋ", "🏫", "The place where you learn!", "Panda walked into school with a smile."],
+    ["教室", "classroom", "jiàoshì", "ㄐㄧㄠˋㄕˋ", "🧑‍🏫", "The room where your class learns!", "The classroom buzzed with happy voices."],
+    ["黑板", "blackboard", "hēibǎn", "ㄏㄟㄅㄢˇ", "⬛", "The teacher writes on it!", "Words appeared on the blackboard."],
+    ["作業", "homework", "zuòyè", "ㄗㄨㄛˋㄧㄝˋ", "📝", "Schoolwork you do at home!", "Panda finished its homework before dinner."],
+    ["玩具", "toy", "wánjù", "ㄨㄢˊㄐㄩˋ", "🧸", "Something fun to play with!", "Panda shared a toy at playtime."]
+   ]}
+];
 function tupleWord(t){
   var w = { zh:t[0], en:t[1], py:t[2], zy:t[3], clue:t[5] };
   if(typeof t[4] === "number") w.num = t[4]; else w.pic = t[4];
@@ -1817,26 +2039,18 @@ function buildCat(id, meta, tuples, opening){
     opening:opening, words:tuples.map(tupleWord),
     lines:tuples.map(function(t){ return t[6]; }) };
 }
-function growCat(cat, tuples){
-  return { id:cat.id, en:cat.en, zh:cat.zh, icon:cat.icon, color:cat.color,
-    opening:cat.opening,
-    words:cat.words.concat(tuples.map(tupleWord)),
-    lines:cat.lines.concat(tuples.map(function(t){ return t[6]; })) };
-}
 /* L1 pages keep their original words, story and order exactly. */
 var LEVEL1_CATS = CATS.map(function(cat){
   return { id:cat.id, en:cat.en, zh:cat.zh, icon:cat.icon, color:cat.color,
     opening:STORY_OPENINGS[cat.id], words:cat.words.slice(),
     lines:STORY_LINES[cat.id].slice() };
 });
-var LEVEL2_CATS = LEVEL1_CATS.map(function(cat){ return growCat(cat, EXTRA_L2[cat.id]); })
-  .concat(["colors","actions"].map(function(id){
-    return buildCat(id, NEW_CAT_META[id], EXTRA_L2[id], NEW_CAT_META[id].opening);
-  }));
-var LEVEL3_CATS = LEVEL2_CATS.map(function(cat){ return growCat(cat, EXTRA_L3[cat.id]); })
-  .concat(["weather","school"].map(function(id){
-    return buildCat(id, NEW_CAT_META[id], EXTRA_L3[id], NEW_CAT_META[id].opening);
-  }));
+var LEVEL2_CATS = LEVEL2_DEFS.map(function(d){
+  return buildCat(d.id, d, d.tuples, d.opening);
+});
+var LEVEL3_CATS = LEVEL3_DEFS.map(function(d){
+  return buildCat(d.id, d, d.tuples, d.opening);
+});
 var LEVELS = { 1:LEVEL1_CATS, 2:LEVEL2_CATS, 3:LEVEL3_CATS };
 CATS = LEVELS[1];
 
@@ -1877,9 +2091,21 @@ function pandaSVG(){
 function starSVG(filled){
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="'+(filled?"#ffb703":"rgba(150,165,195,.35)")+'" stroke="'+(filled?"#d9930d":"rgba(150,165,195,.55)")+'" stroke-width="1.4" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3-1.1-6.4L.4 9.4l6.5-.9z"/></svg>';
 }
+function longEnClass(en){
+  var longest = Math.max.apply(null, en.split(" ").map(function(w){ return w.length; }));
+  return longest >= 10 ? " long-en" : "";
+}
+function charClass(zh){
+  return zh.length >= 3 ? " three-char" : (zh.length > 1 ? " two-char" : "");
+}
 function pictureHTML(word, size){
   if(word.num){
     return '<span class="num-pic '+(size||"")+'" aria-hidden="true">'+word.num+"</span>";
+  }
+  /* place-value pictures like 100 / 1K / 100M / 1T / ½ shrink to fit */
+  if(/^[0-9½]/.test(word.pic)){
+    var scale = word.pic.length >= 4 ? ".42em" : (word.pic.length === 3 ? ".55em" : ".78em");
+    return '<span class="num-pic '+(size||"")+'" style="font-size:'+scale+'" aria-hidden="true">'+word.pic+"</span>";
   }
   return '<span aria-hidden="true">'+word.pic+"</span>";
 }
@@ -2052,7 +2278,7 @@ function renderHome(){
   $("homeNote").innerHTML = state.level === 1
     ? 'Start with Page 1 — every adventure begins with a story, and the words grow a little harder each page. <span class="zh">從第一頁開始，慢慢挑戰更難的字！</span>'
     : 'Level ' + state.level + ' has ' + CATS.length + ' pages with '
-      + CATS[0].words.length + ' words on each page. Pick a page to begin!';
+      + CATS[0].words.length + ' brand-new words on each page — none repeat from the earlier levels. Pick a page to begin!';
   CATS.forEach(function(cat, i){
     var earned = state.earned[progressKey(cat)] || 0;
     var stars;
@@ -2249,7 +2475,7 @@ function renderStory(autoplay){
     setCaption(cat.opening);
   } else if(isRecap){
     var items = cat.words.map(function(w, k){
-      return '<button class="story-recap-item'+(w.zh.length>1?" two-char":"")+'" data-word="'+k+'" style="animation-delay:'+(k*0.08)+'s"'
+      return '<button class="story-recap-item'+charClass(w.zh)+longEnClass(w.en)+'" data-word="'+k+'" style="animation-delay:'+(k*0.08)+'s"'
         + ' aria-label="Hear '+w.en+' again">'
         + '<span class="sr-pic">'+pictureHTML(w, w.num?"small":"")+'</span>'
         + '<span class="sr-char">'+w.zh+'</span>'
@@ -2265,7 +2491,7 @@ function renderStory(autoplay){
       '<button class="story-word" id="storyWordBtn" aria-label="Hear the word for '+w.en+' again">'
       + '<span class="story-pic">'+pictureHTML(w, w.num?"big":"")+'</span>'
       + '<span class="story-equals" aria-hidden="true">=</span>'
-      + '<span class="story-char'+(w.zh.length>1?" two-char":"")+'">'+w.zh+'</span>'
+      + '<span class="story-char'+charClass(w.zh)+'">'+w.zh+'</span>'
       + '</button>'
       + '<div class="story-word-label">'+w.en
       + '<span class="py">'+w.py+' · <span class="zh">'+w.zy+'</span></span></div>'
@@ -2339,8 +2565,12 @@ function renderProgress(justEarned){
    quoted verbs and weather words, plain names for family */
 function askParts(t){
   var id = state.cat.id;
-  if(id === "numbers") return ["Can you find the number ", "?"];
-  if(id === "colors") return (t.en === "rainbow" || t.en === "color")
+  if(id === "numbers"){
+    /* L3 place-value words are numbers; 個/位/加/減... are quoted */
+    var numeric = t.num || "十百千萬億兆零".indexOf(t.zh) >= 0;
+    return numeric ? ["Can you find the number ", "?"] : ["Can you find “", "”?"];
+  }
+  if(id === "colors") return (t.en === "rainbow" || t.en === "color" || t.en === "clear")
     ? ["Can you find the ", "?"] : ["Can you find the color ", "?"];
   if(id === "actions" || id === "weather") return ["Can you find “", "”?"];
   if(id === "family") return ["Can you find ", "?"];
@@ -2381,7 +2611,7 @@ function nextRound(){
   box.innerHTML = "";
   opts.forEach(function(w, k){
     var btn = document.createElement("button");
-    btn.className = "opt" + (w.zh.length>1 ? " two-char" : "");
+    btn.className = "opt" + charClass(w.zh);
     btn.setAttribute("aria-label","Choose word option "+(k+1));
     btn.setAttribute("data-zh", w.zh);
     /* pinyin starts hidden; it only appears with the sound hint */
@@ -2471,7 +2701,7 @@ function showReward(){
   stage.className = "stage";
   var sc = $("stageChar"), sp = $("stagePic");
   sc.textContent = t.zh;
-  sc.className = "stage-char zh" + (t.zh.length>1 ? " two-char" : "");
+  sc.className = "stage-char zh" + charClass(t.zh);
   sp.innerHTML = pictureHTML(t, t.num ? "big" : "");
   $("rewardMain").innerHTML = '<span class="zh">'+t.zh+'</span> means “'+t.en+'”';
   $("rewardSub").innerHTML = t.py + ' · <span class="zh">'+t.zy+'</span> · Say it with me!';
@@ -2516,7 +2746,7 @@ function completeCategory(){
   grid.className = "review-grid count-" + state.cat.words.length;
   state.cat.words.forEach(function(w){
     var b = document.createElement("button");
-    b.className = "review-item" + (w.zh.length>1 ? " two-char" : "");
+    b.className = "review-item" + charClass(w.zh) + longEnClass(w.en);
     b.style.setProperty("--review", state.cat.color);
     b.setAttribute("aria-label","Hear "+w.zh+", "+w.en);
     /* text only, one centred line each: character, pinyin, English.
