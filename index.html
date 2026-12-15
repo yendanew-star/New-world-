@@ -596,6 +596,43 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
   .story-ctl.play{width:50px;height:50px}
   .story-skip{min-height:48px;padding:9px 8px}
 }
+
+/* ---------- complete screen fit: action buttons never covered ----------
+   The card content used to be taller than the card on phones (especially
+   in an in-app browser, where the top and bottom toolbars cover part of
+   the screen), so with centred content it overflowed both ends: the
+   title slid under the top bar and Play again / Next adventure / Home
+   slid under the browser's bottom toolbar. Now the review grid is the
+   flexible part that shrinks, everything else is compact and fixed, and
+   the buttons sit in their own two-row grid pinned inside the card,
+   above a generous bottom reserve. */
+.complete-card{justify-content:flex-start;overflow:hidden;padding:12px 14px}
+.trophy{flex:0 0 auto;width:clamp(46px,8.5dvh,92px);height:clamp(46px,8.5dvh,92px)}
+.complete-card h2{flex:0 0 auto;margin:4px 0 0;font-size:clamp(21px,3.7dvh,34px);line-height:1.18}
+.complete-card p{flex:0 0 auto;margin:3px 0 0;font-size:clamp(13.5px,2.2dvh,17px);line-height:1.3}
+.review-grid{flex:1 1 auto;min-height:0;width:100%;grid-auto-rows:minmax(0,1fr);
+  gap:7px;margin:10px 0 4px}
+.review-item{min-height:0;overflow:hidden;padding:5px 2px;justify-content:center}
+.review-item .ri-pic{font-size:clamp(20px,3.7dvh,32px);line-height:1.1}
+.review-item .ri-char{font-size:clamp(17px,3.1dvh,25px);line-height:1.15}
+.review-item .ri-pinyin{font-size:clamp(11px,1.9dvh,13px);line-height:1.2;
+  text-align:center;padding:0 2px;overflow-wrap:break-word}
+.complete-actions{flex:0 0 auto;width:100%;max-width:520px;margin-top:10px;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+.complete-actions .big-btn{justify-content:center;white-space:nowrap;
+  padding:12px 14px;font-size:clamp(16px,2.6dvh,20px);min-height:54px}
+#nextCatBtn{grid-column:1/-1;order:-1}
+/* extra clearance so an in-app browser's bottom toolbar (which can
+   overlay the page instead of shrinking it) never covers the buttons */
+@media (max-width:700px){
+  .wrap{padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),96px))}
+  .reward-inner{padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),88px))}
+}
+@media (max-height:700px){
+  .trophy{width:44px;height:44px}
+  .complete-card{padding:10px 12px}
+  .complete-actions .big-btn{min-height:50px;padding:10px 12px}
+}
 </style>
 </head>
 <body>
