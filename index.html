@@ -1019,6 +1019,58 @@ button{min-height:40px}
   .story-skip{min-height:52px}
   .complete-actions .big-btn{min-height:52px}
 }
+
+/* ---------- complete tiles: never clip the character ----------
+   On the real phone the review grid was flex-shrunk below the height
+   its three lines of text need (the in-app browser reports a much
+   smaller svh than the visible area, so every clamp() minimum added
+   up to more than the card), and each tile then centred its content
+   inside overflow:hidden — pushing the Chinese character up out of
+   the tile and cutting it off, while pinyin and English stayed
+   visible. Safari also lays out flex children of a <button>
+   unreliably, which made the shift worse.
+   Root fix, same for all 6 adventures:
+   - tiles are plain block buttons (no flex on the button itself);
+     an inner wrapper centres the three lines in normal flow;
+   - nothing on this screen clips: no overflow:hidden on the card
+     or the tiles, so text can never be cut, whatever font the
+     phone substitutes;
+   - tile rows are sized by their content (minmax(min-content,1fr))
+     and the grid refuses to shrink below that content;
+   - the character is smaller with a generous line-height, and the
+     trophy, title, subtitle, tap note and the three action buttons
+     are all visibly smaller, handing their height to the tiles.
+   The whole screen now budgets under ~480px at minimum sizes, so it
+   fits one screen even at 390x540 with fonts rendered ~15% larger. */
+.complete-card{justify-content:center;overflow:visible;padding:8px 12px}
+.trophy{flex:0 0 auto;min-height:0;
+  width:clamp(30px,calc(6*var(--u)),64px);height:clamp(30px,calc(6*var(--u)),64px)}
+.complete-card h2{flex:0 0 auto;overflow:visible;margin:2px 0 0;
+  font-size:clamp(18px,calc(3.3*var(--u)),29px);line-height:1.18}
+.complete-card p{flex:0 0 auto;overflow:visible;margin:2px 0 0;
+  font-size:clamp(12px,calc(1.95*var(--u)),15.5px);line-height:1.28}
+.review-grid{flex:1 1 auto;min-height:min-content;
+  max-height:min(calc(46*var(--u)),380px);
+  grid-template-rows:repeat(2,minmax(min-content,1fr));
+  grid-auto-rows:minmax(min-content,1fr);
+  gap:7px;margin:8px 0 2px}
+.review-item{display:block;height:auto;min-height:clamp(78px,calc(15.5*var(--u)),108px);
+  overflow:visible;padding:6px 3px 8px;border-radius:16px}
+.ri-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;height:100%;min-height:min-content}
+.review-item .ri-char{display:block;overflow:visible;
+  font-size:clamp(18px,calc(3.4*var(--u)),28px);line-height:1.25;padding-top:1px}
+.review-item.two-char .ri-char{font-size:clamp(15px,calc(2.9*var(--u)),23px);line-height:1.25}
+.review-item .ri-pinyin{display:block;overflow:visible;
+  font-size:clamp(11px,calc(1.85*var(--u)),13.5px);line-height:1.28}
+.review-item .ri-en{display:block;overflow:visible;width:100%;
+  font-size:clamp(11px,calc(1.85*var(--u)),13.5px);line-height:1.22;min-height:2.44em}
+.complete-tap-note{flex:0 0 auto;overflow:visible;margin-top:5px;
+  font-size:clamp(12px,calc(1.95*var(--u)),15px);line-height:1.28}
+.complete-actions{flex:0 0 auto;margin-top:7px;gap:7px}
+.complete-actions .big-btn{min-height:clamp(40px,calc(6.8*var(--u)),50px);
+  padding:7px 10px;font-size:clamp(14.5px,calc(2.35*var(--u)),18px);line-height:1.18}
+.complete-actions .big-btn svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -2006,10 +2058,14 @@ function completeCategory(){
     b.className = "review-item" + (w.zh.length>1 ? " two-char" : "");
     b.style.setProperty("--review", state.cat.color);
     b.setAttribute("aria-label","Hear "+w.zh+", "+w.en);
-    /* text only, one centred line each: character, pinyin, English */
-    b.innerHTML = '<span class="ri-char">'+w.zh+'</span>'
+    /* text only, one centred line each: character, pinyin, English.
+       The inner wrapper does the centring: Safari lays out flex
+       children of a <button> unreliably and pushed the character
+       out of the tile, where it was clipped. */
+    b.innerHTML = '<span class="ri-inner">'
+      + '<span class="ri-char">'+w.zh+'</span>'
       + '<span class="ri-pinyin">'+w.py+'</span>'
-      + '<span class="ri-en">'+w.en+'</span>';
+      + '<span class="ri-en">'+w.en+'</span></span>';
     b.addEventListener("click", function(){
       ensureAudio(); sfxPop();
       speakSeq([{text:w.zh,lang:"zh"},{text:w.en,lang:"en"}]);
