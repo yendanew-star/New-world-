@@ -254,11 +254,11 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 @keyframes hintGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,183,3,.0),var(--shadow);transform:scale(1)}50%{box-shadow:0 0 0 8px rgba(255,183,3,.35),var(--shadow);transform:scale(1.045)}}
 .feedback-line{text-align:center;font-size:20px;font-weight:800;min-height:32px;margin-top:16px;color:var(--ink-soft)}
 
-/* dots picture for numbers */
-.dots{display:inline-grid;grid-template-columns:repeat(3,1fr);gap:6px;justify-items:center;align-content:center}
-.dots i{width:20px;height:20px;border-radius:50%;background:var(--accent);display:block}
-.dots.big i{width:30px;height:30px}
-.dots.small i{width:11px;height:11px;gap:3px}
+/* numeral picture for numbers: 1 = 一, 6 = 六, and so on */
+.num-pic{display:inline-block;font-weight:800;line-height:1;color:var(--accent-dark)}
+@media (prefers-color-scheme: dark){.num-pic{color:var(--accent)}}
+.num-pic.big{font-size:1.12em}
+.stage-pic .num-pic{color:var(--accent)}
 
 /* ---------- reward overlay ---------- */
 .reward{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
@@ -561,7 +561,6 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
 .story-pic{font-size:min(18vw,12dvh,94px)}
 .story-char{font-size:min(18vw,12dvh,92px)}
 .story-char.two-char{font-size:min(13vw,8.8dvh,66px)}
-.story-pic .dots.big i{width:min(7.5vw,4.8dvh,30px);height:min(7.5vw,4.8dvh,30px)}
 .story-equals{flex:0 0 auto;font-size:clamp(22px,6vw,32px)}
 .story-word-label{flex:0 0 auto;margin-top:8px;max-width:100%;text-align:center;
   font-size:clamp(19px,min(5.8vw,3.8dvh),30px);line-height:1.18}
@@ -817,14 +816,14 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
    zy = zhuyin, pic = picture, clue = spoken English hint */
 var CATS = [
  { id:"numbers", en:"Numbers", zh:"數字", icon:"🔢", color:"#ff7a59", words:[
-   {zh:"一",en:"one",py:"yī",zy:"ㄧ",dots:1,clue:"Count the dots — just one!"},
-   {zh:"二",en:"two",py:"èr",zy:"ㄦˋ",dots:2,clue:"Count the dots!"},
-   {zh:"三",en:"three",py:"sān",zy:"ㄙㄢ",dots:3,clue:"Count the dots!"},
-   {zh:"四",en:"four",py:"sì",zy:"ㄙˋ",dots:4,clue:"Count the dots!"},
-   {zh:"五",en:"five",py:"wǔ",zy:"ㄨˇ",dots:5,clue:"Like the fingers on one hand!"},
-   {zh:"六",en:"six",py:"liù",zy:"ㄌㄧㄡˋ",dots:6,clue:"Count the dots!"},
-   {zh:"七",en:"seven",py:"qī",zy:"ㄑㄧ",dots:7,clue:"Count the dots!"},
-   {zh:"八",en:"eight",py:"bā",zy:"ㄅㄚ",dots:8,clue:"Count the dots!"}
+   {zh:"一",en:"one",py:"yī",zy:"ㄧ",num:1,clue:"Look — it's the number 1!"},
+   {zh:"二",en:"two",py:"èr",zy:"ㄦˋ",num:2,clue:"Look — it's the number 2!"},
+   {zh:"三",en:"three",py:"sān",zy:"ㄙㄢ",num:3,clue:"Look — it's the number 3!"},
+   {zh:"四",en:"four",py:"sì",zy:"ㄙˋ",num:4,clue:"Look — it's the number 4!"},
+   {zh:"五",en:"five",py:"wǔ",zy:"ㄨˇ",num:5,clue:"It's the number 5 — like the fingers on one hand!"},
+   {zh:"六",en:"six",py:"liù",zy:"ㄌㄧㄡˋ",num:6,clue:"Look — it's the number 6!"},
+   {zh:"七",en:"seven",py:"qī",zy:"ㄑㄧ",num:7,clue:"Look — it's the number 7!"},
+   {zh:"八",en:"eight",py:"bā",zy:"ㄅㄚ",num:8,clue:"Look — it's the number 8!"}
  ]},
  { id:"animals", en:"Animals", zh:"動物", icon:"🐼", color:"#2fbf71", words:[
    {zh:"牛",en:"cow",py:"niú",zy:"ㄋㄧㄡˊ",pic:"🐮",clue:"It says moo!"},
@@ -990,9 +989,8 @@ function starSVG(filled){
   return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="'+(filled?"#ffb703":"rgba(150,165,195,.35)")+'" stroke="'+(filled?"#d9930d":"rgba(150,165,195,.55)")+'" stroke-width="1.4" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3-1.1-6.4L.4 9.4l6.5-.9z"/></svg>';
 }
 function pictureHTML(word, size){
-  if(word.dots){
-    var d=""; for(var i=0;i<word.dots;i++) d+="<i></i>";
-    return '<span class="dots '+(size||"")+'" aria-hidden="true">'+d+"</span>";
+  if(word.num){
+    return '<span class="num-pic '+(size||"")+'" aria-hidden="true">'+word.num+"</span>";
   }
   return '<span aria-hidden="true">'+word.pic+"</span>";
 }
@@ -1239,7 +1237,7 @@ function renderStory(autoplay){
   var content = $("storyContent"), caption = $("storyCaption");
   if(i === 0){
     var preview = cat.words.map(function(w, k){
-      return '<span style="animation-delay:'+(k*0.09)+'s">'+pictureHTML(w, w.dots?"small":"")+'</span>';
+      return '<span style="animation-delay:'+(k*0.09)+'s">'+pictureHTML(w, w.num?"small":"")+'</span>';
     }).join("");
     content.innerHTML = '<div class="story-open">'
       + '<div class="story-open-mascot" aria-hidden="true">'+pandaSVG()+'</div>'
@@ -1250,7 +1248,7 @@ function renderStory(autoplay){
     var items = cat.words.map(function(w, k){
       return '<button class="story-recap-item" data-word="'+k+'" style="animation-delay:'+(k*0.08)+'s"'
         + ' aria-label="Hear '+w.en+' again">'
-        + '<span class="sr-pic">'+pictureHTML(w, w.dots?"small":"")+'</span>'
+        + '<span class="sr-pic">'+pictureHTML(w, w.num?"small":"")+'</span>'
         + '<span class="sr-char">'+w.zh+'</span>'
         + '<span class="sr-en">'+w.en+'</span></button>';
     }).join("");
@@ -1262,7 +1260,7 @@ function renderStory(autoplay){
     var w = cat.words[i-1];
     content.innerHTML =
       '<button class="story-word" id="storyWordBtn" aria-label="Hear the word for '+w.en+' again">'
-      + '<span class="story-pic">'+pictureHTML(w, w.dots?"big":"")+'</span>'
+      + '<span class="story-pic">'+pictureHTML(w, w.num?"big":"")+'</span>'
       + '<span class="story-equals" aria-hidden="true">=</span>'
       + '<span class="story-char'+(w.zh.length>1?" two-char":"")+'">'+w.zh+'</span>'
       + '</button>'
@@ -1345,13 +1343,13 @@ function nextRound(){
   /* the question shows English plus the target picture — the character is
      heard, not seen, so it cannot simply be matched against the choices */
   var bp = $("bubblePic");
-  bp.innerHTML = pictureHTML(t, t.dots ? "small" : "");
+  bp.innerHTML = pictureHTML(t, t.num ? "small" : "");
   bp.setAttribute("aria-label", "Picture of the " + t.en);
   $("bubbleSub").textContent = "Listen · tap the right word";
   $("feedbackLine").textContent = "";
   /* hint reset */
   $("peek").classList.remove("revealed");
-  $("peekPic").innerHTML = pictureHTML(t, t.dots ? "small" : "");
+  $("peekPic").innerHTML = pictureHTML(t, t.num ? "small" : "");
   $("hintText").textContent = "Need a little help? Tap the hint button!";
   var hb = $("hintBtn"); hb.disabled = false; hb.classList.remove("pulse");
   /* options: distractors from same category, near in difficulty */
@@ -1454,7 +1452,7 @@ function showReward(){
   var sc = $("stageChar"), sp = $("stagePic");
   sc.textContent = t.zh;
   sc.className = "stage-char zh" + (t.zh.length>1 ? " two-char" : "");
-  sp.innerHTML = pictureHTML(t, t.dots ? "big" : "");
+  sp.innerHTML = pictureHTML(t, t.num ? "big" : "");
   $("rewardMain").innerHTML = '<span class="zh">'+t.zh+'</span> means “'+t.en+'”';
   $("rewardSub").innerHTML = t.py + ' · <span class="zh">'+t.zy+'</span> · Say it with me!';
   $("rewardLabel").classList.remove("show");
@@ -1498,7 +1496,7 @@ function completeCategory(){
     var b = document.createElement("button");
     b.className = "review-item";
     b.setAttribute("aria-label","Hear "+w.zh+", "+w.en);
-    b.innerHTML = '<span class="ri-pic">'+pictureHTML(w, w.dots?"small":"")+'</span>'
+    b.innerHTML = '<span class="ri-pic">'+pictureHTML(w, w.num?"small":"")+'</span>'
       + '<span class="ri-char">'+w.zh+'</span>'
       + '<span class="ri-pinyin">'+w.py+" · "+w.en+'</span>';
     b.addEventListener("click", function(){
