@@ -12,6 +12,14 @@
 <style>
 :root{
   color-scheme:light dark;
+  /* --u is 1% of the SMALL viewport height (svh): the height left after
+     the phone browser's top and bottom toolbars. Every height-based
+     size in this sheet is a multiple of --u, so the whole layout scales
+     to the actually-visible area inside an in-app browser instead of
+     the full screen height dvh/vh can report there (which made every
+     screen taller than the visible area and clipped pictures and
+     characters). Older browsers without svh fall back to dvh. */
+  --u:1dvh;
   --sky1:#7ed6f7; --sky2:#c9f2e4; --sky3:#fff3c9;
   --hill1:#7ed492; --hill2:#4fbf7a;
   --ink:#26355c; --ink-soft:#5a6b96;
@@ -32,13 +40,16 @@
     --shadow:0 6px 0 rgba(0,0,0,.35);
   }
 }
+@supports (height:1svh){:root{--u:1svh}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* stop iOS from inflating text beyond the sizes budgeted below */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%}
 body{
   font-family:"Baloo 2","Noto Sans TC",system-ui,sans-serif;
   color:var(--ink);
   background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 55%,var(--sky3) 100%);
-  min-height:100dvh; overflow-x:hidden;
+  min-height:calc(100*var(--u)); overflow-x:hidden;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
 .zh{font-family:"Noto Sans TC","Baloo 2",sans-serif}
@@ -325,7 +336,7 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 /* ---------- parent panel ---------- */
 .panel-backdrop{position:fixed;inset:0;z-index:60;background:rgba(18,26,54,.55);display:none;align-items:flex-end;justify-content:center}
 .panel-backdrop.active{display:flex}
-.panel{background:var(--card);color:var(--ink);width:min(100vw,560px);max-height:88dvh;overflow-y:auto;
+.panel{background:var(--card);color:var(--ink);width:min(100vw,560px);max-height:calc(88*var(--u));overflow-y:auto;
   border-radius:28px 28px 0 0;padding:22px 22px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   animation:panelUp .3s ease}
 @media (min-width:700px){.panel-backdrop{align-items:center}.panel{border-radius:28px}}
@@ -352,8 +363,8 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 }
 /* ---------- one-screen fit: everything visible, no scrolling ---------- */
 html,body{height:100%}
-body{height:100dvh;overflow:hidden;padding-bottom:0}
-.wrap{height:100dvh;max-height:100dvh;display:flex;flex-direction:column;
+body{height:calc(100*var(--u));overflow:hidden;padding-bottom:0}
+.wrap{height:calc(100*var(--u));max-height:calc(100*var(--u));display:flex;flex-direction:column;
   padding:8px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .topbar{flex:0 0 auto;padding:2px 2px 6px}
 .pill{padding:6px 13px;font-size:16px}
@@ -363,19 +374,19 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
 
 /* home: compressible cards so all six fit fully, labels + stars unclipped */
 .hero{flex:0 0 auto;gap:11px;margin:0 2px 8px}
-.mascot{width:clamp(50px,9dvh,84px);height:clamp(50px,9dvh,84px)}
-.hero h1{font-size:clamp(23px,min(6.8vw,4.6dvh),40px)}
-.hero p{font-size:clamp(12.5px,1.9dvh,16px);margin-top:3px;line-height:1.25}
+.mascot{width:clamp(50px,calc(9*var(--u)),84px);height:clamp(50px,calc(9*var(--u)),84px)}
+.hero h1{font-size:clamp(23px,min(6.8vw,calc(4.6*var(--u))),40px)}
+.hero p{font-size:clamp(12.5px,calc(1.9*var(--u)),16px);margin-top:3px;line-height:1.25}
 .cat-grid{flex:1 1 auto;min-height:0;max-height:620px;grid-auto-rows:minmax(0,1fr);gap:10px}
 .cat-card{min-height:0;padding:9px 12px 9px;gap:1px;justify-content:center}
 .cat-card>*{min-height:0;flex-shrink:1}
-.cat-icon{font-size:clamp(25px,min(5.4dvh,11vw),48px);line-height:1.05}
-.cat-en{font-size:clamp(15px,min(2.6dvh,4.7vw),22px);line-height:1.12;white-space:nowrap}
-.cat-zh{font-size:clamp(13px,2.1dvh,17px);line-height:1.2;white-space:nowrap}
+.cat-icon{font-size:clamp(25px,min(calc(5.4*var(--u)),11vw),48px);line-height:1.05}
+.cat-en{font-size:clamp(15px,min(calc(2.6*var(--u)),4.7vw),22px);line-height:1.12;white-space:nowrap}
+.cat-zh{font-size:clamp(13px,calc(2.1*var(--u)),17px);line-height:1.2;white-space:nowrap}
 .cat-stars{flex-wrap:nowrap;padding-top:4px;margin-top:2px}
-.cat-stars svg{width:clamp(11px,1.8dvh,15px);height:clamp(11px,1.8dvh,15px)}
+.cat-stars svg{width:clamp(11px,calc(1.8*var(--u)),15px);height:clamp(11px,calc(1.8*var(--u)),15px)}
 .cat-level{top:9px;right:9px;font-size:12px;padding:2px 9px}
-.home-note{flex:0 0 auto;margin:8px 4px 0;font-size:clamp(12px,1.8dvh,15px);line-height:1.3}
+.home-note{flex:0 0 auto;margin:8px 4px 0;font-size:clamp(12px,calc(1.8*var(--u)),15px);line-height:1.3}
 @media (max-height:880px){.home-note{display:none}}
 @media (orientation:landscape) and (max-height:600px){
   .hero p{display:none}
@@ -387,24 +398,24 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
 .story-head{flex:0 0 auto;margin-bottom:8px}
 .story-stage{flex:1 1 auto;min-height:0;padding:22px 14px 12px}
 .story-content{min-height:0}
-.story-open-mascot{width:clamp(62px,14dvh,118px);height:clamp(62px,14dvh,118px);margin:0 auto}
-.story-open-icon{font-size:clamp(40px,9dvh,64px)}
-.story-open h2{font-size:clamp(26px,min(7.6vw,5.6dvh),42px)}
+.story-open-mascot{width:clamp(62px,calc(14*var(--u)),118px);height:clamp(62px,calc(14*var(--u)),118px);margin:0 auto}
+.story-open-icon{font-size:clamp(40px,calc(9*var(--u)),64px)}
+.story-open h2{font-size:clamp(26px,min(7.6vw,calc(5.6*var(--u))),42px)}
 .story-preview{gap:7px;margin-top:12px}
-.story-preview span{width:clamp(36px,6.6dvh,52px);height:clamp(36px,6.6dvh,52px);font-size:clamp(21px,4.2dvh,30px)}
-.story-pic,.story-char{width:min(33vw,27dvh,168px);height:min(33vw,27dvh,168px)}
-.story-pic{font-size:min(21vw,17.5dvh,108px)}
-.story-char{font-size:min(21vw,17.5dvh,104px)}
-.story-char.two-char{font-size:min(14.5vw,12dvh,72px)}
-.story-word-label{margin-top:9px;font-size:clamp(20px,4.2dvh,32px)}
+.story-preview span{width:clamp(36px,calc(6.6*var(--u)),52px);height:clamp(36px,calc(6.6*var(--u)),52px);font-size:clamp(21px,calc(4.2*var(--u)),30px)}
+.story-pic,.story-char{width:min(33vw,calc(27*var(--u)),168px);height:min(33vw,calc(27*var(--u)),168px)}
+.story-pic{font-size:min(21vw,calc(17.5*var(--u)),108px)}
+.story-char{font-size:min(21vw,calc(17.5*var(--u)),104px)}
+.story-char.two-char{font-size:min(14.5vw,calc(12*var(--u)),72px)}
+.story-word-label{margin-top:9px;font-size:clamp(20px,calc(4.2*var(--u)),32px)}
 .story-tap-note{margin-top:2px;font-size:14px}
-.story-recap-title{margin:4px 0 10px;font-size:clamp(22px,4.6dvh,36px)}
+.story-recap-title{margin:4px 0 10px;font-size:clamp(22px,calc(4.6*var(--u)),36px)}
 .story-recap{gap:8px}
 .story-recap-item{min-height:0;padding:7px 2px 6px}
-.story-recap-item .sr-pic{font-size:clamp(23px,4.4dvh,32px)}
-.story-recap-item .sr-char{font-size:clamp(19px,3.6dvh,25px)}
+.story-recap-item .sr-pic{font-size:clamp(23px,calc(4.4*var(--u)),32px)}
+.story-recap-item .sr-char{font-size:clamp(19px,calc(3.6*var(--u)),25px)}
 .story-caption{flex:0 0 auto;margin-top:10px;padding:10px 15px;min-height:0;
-  font-size:clamp(15.5px,2.7dvh,22px);line-height:1.3}
+  font-size:clamp(15.5px,calc(2.7*var(--u)),22px);line-height:1.3}
 .story-controls{flex:0 0 auto;gap:9px;margin-top:10px;flex-wrap:nowrap}
 .story-ctl{width:50px;height:50px;flex:0 0 auto}
 .story-ctl.play{width:60px;height:60px}
@@ -415,45 +426,45 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
 .back-btn{padding:7px 15px 7px 11px;font-size:15.5px}
 .game-title{font-size:20px}
 .progress-stars{flex:0 0 auto;margin:2px 0 9px}
-.progress-stars svg{width:clamp(20px,3.7dvh,31px);height:clamp(20px,3.7dvh,31px)}
+.progress-stars svg{width:clamp(20px,calc(3.7*var(--u)),31px);height:clamp(20px,calc(3.7*var(--u)),31px)}
 .prompt-row{flex:0 0 auto;gap:9px;margin-bottom:10px}
-.prompt-mascot{width:clamp(50px,9.5dvh,82px);height:clamp(50px,9.5dvh,82px)}
+.prompt-mascot{width:clamp(50px,calc(9.5*var(--u)),82px);height:clamp(50px,calc(9.5*var(--u)),82px)}
 .bubble{padding:11px 15px;display:flex;flex-direction:column;justify-content:center}
-.bubble-text{font-size:clamp(19px,min(5.6vw,3.9dvh),29px)}
-.bubble-sub{font-size:clamp(13px,2.2dvh,16px)}
-.speak-btn{width:clamp(52px,8.4dvh,66px);height:clamp(52px,8.4dvh,66px)}
+.bubble-text{font-size:clamp(19px,min(5.6vw,calc(3.9*var(--u))),29px)}
+.bubble-sub{font-size:clamp(13px,calc(2.2*var(--u)),16px)}
+.speak-btn{width:clamp(52px,calc(8.4*var(--u)),66px);height:clamp(52px,calc(8.4*var(--u)),66px)}
 .hint-bar{flex:0 0 auto;min-height:0;padding:9px 13px;margin-bottom:0;gap:11px}
-.peek{width:clamp(47px,8.2dvh,64px);height:clamp(47px,8.2dvh,64px);font-size:clamp(29px,5.2dvh,41px)}
-.hint-text{font-size:clamp(14px,2.5dvh,18px)}
+.peek{width:clamp(47px,calc(8.2*var(--u)),64px);height:clamp(47px,calc(8.2*var(--u)),64px);font-size:clamp(29px,calc(5.2*var(--u)),41px)}
+.hint-text{font-size:clamp(14px,calc(2.5*var(--u)),18px)}
 .hint-btn{padding:11px 17px;font-size:17.5px}
-.options{flex:0 0 auto;margin-top:auto;height:min(29dvh,252px);min-height:min(122px,23dvh);
+.options{flex:0 0 auto;margin-top:auto;height:min(calc(29*var(--u)),252px);min-height:min(122px,calc(23*var(--u)));
   grid-auto-rows:minmax(0,1fr);gap:11px;padding-top:12px}
-.options.four{height:min(41dvh,352px)}
-@media (min-width:700px){.options.four{height:min(29dvh,252px)}}
+.options.four{height:min(calc(41*var(--u)),352px)}
+@media (min-width:700px){.options.four{height:min(calc(29*var(--u)),252px)}}
 .opt{min-height:0;padding:9px 4px}
-.opt .opt-char{font-size:clamp(43px,min(15vw,12dvh),84px)}
-.opt.two-char .opt-char{font-size:clamp(33px,min(10.5vw,8.6dvh),58px)}
+.opt .opt-char{font-size:clamp(43px,min(15vw,calc(12*var(--u))),84px)}
+.opt.two-char .opt-char{font-size:clamp(33px,min(10.5vw,calc(8.6*var(--u))),58px)}
 .opt .opt-pinyin{font-size:16.5px;min-height:21px}
 .feedback-line{flex:0 0 auto;min-height:27px;margin-top:7px;font-size:18.5px}
 
 /* complete */
 .complete-card{flex:1 1 auto;min-height:0;margin-top:2px;padding:16px 18px;
   display:flex;flex-direction:column;align-items:center;justify-content:center}
-.trophy{width:clamp(62px,13.5dvh,118px);height:clamp(62px,13.5dvh,118px)}
-.complete-card h2{font-size:clamp(24px,4.6dvh,38px)}
-.complete-card p{font-size:clamp(14px,2.4dvh,18px)}
+.trophy{width:clamp(62px,calc(13.5*var(--u)),118px);height:clamp(62px,calc(13.5*var(--u)),118px)}
+.complete-card h2{font-size:clamp(24px,calc(4.6*var(--u)),38px)}
+.complete-card p{font-size:clamp(14px,calc(2.4*var(--u)),18px)}
 .review-grid{width:100%;gap:8px;margin:14px 0 5px}
 .review-item{min-height:0;padding:8px 2px 7px}
-.review-item .ri-pic{font-size:clamp(23px,4.4dvh,34px)}
-.review-item .ri-char{font-size:clamp(19px,3.6dvh,26px)}
+.review-item .ri-pic{font-size:clamp(23px,calc(4.4*var(--u)),34px)}
+.review-item .ri-char{font-size:clamp(19px,calc(3.6*var(--u)),26px)}
 .complete-actions{margin-top:13px;gap:10px}
 .complete-actions .big-btn{padding:13px 24px;font-size:20px;min-height:56px}
 
 /* reward + parent panel */
-.reward-inner{max-height:100dvh;overflow:hidden}
-.reward-cheer{font-size:clamp(26px,min(8vw,5.4dvh),44px)}
-.stage{height:min(46vw,34dvh,250px)}
-.reward-label .rl-main{font-size:clamp(22px,min(6.4vw,4.4dvh),34px)}
+.reward-inner{max-height:calc(100*var(--u));overflow:hidden}
+.reward-cheer{font-size:clamp(26px,min(8vw,calc(5.4*var(--u))),44px)}
+.stage{height:min(46vw,calc(34*var(--u)),250px)}
+.reward-label .rl-main{font-size:clamp(22px,min(6.4vw,calc(4.4*var(--u))),34px)}
 .reward-actions{margin-top:15px}
 .panel{padding:19px 21px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .panel .panel-sub{margin-bottom:9px;font-size:14.5px}
@@ -501,26 +512,26 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
   border-radius:999px;padding:4px 14px;box-shadow:var(--shadow)}
 /* question bubble: words on the left, target picture on the right */
 .prompt-row{gap:8px}
-.prompt-mascot{width:clamp(46px,7.5dvh,64px);height:clamp(46px,7.5dvh,64px)}
-.speak-btn{width:clamp(50px,7.5dvh,62px);height:clamp(50px,7.5dvh,62px)}
+.prompt-mascot{width:clamp(46px,calc(7.5*var(--u)),64px);height:clamp(46px,calc(7.5*var(--u)),64px)}
+.speak-btn{width:clamp(50px,calc(7.5*var(--u)),62px);height:clamp(50px,calc(7.5*var(--u)),62px)}
 .bubble{flex-direction:row;align-items:center;gap:9px;min-width:0;padding:11px 12px;
-  min-height:clamp(78px,12dvh,104px)}
+  min-height:clamp(78px,calc(12*var(--u)),104px)}
 .bubble-main{flex:1 1 auto;min-width:0}
-.bubble-text{font-size:clamp(18px,min(5.4vw,3.4dvh),26px);overflow-wrap:break-word}
-.bubble-sub{font-size:clamp(12.5px,2dvh,15px)}
-.bubble-pic{flex:0 0 auto;width:clamp(52px,8.2dvh,68px);height:clamp(52px,8.2dvh,68px);
+.bubble-text{font-size:clamp(18px,min(5.4vw,calc(3.4*var(--u))),26px);overflow-wrap:break-word}
+.bubble-sub{font-size:clamp(12.5px,calc(2*var(--u)),15px)}
+.bubble-pic{flex:0 0 auto;width:clamp(52px,calc(8.2*var(--u)),68px);height:clamp(52px,calc(8.2*var(--u)),68px);
   border-radius:19px;background:var(--sky2);border:3px solid var(--card-edge);
-  display:grid;place-items:center;font-size:clamp(32px,5.6dvh,46px);line-height:1;overflow:hidden}
+  display:grid;place-items:center;font-size:clamp(32px,calc(5.6*var(--u)),46px);line-height:1;overflow:hidden}
 .bubble-pic:empty{visibility:hidden}
-.progress-stars{min-height:calc(clamp(20px,3.7dvh,31px) + 14px)}
+.progress-stars{min-height:calc(clamp(20px,calc(3.7*var(--u)),31px) + 14px)}
 @media (prefers-color-scheme: dark){.bubble-pic{background:#1d3a6e}}
 .bubble-pic>span{animation:storyPop .55s cubic-bezier(.2,1.6,.4,1)}
 @media (prefers-reduced-motion: reduce){.bubble-pic>span{animation:none}}
 /* hint box keeps one fixed height in every state, so showing a hint can
    never push the answer options off the bottom of the screen */
-.hint-bar{height:clamp(86px,12.5dvh,102px);overflow:hidden;padding:8px 11px;gap:9px}
-.peek{width:clamp(48px,7.6dvh,60px);height:clamp(48px,7.6dvh,60px);font-size:clamp(28px,4.8dvh,38px)}
-.hint-text{flex:1 1 auto;min-width:0;font-size:clamp(13.5px,2.3dvh,17px);line-height:1.28;overflow-wrap:break-word}
+.hint-bar{height:clamp(86px,calc(12.5*var(--u)),102px);overflow:hidden;padding:8px 11px;gap:9px}
+.peek{width:clamp(48px,calc(7.6*var(--u)),60px);height:clamp(48px,calc(7.6*var(--u)),60px);font-size:clamp(28px,calc(4.8*var(--u)),38px)}
+.hint-text{flex:1 1 auto;min-width:0;font-size:clamp(13.5px,calc(2.3*var(--u)),17px);line-height:1.28;overflow-wrap:break-word}
 .hint-text .pinyin-big{font-size:1.28em}
 .hint-btn{flex-direction:column;gap:1px;min-width:62px;padding:8px 10px;font-size:15.5px;line-height:1.15}
 .hint-btn svg{width:21px;height:21px}
@@ -556,21 +567,21 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
   overflow:hidden;justify-content:center;gap:2px}
 .story-word{flex:0 0 auto;width:100%;max-width:540px;flex-wrap:nowrap;
   gap:clamp(6px,2vw,12px);padding:2px}
-.story-pic,.story-char{flex:0 1 auto;width:min(29.5vw,19dvh,150px);height:auto;
+.story-pic,.story-char{flex:0 1 auto;width:min(29.5vw,calc(19*var(--u)),150px);height:auto;
   aspect-ratio:1/1;border-radius:clamp(20px,6vw,34px)}
-.story-pic{font-size:min(18vw,12dvh,94px)}
-.story-char{font-size:min(18vw,12dvh,92px)}
-.story-char.two-char{font-size:min(13vw,8.8dvh,66px)}
+.story-pic{font-size:min(18vw,calc(12*var(--u)),94px)}
+.story-char{font-size:min(18vw,calc(12*var(--u)),92px)}
+.story-char.two-char{font-size:min(13vw,calc(8.8*var(--u)),66px)}
 .story-equals{flex:0 0 auto;font-size:clamp(22px,6vw,32px)}
 .story-word-label{flex:0 0 auto;margin-top:8px;max-width:100%;text-align:center;
-  font-size:clamp(19px,min(5.8vw,3.8dvh),30px);line-height:1.18}
+  font-size:clamp(19px,min(5.8vw,calc(3.8*var(--u))),30px);line-height:1.18}
 .story-word-label .py{white-space:nowrap}
 .story-tap-note{flex:0 0 auto;margin:3px 0 0;font-size:13.5px;line-height:1.25;text-align:center}
 .story-caption{flex:0 0 auto;width:100%;margin-top:10px}
-.story-open-mascot{width:clamp(54px,11.5dvh,108px);height:clamp(54px,11.5dvh,108px)}
+.story-open-mascot{width:clamp(54px,calc(11.5*var(--u)),108px);height:clamp(54px,calc(11.5*var(--u)),108px)}
 .story-preview{margin-top:10px;gap:6px;max-width:420px}
-.story-preview span{width:clamp(34px,6dvh,50px);height:clamp(34px,6dvh,50px);
-  font-size:clamp(20px,3.8dvh,29px)}
+.story-preview span{width:clamp(34px,calc(6*var(--u)),50px);height:clamp(34px,calc(6*var(--u)),50px);
+  font-size:clamp(20px,calc(3.8*var(--u)),29px)}
 .story-recap-title{margin:0 0 8px}
 /* controls row always fits the screen width: round buttons fixed,
    the Skip button takes whatever room is left */
@@ -589,7 +600,7 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
 }
 @media (max-height:640px){
   .story-stage{padding-top:13px}
-  .story-pic,.story-char{width:min(28.5vw,17.5dvh,136px)}
+  .story-pic,.story-char{width:min(28.5vw,calc(17.5*var(--u)),136px)}
   .story-caption{font-size:14.5px;padding:8px 12px}
   .story-controls{margin-top:8px}
   .story-ctl{width:40px;height:40px}
@@ -607,20 +618,20 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
    the buttons sit in their own two-row grid pinned inside the card,
    above a generous bottom reserve. */
 .complete-card{justify-content:flex-start;overflow:hidden;padding:12px 14px}
-.trophy{flex:0 0 auto;width:clamp(46px,8.5dvh,92px);height:clamp(46px,8.5dvh,92px)}
-.complete-card h2{flex:0 0 auto;margin:4px 0 0;font-size:clamp(21px,3.7dvh,34px);line-height:1.18}
-.complete-card p{flex:0 0 auto;margin:3px 0 0;font-size:clamp(13.5px,2.2dvh,17px);line-height:1.3}
+.trophy{flex:0 0 auto;width:clamp(46px,calc(8.5*var(--u)),92px);height:clamp(46px,calc(8.5*var(--u)),92px)}
+.complete-card h2{flex:0 0 auto;margin:4px 0 0;font-size:clamp(21px,calc(3.7*var(--u)),34px);line-height:1.18}
+.complete-card p{flex:0 0 auto;margin:3px 0 0;font-size:clamp(13.5px,calc(2.2*var(--u)),17px);line-height:1.3}
 .review-grid{flex:1 1 auto;min-height:0;width:100%;grid-auto-rows:minmax(0,1fr);
   gap:7px;margin:10px 0 4px}
 .review-item{min-height:0;overflow:hidden;padding:5px 2px;justify-content:center}
-.review-item .ri-pic{font-size:clamp(20px,3.7dvh,32px);line-height:1.1}
-.review-item .ri-char{font-size:clamp(17px,3.1dvh,25px);line-height:1.15}
-.review-item .ri-pinyin{font-size:clamp(11px,1.9dvh,13px);line-height:1.2;
+.review-item .ri-pic{font-size:clamp(20px,calc(3.7*var(--u)),32px);line-height:1.1}
+.review-item .ri-char{font-size:clamp(17px,calc(3.1*var(--u)),25px);line-height:1.15}
+.review-item .ri-pinyin{font-size:clamp(11px,calc(1.9*var(--u)),13px);line-height:1.2;
   text-align:center;padding:0 2px;overflow-wrap:break-word}
 .complete-actions{flex:0 0 auto;width:100%;max-width:520px;margin-top:10px;
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
 .complete-actions .big-btn{justify-content:center;white-space:nowrap;
-  padding:12px 14px;font-size:clamp(16px,2.6dvh,20px);min-height:54px}
+  padding:12px 14px;font-size:clamp(16px,calc(2.6*var(--u)),20px);min-height:54px}
 #nextCatBtn{grid-column:1/-1;order:-1}
 /* extra clearance so an in-app browser's bottom toolbar (which can
    overlay the page instead of shrinking it) never covers the buttons */
@@ -641,13 +652,13 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
    even in a shorter in-app browser. */
 .story-open{display:flex;flex-direction:column;align-items:center;justify-content:center;
   width:100%;min-width:0;min-height:0}
-.story-open-mascot{width:clamp(46px,9.5dvh,104px);height:clamp(46px,9.5dvh,104px);flex:0 0 auto}
-.story-open h2{flex:0 0 auto;font-size:clamp(24px,min(7.2vw,5dvh),40px);line-height:1.12}
-.story-preview{display:grid;grid-template-columns:repeat(4,clamp(36px,6.4dvh,52px));
-  gap:clamp(5px,1dvh,8px);justify-content:center;margin-top:clamp(7px,1.6dvh,14px);
+.story-open-mascot{width:clamp(46px,calc(9.5*var(--u)),104px);height:clamp(46px,calc(9.5*var(--u)),104px);flex:0 0 auto}
+.story-open h2{flex:0 0 auto;font-size:clamp(24px,min(7.2vw,calc(5*var(--u))),40px);line-height:1.12}
+.story-preview{display:grid;grid-template-columns:repeat(4,clamp(36px,calc(6.4*var(--u)),52px));
+  gap:clamp(5px,calc(1*var(--u)),8px);justify-content:center;margin-top:clamp(7px,calc(1.6*var(--u)),14px);
   max-width:100%;flex:0 0 auto}
 .story-preview span{width:auto;height:auto;aspect-ratio:1/1;border-radius:15px;
-  font-size:clamp(20px,3.9dvh,30px)}
+  font-size:clamp(20px,calc(3.9*var(--u)),30px)}
 /* controls: a fixed grid, so Skip always stays inside the screen width
    and can never slide over the replay button or off the right edge */
 .story-controls{display:grid;width:100%;max-width:560px;
@@ -675,7 +686,7 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
 /* complete screen: text-only review tiles, raised 3D buttons.
    Character, pinyin and English each get their own centred line with a
    fixed height, so all 8 tiles line up neatly with nothing clipped. */
-.complete-tap-note{flex:0 0 auto;margin:8px 0 0;font-size:clamp(13.5px,2.2dvh,16px);
+.complete-tap-note{flex:0 0 auto;margin:8px 0 0;font-size:clamp(13.5px,calc(2.2*var(--u)),16px);
   font-weight:700;color:var(--ink-soft);line-height:1.3;text-align:center}
 .review-grid{gap:9px;margin:12px 0 2px}
 .review-item{--review:var(--accent);position:relative;border-radius:19px;
@@ -702,13 +713,13 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
     inset 0 -2px 0 rgba(38,53,92,.10),
     0 2px 0 color-mix(in srgb,var(--review) 62%,#26355c),
     0 5px 8px rgba(38,53,92,.16)}
-.review-item .ri-char{display:block;font-size:clamp(24px,4.6dvh,34px);line-height:1.18;
+.review-item .ri-char{display:block;font-size:clamp(24px,calc(4.6*var(--u)),34px);line-height:1.18;
   text-align:center}
-.review-item.two-char .ri-char{font-size:clamp(19px,3.7dvh,27px);white-space:nowrap}
-.review-item .ri-pinyin{display:block;font-size:clamp(12px,2.1dvh,14.5px);line-height:1.25;
+.review-item.two-char .ri-char{font-size:clamp(19px,calc(3.7*var(--u)),27px);white-space:nowrap}
+.review-item .ri-pinyin{display:block;font-size:clamp(12px,calc(2.1*var(--u)),14.5px);line-height:1.25;
   font-weight:800;color:var(--accent-dark);text-align:center;padding:0 2px;white-space:nowrap}
 @media (prefers-color-scheme: dark){.review-item .ri-pinyin{color:var(--accent)}}
-.review-item .ri-en{display:block;font-size:clamp(12px,2.1dvh,14.5px);line-height:1.22;
+.review-item .ri-en{display:block;font-size:clamp(12px,calc(2.1*var(--u)),14.5px);line-height:1.22;
   font-weight:700;color:var(--ink-soft);text-align:center;padding:0 3px;
   min-height:2.44em;overflow-wrap:break-word}
 @media (max-height:700px){
@@ -735,7 +746,7 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
      titles and tiles stack into thin strips);
    - the one flexible region per screen (card grid, story stage,
      options, review grid) absorbs the height difference via
-     minmax(0,1fr) rows, and type/picture sizes scale with dvh so the
+     minmax(0,1fr) rows, and type/picture sizes scale with svh so the
      same layout fits 620, 680 and 844px tall with no overlap, no
      clipping and no scrolling. */
 .wrap{padding:6px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -744,7 +755,7 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
   .reward-inner{padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .sun{width:46px;height:46px;top:60px;right:6px}
 }
-.hills{height:min(150px,18dvh)}
+.hills{height:min(150px,calc(18*var(--u)))}
 .topbar{padding:2px 2px 5px}
 .pill{padding:5px 12px;font-size:15px}
 .icon-btn{width:42px;height:42px}
@@ -752,17 +763,17 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
 
 /* home: icon, English, Chinese and stars stacked in flow, never shrunk */
 .hero{gap:10px;margin:2px 2px 8px}
-.mascot{width:clamp(48px,8.6dvh,82px);height:clamp(48px,8.6dvh,82px)}
-.hero h1{font-size:clamp(22px,min(6.6vw,4.3dvh),38px);line-height:1.1}
-.hero p{font-size:clamp(12.5px,2dvh,16px);margin-top:3px}
+.mascot{width:clamp(48px,calc(8.6*var(--u)),82px);height:clamp(48px,calc(8.6*var(--u)),82px)}
+.hero h1{font-size:clamp(22px,min(6.6vw,calc(4.3*var(--u))),38px);line-height:1.1}
+.hero p{font-size:clamp(12.5px,calc(2*var(--u)),16px);margin-top:3px}
 .cat-grid{flex:1 1 auto;min-height:0;max-height:none;gap:10px}
 .cat-card{justify-content:center;padding:10px 12px;gap:2px}
 .cat-card>*{flex:0 0 auto;min-height:0;align-self:flex-start;max-width:100%}
-.cat-icon{display:block;font-size:clamp(30px,min(6dvh,11vw),50px);line-height:1.12;margin-bottom:1px}
-.cat-en{display:block;font-size:clamp(15px,min(4.7vw,2.95dvh),21px);line-height:1.15}
-.cat-zh{display:block;font-size:clamp(13px,2.3dvh,17px);line-height:1.2}
+.cat-icon{display:block;font-size:clamp(30px,min(calc(6*var(--u)),11vw),50px);line-height:1.12;margin-bottom:1px}
+.cat-en{display:block;font-size:clamp(15px,min(4.7vw,calc(2.95*var(--u))),21px);line-height:1.15}
+.cat-zh{display:block;font-size:clamp(13px,calc(2.3*var(--u)),17px);line-height:1.2}
 .cat-stars{margin-top:5px;padding-top:0}
-.cat-stars svg{width:clamp(12px,2dvh,15px);height:clamp(12px,2dvh,15px)}
+.cat-stars svg{width:clamp(12px,calc(2*var(--u)),15px);height:clamp(12px,calc(2*var(--u)),15px)}
 .cat-done{position:static;display:block;margin-top:3px;font-size:12.5px;line-height:1.2}
 @media (max-height:700px){.home-note{display:none}}
 
@@ -776,80 +787,80 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
 .story-counter{margin:0 0 2px;font-size:12.5px;padding:3px 11px}
 .story-content{flex:1 1 auto;min-height:0;justify-content:center}
 .story-caption{flex:0 0 auto;margin-top:9px;padding:9px 14px;border-radius:16px;
-  font-size:clamp(15px,2.55dvh,20px);line-height:1.32;text-align:center}
+  font-size:clamp(15px,calc(2.55*var(--u)),20px);line-height:1.32;text-align:center}
 .cap-word{padding:0 4px}
 .story-controls{flex:0 0 auto;margin-top:9px}
 /* opening slide */
 .story-open{justify-content:center;gap:1px}
-.story-open-mascot{width:clamp(50px,10dvh,104px);height:clamp(50px,10dvh,104px)}
-.story-open h2{font-size:clamp(24px,min(7.2vw,5dvh),40px)}
-.story-preview{margin-top:clamp(7px,1.5dvh,14px);
-  grid-template-columns:repeat(4,clamp(38px,6.6dvh,54px));gap:clamp(5px,1dvh,8px)}
-.story-preview span{font-size:clamp(21px,4dvh,31px)}
+.story-open-mascot{width:clamp(50px,calc(10*var(--u)),104px);height:clamp(50px,calc(10*var(--u)),104px)}
+.story-open h2{font-size:clamp(24px,min(7.2vw,calc(5*var(--u))),40px)}
+.story-preview{margin-top:clamp(7px,calc(1.5*var(--u)),14px);
+  grid-template-columns:repeat(4,clamp(38px,calc(6.6*var(--u)),54px));gap:clamp(5px,calc(1*var(--u)),8px)}
+.story-preview span{font-size:clamp(21px,calc(4*var(--u)),31px)}
 /* word slide: picture = character cards above the word label */
 .story-word{flex:0 0 auto}
-.story-pic,.story-char{width:min(32vw,23dvh,162px)}
-.story-pic{font-size:min(20vw,14.5dvh,102px)}
-.story-char{font-size:min(20vw,14.5dvh,100px)}
-.story-char.two-char{font-size:min(14vw,10.4dvh,72px)}
-.story-word-label{margin-top:9px;font-size:clamp(20px,min(6vw,4.1dvh),31px)}
+.story-pic,.story-char{width:min(32vw,calc(23*var(--u)),162px)}
+.story-pic{font-size:min(20vw,calc(14.5*var(--u)),102px)}
+.story-char{font-size:min(20vw,calc(14.5*var(--u)),100px)}
+.story-char.two-char{font-size:min(14vw,calc(10.4*var(--u)),72px)}
+.story-word-label{margin-top:9px;font-size:clamp(20px,min(6vw,calc(4.1*var(--u))),31px)}
 .story-tap-note{margin-top:3px;font-size:13.5px}
 /* recap slide: the 4x2 grid is the flexible part and fills the stage */
-.story-recap-title{flex:0 0 auto;margin:0 0 8px;font-size:clamp(21px,4.2dvh,34px);line-height:1.15}
+.story-recap-title{flex:0 0 auto;margin:0 0 8px;font-size:clamp(21px,calc(4.2*var(--u)),34px);line-height:1.15}
 .story-recap{flex:1 1 auto;min-height:0;width:100%;max-width:520px;
   grid-auto-rows:minmax(0,1fr);gap:8px}
 .story-recap-item{min-height:0;overflow:hidden;padding:6px 2px;justify-content:center;gap:0}
 .story-recap-item>*{flex:0 0 auto}
-.story-recap-item .sr-pic{font-size:clamp(22px,4.2dvh,32px);line-height:1.15}
-.story-recap-item .sr-char{font-size:clamp(19px,3.6dvh,26px);line-height:1.18}
-.story-recap-item .sr-en{font-size:clamp(11px,1.9dvh,13px);line-height:1.15;text-align:center}
+.story-recap-item .sr-pic{font-size:clamp(22px,calc(4.2*var(--u)),32px);line-height:1.15}
+.story-recap-item .sr-char{font-size:clamp(19px,calc(3.6*var(--u)),26px);line-height:1.18}
+.story-recap-item .sr-en{font-size:clamp(11px,calc(1.9*var(--u)),13px);line-height:1.15;text-align:center}
 .story-content .story-tap-note{flex:0 0 auto;margin-top:7px}
 
 /* game: options absorb the spare height instead of overflowing */
 .game-head{margin-bottom:5px}
 .progress-stars{margin:1px 0 8px;padding:3px 13px;min-height:0}
-.progress-stars svg{width:clamp(19px,3.4dvh,29px);height:clamp(19px,3.4dvh,29px)}
+.progress-stars svg{width:clamp(19px,calc(3.4*var(--u)),29px);height:clamp(19px,calc(3.4*var(--u)),29px)}
 .prompt-row{margin-bottom:9px}
-.bubble{min-height:clamp(72px,11.5dvh,102px);padding:10px 12px}
-.hint-bar{height:clamp(78px,12dvh,98px);padding:8px 11px}
-.options{flex:1 1 auto;min-height:0;height:auto;max-height:min(34dvh,270px);
+.bubble{min-height:clamp(72px,calc(11.5*var(--u)),102px);padding:10px 12px}
+.hint-bar{height:clamp(78px,calc(12*var(--u)),98px);padding:8px 11px}
+.options{flex:1 1 auto;min-height:0;height:auto;max-height:min(calc(34*var(--u)),270px);
   margin-top:auto;padding-top:11px;grid-auto-rows:minmax(0,1fr)}
-.options.four{height:auto;max-height:min(46dvh,370px)}
-@media (min-width:700px){.options.four{max-height:min(34dvh,270px)}}
+.options.four{height:auto;max-height:min(calc(46*var(--u)),370px)}
+@media (min-width:700px){.options.four{max-height:min(calc(34*var(--u)),270px)}}
 .opt{min-height:0;overflow:hidden;padding:8px 4px}
 .opt>*{flex:0 0 auto}
-.opt .opt-char{font-size:clamp(42px,min(15vw,11.5dvh),82px);line-height:1.12}
-.opt.two-char .opt-char{font-size:clamp(32px,min(10.5vw,8.4dvh),57px)}
+.opt .opt-char{font-size:clamp(42px,min(15vw,calc(11.5*var(--u))),82px);line-height:1.12}
+.opt.two-char .opt-char{font-size:clamp(32px,min(10.5vw,calc(8.4*var(--u))),57px)}
 .feedback-line{flex:0 0 auto;min-height:25px;margin-top:6px;font-size:18px}
 
 /* complete: compact heading, the 4x2 review grid fills the rest of the
    card, buttons pinned below it — tiles always show all three lines */
 .complete-card{flex:1 1 auto;min-height:0;justify-content:flex-start;
   overflow:hidden;padding:12px 14px}
-.trophy{flex:0 0 auto;width:clamp(44px,8.6dvh,96px);height:clamp(44px,8.6dvh,96px)}
-.complete-card h2{flex:0 0 auto;margin:3px 0 0;font-size:clamp(21px,3.9dvh,35px);line-height:1.16}
-.complete-card p{flex:0 0 auto;margin:3px 0 0;font-size:clamp(13.5px,2.25dvh,17px);line-height:1.3}
+.trophy{flex:0 0 auto;width:clamp(44px,calc(8.6*var(--u)),96px);height:clamp(44px,calc(8.6*var(--u)),96px)}
+.complete-card h2{flex:0 0 auto;margin:3px 0 0;font-size:clamp(21px,calc(3.9*var(--u)),35px);line-height:1.16}
+.complete-card p{flex:0 0 auto;margin:3px 0 0;font-size:clamp(13.5px,calc(2.25*var(--u)),17px);line-height:1.3}
 .review-grid{flex:1 1 auto;min-height:0;width:100%;grid-auto-rows:minmax(0,1fr);
   gap:8px;margin:11px 0 2px}
 .review-item{min-height:0;overflow:hidden;padding:6px 2px 8px;justify-content:center}
 .review-item>*{flex:0 0 auto}
-.review-item .ri-char{font-size:clamp(22px,4.3dvh,33px);line-height:1.16}
-.review-item.two-char .ri-char{font-size:clamp(18px,3.5dvh,26px)}
-.review-item .ri-pinyin{font-size:clamp(11.5px,2dvh,14px);line-height:1.25}
-.review-item .ri-en{font-size:clamp(11.5px,2dvh,14px);line-height:1.2;min-height:2.4em}
-.complete-tap-note{flex:0 0 auto;margin-top:7px;font-size:clamp(13px,2.1dvh,16px)}
+.review-item .ri-char{font-size:clamp(22px,calc(4.3*var(--u)),33px);line-height:1.16}
+.review-item.two-char .ri-char{font-size:clamp(18px,calc(3.5*var(--u)),26px)}
+.review-item .ri-pinyin{font-size:clamp(11.5px,calc(2*var(--u)),14px);line-height:1.25}
+.review-item .ri-en{font-size:clamp(11.5px,calc(2*var(--u)),14px);line-height:1.2;min-height:2.4em}
+.complete-tap-note{flex:0 0 auto;margin-top:7px;font-size:clamp(13px,calc(2.1*var(--u)),16px)}
 .complete-actions{flex:0 0 auto;margin-top:9px;gap:9px}
 .complete-actions .big-btn{min-height:52px;padding:11px 14px;
-  font-size:clamp(16px,2.7dvh,20px)}
+  font-size:clamp(16px,calc(2.7*var(--u)),20px)}
 
 /* reward overlay fits the short screen too */
-.reward-inner{max-height:100dvh;overflow:hidden}
-.reward-cheer{font-size:clamp(25px,min(8vw,5dvh),42px)}
-.stage{height:min(44vw,31dvh,245px);margin:6px auto 2px}
+.reward-inner{max-height:calc(100*var(--u));overflow:hidden}
+.reward-cheer{font-size:clamp(25px,min(8vw,calc(5*var(--u))),42px)}
+.stage{height:min(44vw,calc(31*var(--u)),245px);margin:6px auto 2px}
 .reward-actions{margin-top:14px}
 @media (min-width:900px){
   .cat-grid{max-height:580px}
-  .story-preview{grid-template-columns:repeat(4,clamp(44px,7.4dvh,60px))}
+  .story-preview{grid-template-columns:repeat(4,clamp(44px,calc(7.4*var(--u)),60px))}
 }
 @media (max-height:560px){
   .hero p{display:none}
@@ -859,6 +870,154 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
   .story-ctl{width:40px;height:40px}
   .story-ctl.play{width:50px;height:50px}
   .story-skip{min-height:47px}
+}
+
+/* ---------- final short-viewport budget: 390x540 and up ----------
+   On the real phone (in-app browser, toolbars top and bottom) only
+   about 540-600px of height is visible and iOS renders fonts and
+   emoji a little taller than desktop Chromium, so the previous
+   budget — verified at 390x620 on desktop — still clipped the panda's
+   ears and the second row of preview tiles on the story opening, and
+   cut the top off the characters in the complete screen's tiles.
+   This block re-budgets every screen for 390x540 first, with roughly
+   10% of height left as slack for the larger iOS rendering, and lets
+   the one flexible region per screen (card grid, story stage, answer
+   options, review grid) absorb any extra height on taller screens.
+   All sizes scale with --u (1svh, see :root) and are capped, so the
+   same layout fits 540 / 560 / 600 / 680 / 844px with nothing
+   covered, cut, stacked or scrolled. Decorative pictures (mascot,
+   trophy) may shrink a little instead of pushing text out. */
+button{min-height:40px}
+.wrap{padding:5px 12px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.topbar{padding:2px 2px 4px}
+.pill{padding:4px 11px;font-size:14.5px}
+.pill svg{width:18px;height:18px}
+.icon-btn{width:38px;height:38px}
+.icon-btn svg{width:21px;height:21px}
+.hills{height:min(130px,calc(15*var(--u)))}
+
+/* home */
+.hero{gap:9px;margin:1px 2px 7px}
+.mascot{width:clamp(42px,calc(7.5*var(--u)),76px);height:clamp(42px,calc(7.5*var(--u)),76px)}
+.hero h1{font-size:clamp(20px,min(6.4vw,calc(3.9*var(--u))),36px);line-height:1.1}
+.hero h1 .zh{line-height:1.2}
+.hero p{font-size:clamp(12px,calc(1.8*var(--u)),15px);margin-top:2px;line-height:1.25}
+.cat-grid{gap:9px}
+.cat-card{padding:8px 11px;gap:1px}
+.cat-icon{font-size:clamp(26px,min(calc(5.2*var(--u)),10vw),46px);line-height:1.12}
+.cat-en{font-size:clamp(14.5px,min(4.6vw,calc(2.7*var(--u))),20px);line-height:1.15}
+.cat-zh{font-size:clamp(12.5px,calc(2.1*var(--u)),16px);line-height:1.2}
+.cat-stars{margin-top:4px}
+.cat-stars svg{width:clamp(11px,calc(1.9*var(--u)),14.5px);height:clamp(11px,calc(1.9*var(--u)),14.5px)}
+.cat-level{top:8px;right:8px;font-size:11.5px;padding:2px 8px}
+
+/* story: opening, word and recap slides */
+.story-head,.game-head{margin-bottom:6px}
+.back-btn{padding:5px 13px 5px 9px;font-size:14.5px;line-height:1.2}
+.game-title{padding:6px 14px;font-size:clamp(15px,4.4vw,19px);line-height:1.2}
+.story-stage{padding:10px 11px}
+.story-counter{margin:0 0 2px;font-size:12px;line-height:1.25;padding:2px 10px}
+.story-open{min-height:0}
+.story-open-mascot{flex:0 1 auto;min-height:30px;
+  width:clamp(40px,calc(7.8*var(--u)),92px);height:clamp(40px,calc(7.8*var(--u)),92px)}
+.story-open h2{font-size:clamp(21px,min(6.8vw,calc(4.4*var(--u))),36px);line-height:1.12}
+.story-open h2 .zh{line-height:1.2}
+.story-preview{margin-top:clamp(6px,calc(1.3*var(--u)),12px);
+  grid-template-columns:repeat(4,clamp(30px,calc(5.6*var(--u)),50px));
+  gap:clamp(4px,calc(.8*var(--u)),7px)}
+.story-preview span{font-size:clamp(17px,calc(3.4*var(--u)),28px);line-height:1.1;border-radius:13px}
+.story-pic,.story-char{width:min(30vw,calc(20*var(--u)),150px)}
+.story-pic{font-size:min(18vw,calc(12.5*var(--u)),92px)}
+.story-char{font-size:min(18vw,calc(12.5*var(--u)),90px)}
+.story-char.two-char{font-size:min(12.5vw,calc(9*var(--u)),64px)}
+.story-equals{font-size:clamp(20px,5.6vw,30px)}
+.story-word-label{margin-top:7px;font-size:clamp(18px,min(5.6vw,calc(3.7*var(--u))),28px);line-height:1.18}
+.story-tap-note{margin-top:2px;font-size:12.5px;line-height:1.25}
+.story-recap-title{margin:0 0 6px;font-size:clamp(19px,calc(3.8*var(--u)),30px);line-height:1.15}
+.story-recap{gap:7px}
+.story-recap-item{padding:5px 2px}
+.story-recap-item .sr-pic{font-size:clamp(19px,calc(3.8*var(--u)),29px);line-height:1.12}
+.story-recap-item .sr-char{font-size:clamp(17px,calc(3.2*var(--u)),24px);line-height:1.18}
+.story-recap-item .sr-en{font-size:clamp(10.5px,calc(1.8*var(--u)),12.5px);line-height:1.15}
+.story-content .story-tap-note{margin-top:5px}
+.story-caption{margin-top:8px;padding:8px 12px;border-radius:15px;
+  font-size:clamp(13.5px,calc(2.35*var(--u)),19px);line-height:1.3}
+.cap-word{padding:0 3px}
+.story-controls{margin-top:8px;gap:6px;
+  grid-template-columns:40px 48px 40px 40px minmax(0,1fr)}
+.story-ctl{width:40px;height:40px}
+.story-ctl.play{width:48px;height:48px}
+.story-ctl svg{width:21px;height:21px}
+.story-skip{min-height:46px;padding:8px;font-size:clamp(13px,4vw,17px);line-height:1.15}
+@media (max-width:380px){
+  .story-controls{grid-template-columns:36px 44px 36px 36px minmax(0,1fr);gap:5px}
+  .story-ctl{width:36px;height:36px}
+  .story-ctl.play{width:44px;height:44px}
+  .story-skip{min-height:44px;padding:7px 5px}
+}
+
+/* game */
+.progress-stars{margin:1px 0 7px;padding:3px 12px}
+.progress-stars svg{width:clamp(17px,calc(3*var(--u)),26px);height:clamp(17px,calc(3*var(--u)),26px)}
+.prompt-row{gap:8px;margin-bottom:8px}
+.prompt-mascot{width:clamp(42px,calc(7*var(--u)),60px);height:clamp(42px,calc(7*var(--u)),60px)}
+.bubble{min-height:clamp(64px,calc(10.5*var(--u)),94px);padding:9px 11px;gap:8px}
+.bubble-text{font-size:clamp(17px,min(5.2vw,calc(3.2*var(--u))),24px);line-height:1.22}
+.bubble-sub{font-size:clamp(12px,calc(1.9*var(--u)),14.5px);line-height:1.25}
+.bubble-pic{width:clamp(46px,calc(7.4*var(--u)),62px);height:clamp(46px,calc(7.4*var(--u)),62px);
+  font-size:clamp(28px,calc(5*var(--u)),42px);border-radius:16px}
+.speak-btn{width:clamp(46px,calc(7*var(--u)),58px);height:clamp(46px,calc(7*var(--u)),58px)}
+.speak-btn svg{width:26px;height:26px}
+.hint-bar{height:clamp(74px,calc(11.5*var(--u)),92px);padding:7px 10px;gap:8px}
+.peek{width:clamp(42px,calc(7*var(--u)),56px);height:clamp(42px,calc(7*var(--u)),56px);
+  font-size:clamp(25px,calc(4.4*var(--u)),36px)}
+.hint-text{font-size:clamp(12.5px,calc(2.1*var(--u)),16px);line-height:1.28}
+.hint-btn{min-width:56px;padding:5px 9px;font-size:14.5px;line-height:1.15}
+.hint-btn svg{width:18px;height:18px}
+.options{max-height:min(calc(31*var(--u)),250px);padding-top:10px;gap:10px}
+.options.four{max-height:min(calc(42*var(--u)),340px)}
+@media (min-width:700px){.options.four{max-height:min(calc(31*var(--u)),250px)}}
+.opt{padding:7px 4px;border-radius:22px}
+.opt .opt-char{font-size:clamp(38px,min(14vw,calc(10.5*var(--u))),76px);line-height:1.12}
+.opt.two-char .opt-char{font-size:clamp(29px,min(10vw,calc(7.6*var(--u))),52px)}
+.opt .opt-pinyin{font-size:15px;min-height:20px;line-height:1.25}
+.feedback-line{min-height:23px;margin-top:5px;font-size:17px;line-height:1.25}
+
+/* complete: smaller heading and buttons, so the 8 tiles get the room
+   and character + pinyin + English always show in full */
+.complete-card{padding:10px 12px}
+.trophy{flex:0 1 auto;min-height:26px;
+  width:clamp(34px,calc(7*var(--u)),84px);height:clamp(34px,calc(7*var(--u)),84px)}
+.complete-card h2{margin:2px 0 0;font-size:clamp(19px,calc(3.5*var(--u)),31px);line-height:1.15}
+.complete-card p{margin:2px 0 0;font-size:clamp(12.5px,calc(2.05*var(--u)),16px);line-height:1.28}
+.review-grid{gap:7px;margin:9px 0 2px}
+.review-item{padding:5px 2px 6px;border-radius:16px}
+.review-item .ri-char{font-size:clamp(20px,calc(3.9*var(--u)),31px);line-height:1.18}
+.review-item.two-char .ri-char{font-size:clamp(16px,calc(3.2*var(--u)),24px)}
+.review-item .ri-pinyin{font-size:clamp(11px,calc(1.9*var(--u)),13.5px);line-height:1.22}
+.review-item .ri-en{font-size:clamp(11px,calc(1.9*var(--u)),13.5px);line-height:1.18;min-height:1.18em}
+.complete-tap-note{margin-top:6px;font-size:clamp(12px,calc(2*var(--u)),15px);line-height:1.25}
+.complete-actions{margin-top:8px;gap:8px}
+.complete-actions .big-btn{min-height:44px;padding:8px 12px;
+  font-size:clamp(15px,calc(2.5*var(--u)),19px);line-height:1.15}
+.complete-actions .big-btn svg{width:20px;height:20px}
+
+/* reward overlay */
+.reward-cheer{font-size:clamp(23px,min(7.6vw,calc(4.6*var(--u))),40px);line-height:1.15}
+.stage{height:min(42vw,calc(28*var(--u)),235px);margin:5px auto 2px}
+.reward-label .rl-main{font-size:clamp(20px,min(6vw,calc(4*var(--u))),31px);line-height:1.22}
+.reward-label .rl-sub{font-size:clamp(15px,calc(2.6*var(--u)),19px);line-height:1.25}
+.reward-actions{margin-top:12px}
+.reward-actions .big-btn{min-height:52px;padding:12px 28px;font-size:21px}
+.again-btn{width:56px;height:56px}
+
+/* taller screens get the bigger controls back */
+@media (min-height:700px){
+  .story-controls{grid-template-columns:46px 56px 46px 46px minmax(0,1fr)}
+  .story-ctl{width:46px;height:46px}
+  .story-ctl.play{width:56px;height:56px}
+  .story-skip{min-height:52px}
+  .complete-actions .big-btn{min-height:52px}
 }
 </style>
 </head>
