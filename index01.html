@@ -1,0 +1,2673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>幼兒中文學習遊戲 · Little Chinese Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  /* --u is 1% of the SMALL viewport height (svh): the height left after
+     the phone browser's top and bottom toolbars. Every height-based
+     size in this sheet is a multiple of --u, so the whole layout scales
+     to the actually-visible area inside an in-app browser instead of
+     the full screen height dvh/vh can report there (which made every
+     screen taller than the visible area and clipped pictures and
+     characters). Older browsers without svh fall back to dvh. */
+  --u:1dvh;
+  --sky1:#7ed6f7; --sky2:#c9f2e4; --sky3:#fff3c9;
+  --hill1:#7ed492; --hill2:#4fbf7a;
+  --ink:#26355c; --ink-soft:#5a6b96;
+  --card:#ffffff; --card-edge:#d9e6f5;
+  --sun:#ffd94d; --accent:#ff7a59; --accent-dark:#e85a38;
+  --gold:#ffb703; --good:#2fbf71; --bubble:#ffffff;
+  --shadow:0 6px 0 rgba(38,53,92,.14);
+  --radius:24px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --sky1:#16264f; --sky2:#1d3a6e; --sky3:#2a4a7f;
+    --hill1:#1f5c46; --hill2:#174a38;
+    --ink:#f2f6ff; --ink-soft:#b9c8ea;
+    --card:#24365f; --card-edge:#35508a;
+    --sun:#f4f1de; --accent:#ff8a66; --accent-dark:#e85a38;
+    --bubble:#2b4170;
+    --shadow:0 6px 0 rgba(0,0,0,.35);
+  }
+}
+@supports (height:1svh){:root{--u:1svh}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* stop iOS from inflating text beyond the sizes budgeted below */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;padding:0;overflow-x:hidden;max-width:100%}
+body{
+  font-family:"Baloo 2","Noto Sans TC",system-ui,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 55%,var(--sky3) 100%);
+  min-height:calc(100*var(--u)); overflow-x:hidden;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.zh{font-family:"Noto Sans TC","Baloo 2",sans-serif}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;min-height:44px}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+
+/* ---------- scenery ---------- */
+.scene{position:fixed;inset:0;width:100%;max-width:100vw;z-index:0;pointer-events:none;overflow:hidden}
+.sun{position:absolute;top:26px;right:22px;width:74px;height:74px;border-radius:50%;
+  background:var(--sun);box-shadow:0 0 0 14px rgba(255,217,77,.25),0 0 44px rgba(255,217,77,.55);
+  animation:sunPulse 4s ease-in-out infinite}
+@media (prefers-color-scheme: dark){.sun{box-shadow:0 0 0 10px rgba(244,241,222,.14),0 0 34px rgba(244,241,222,.35)}}
+@keyframes sunPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.cloud{position:absolute;background:rgba(255,255,255,.92);border-radius:999px;opacity:.9;animation:drift linear infinite}
+@media (prefers-color-scheme: dark){.cloud{background:rgba(220,232,255,.20)}}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud.c1{width:110px;height:34px;top:52px;left:-130px;animation-duration:52s}
+.cloud.c1::before{width:52px;height:52px;top:-26px;left:16px}
+.cloud.c1::after{width:38px;height:38px;top:-18px;left:58px}
+.cloud.c2{width:84px;height:26px;top:118px;left:-100px;animation-duration:70s;animation-delay:-30s}
+.cloud.c2::before{width:40px;height:40px;top:-20px;left:12px}
+.cloud.c2::after{width:30px;height:30px;top:-14px;left:44px}
+.cloud.c3{width:130px;height:38px;top:24px;left:-150px;animation-duration:88s;animation-delay:-55s}
+.cloud.c3::before{width:58px;height:58px;top:-30px;left:22px}
+.cloud.c3::after{width:42px;height:42px;top:-20px;left:72px}
+@keyframes drift{to{transform:translateX(calc(100vw + 320px))}}
+.stars-bg{position:absolute;inset:0;display:none}
+@media (prefers-color-scheme: dark){.stars-bg{display:block}}
+.stars-bg i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.8;animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.95}}
+.hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;display:block}
+
+.wrap{width:100%;position:relative;z-index:1;max-width:640px;margin:0 auto;padding:14px 16px 120px}
+@media (min-width:900px){.wrap{max-width:860px}}
+
+/* ---------- top bar ---------- */
+.topbar{display:flex;align-items:center;gap:10px;padding:4px 2px 10px}
+.topbar .spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:3px solid var(--card-edge);
+  border-radius:999px;padding:7px 14px;font-weight:800;font-size:17px;box-shadow:var(--shadow)}
+.pill svg{width:20px;height:20px}
+.icon-btn{width:48px;height:48px;border-radius:50%;background:var(--card);border:3px solid var(--card-edge);
+  display:grid;place-items:center;box-shadow:var(--shadow);transition:transform .12s}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn svg{width:24px;height:24px}
+.icon-btn .off-line{display:none}
+.icon-btn.muted .off-line{display:block}
+.icon-btn.muted .sound-waves{display:none}
+
+/* ---------- hero ---------- */
+.hero{display:flex;align-items:center;gap:14px;margin:6px 2px 18px}
+.mascot{flex:0 0 auto;width:104px;height:104px;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+.hero>div{min-width:0}.hero h1{margin:0;overflow-wrap:break-word;font-size:clamp(30px,7.4vw,44px);line-height:1.08;font-weight:800;letter-spacing:.2px}
+.hero h1 .zh{display:block;font-size:.62em;color:var(--accent-dark);margin-top:2px}
+@media (prefers-color-scheme: dark){.hero h1 .zh{color:var(--accent)}}
+.hero p{margin:6px 0 0;font-size:17px;font-weight:600;color:var(--ink-soft)}
+@media (max-width:420px){.mascot{width:84px;height:84px}}
+
+/* ---------- category grid ---------- */
+.cat-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (min-width:900px){.cat-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}}
+.cat-card{position:relative;text-align:left;background:var(--card);border:3px solid var(--card-edge);
+  border-bottom:8px solid var(--cat,var(--accent));border-radius:var(--radius);padding:16px 14px 14px;
+  box-shadow:var(--shadow);transition:transform .13s;min-height:158px;min-width:0;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.cat-card:active{transform:scale(.96)}
+.cat-level{position:absolute;top:12px;right:12px;background:var(--cat,var(--accent));color:#fff;
+  font-size:13px;font-weight:800;border-radius:999px;padding:3px 10px}
+.cat-icon{font-size:52px;line-height:1.15;filter:drop-shadow(0 4px 0 rgba(0,0,0,.08))}
+.cat-en{font-size:22px;font-weight:800;line-height:1.1}
+.cat-zh{font-size:18px;font-weight:700;color:var(--ink-soft)}
+.cat-stars{display:flex;gap:2px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.cat-stars svg{width:16px;height:16px;flex:0 0 auto}
+.cat-done{position:absolute;bottom:12px;right:12px;font-size:13px;font-weight:800;color:var(--good)}
+
+.home-note{margin:20px 4px 0;text-align:center;font-size:16px;font-weight:600;color:var(--ink-soft)}
+
+/* ---------- game ---------- */
+.view{display:none}
+.view.active{display:block;animation:viewIn .3s ease}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.game-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:3px solid var(--card-edge);
+  border-radius:999px;padding:8px 16px 8px 12px;font-weight:800;font-size:16px;box-shadow:var(--shadow)}
+.back-btn:active{transform:scale(.95)}
+.back-btn svg{width:20px;height:20px}
+.game-title{font-size:21px;font-weight:800}
+.game-title .zh{color:var(--ink-soft);font-size:18px;margin-left:6px}
+.progress-stars{display:flex;gap:3px;justify-content:center;margin:4px 0 14px;flex-wrap:wrap}
+.progress-stars svg{width:30px;height:30px;transition:transform .3s}
+.progress-stars svg.earned{animation:starPop .5s ease}
+@keyframes starPop{0%{transform:scale(.4) rotate(-30deg)}60%{transform:scale(1.45) rotate(12deg)}100%{transform:scale(1)}}
+
+.prompt-row{display:flex;align-items:flex-end;gap:10px;margin-bottom:14px}
+.prompt-mascot{flex:0 0 auto;width:76px;height:76px}
+.bubble{position:relative;flex:1;background:var(--bubble);border:3px solid var(--card-edge);border-radius:22px;
+  padding:14px 16px;box-shadow:var(--shadow)}
+.bubble::before{content:"";position:absolute;left:-13px;bottom:20px;width:20px;height:20px;background:var(--bubble);
+  border-left:3px solid var(--card-edge);border-bottom:3px solid var(--card-edge);transform:rotate(45deg);border-bottom-left-radius:5px}
+.bubble-text{font-size:clamp(21px,5.6vw,27px);font-weight:800;line-height:1.25}
+.bubble-text .target-en{color:var(--accent-dark)}
+@media (prefers-color-scheme: dark){.bubble-text .target-en{color:var(--accent)}}
+.bubble-sub{font-size:16px;font-weight:600;color:var(--ink-soft);margin-top:3px}
+.speak-btn{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:var(--accent);
+  border-bottom:6px solid var(--accent-dark);display:grid;place-items:center;box-shadow:var(--shadow);transition:transform .12s}
+.speak-btn:active{transform:scale(.92)}
+.speak-btn svg{width:30px;height:30px}
+.speak-btn.speaking{animation:speakPulse .7s ease-in-out infinite}
+@keyframes speakPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+
+
+/* ---------- story intro (video-style) ---------- */
+.story-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.story-counter{position:absolute;top:18px;right:14px;z-index:3;background:var(--card);border:3px solid var(--card-edge);border-radius:999px;
+  padding:5px 13px;font-weight:800;font-size:14px;box-shadow:var(--shadow)}
+.story-stage{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sky2) 0%,var(--card) 78%);
+  border:4px solid var(--card-edge);border-radius:30px;box-shadow:var(--shadow);
+  padding:26px 18px 18px;min-height:420px;display:flex;flex-direction:column}
+.story-stage::before,.story-stage::after{content:"";position:absolute;border-radius:50%;
+  background:var(--story,var(--accent));opacity:.16;pointer-events:none}
+.story-stage::before{width:230px;height:230px;top:-110px;right:-70px}
+.story-stage::after{width:180px;height:180px;bottom:-95px;left:-55px}
+.story-progress{position:absolute;top:0;left:0;right:0;height:10px;background:rgba(38,53,92,.12);z-index:3}
+.story-progress-fill{height:100%;width:0;background:var(--story,var(--accent));border-radius:0 999px 999px 0;
+  transition:width .6s ease}
+.story-content{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.story-open-mascot{width:118px;height:118px;animation:bob 2.6s ease-in-out infinite}
+.story-open-icon{font-size:64px;line-height:1.15;animation:storyPop .6s cubic-bezier(.2,1.6,.4,1)}
+.story-open h2{margin:2px 0 0;font-size:clamp(30px,7.6vw,42px);font-weight:800;line-height:1.12}
+.story-open h2 .zh{display:block;font-size:.6em;color:var(--accent-dark)}
+@media (prefers-color-scheme: dark){.story-open h2 .zh{color:var(--accent)}}
+.story-preview{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px;max-width:440px}
+.story-preview span{width:52px;height:52px;border-radius:16px;background:var(--card);border:3px solid var(--card-edge);
+  display:grid;place-items:center;font-size:30px;animation:storyPop .55s cubic-bezier(.2,1.6,.4,1) both}
+.story-word{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:6px;border-radius:28px}
+.story-pic,.story-char{width:min(33vw,168px);height:min(33vw,168px);border-radius:34px;background:var(--card);
+  border:4px solid var(--card-edge);display:grid;place-items:center;box-shadow:var(--shadow)}
+.story-pic{font-size:min(21vw,108px);line-height:1;animation:storyPop .65s cubic-bezier(.2,1.6,.4,1),floaty 2.8s ease-in-out .7s infinite}
+.story-char{font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:min(21vw,104px);line-height:1.1;
+  animation:storySlide .65s cubic-bezier(.2,1.4,.4,1) both}
+.story-char.two-char{font-size:min(14.5vw,72px)}
+.story-equals{font-size:34px;font-weight:800;color:var(--story,var(--accent))}
+@keyframes storyPop{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes storySlide{from{transform:translateX(46px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-10px}}
+.story-word-label{margin-top:14px;font-size:clamp(24px,6vw,32px);font-weight:800;line-height:1.2}
+.story-word-label .py{color:var(--accent-dark);font-size:.72em;margin-left:8px}
+@media (prefers-color-scheme: dark){.story-word-label .py{color:var(--accent)}}
+.story-tap-note{font-size:15px;font-weight:700;color:var(--ink-soft);margin-top:4px}
+.story-recap-title{font-size:clamp(26px,6.6vw,36px);font-weight:800;margin:26px 0 14px}
+.story-recap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:520px}
+.story-recap-item{background:var(--card);border:3px solid var(--card-edge);border-radius:18px;padding:9px 2px 7px;
+  display:flex;flex-direction:column;align-items:center;gap:0;min-height:104px;justify-content:center;
+  animation:storyPop .5s cubic-bezier(.2,1.6,.4,1) both;transition:transform .12s}
+.story-recap-item:active{transform:scale(.93)}
+.story-recap-item .sr-pic{font-size:32px;line-height:1.2}
+.story-recap-item .sr-char{font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:25px;line-height:1.2}
+.story-recap-item .sr-en{font-size:12.5px;font-weight:800;color:var(--ink-soft);line-height:1.15;padding:0 2px}
+.story-caption{position:relative;z-index:1;margin-top:18px;background:var(--ink);color:#fff;border-radius:18px;
+  padding:13px 18px;font-size:clamp(18px,4.8vw,22px);font-weight:700;line-height:1.35;text-align:center;min-height:58px;
+  display:flex;align-items:center;justify-content:center}
+@media (prefers-color-scheme: dark){.story-caption{background:#101c3a}}
+.story-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.story-ctl{width:56px;height:56px;border-radius:50%;background:var(--card);border:3px solid var(--card-edge);
+  display:grid;place-items:center;box-shadow:var(--shadow);transition:transform .12s}
+.story-ctl:active{transform:scale(.92)}
+.story-ctl svg{width:26px;height:26px}
+.story-ctl.play{width:68px;height:68px;background:var(--accent);border-color:var(--accent-dark);border-bottom:6px solid var(--accent-dark);color:#fff}
+.story-skip{margin-left:6px}
+.story-skip.ready{animation:hintPulse 1s ease-in-out infinite}
+@media (max-width:420px){.story-stage{min-height:384px;padding:24px 12px 14px}.story-equals{font-size:28px}
+  .story-recap{gap:7px}.story-recap-item{min-height:96px}.story-skip{margin-left:0;width:100%;justify-content:center}}
+
+/* hint bar */
+.hint-bar{display:flex;align-items:center;gap:12px;background:var(--card);border:3px dashed var(--card-edge);
+  border-radius:var(--radius);padding:10px 14px;margin-bottom:16px;min-height:84px}
+.peek{flex:0 0 auto;width:62px;height:62px;border-radius:18px;background:var(--sky2);
+  display:grid;place-items:center;font-size:40px;overflow:hidden;position:relative}
+@media (prefers-color-scheme: dark){.peek{background:#1d3a6e}}
+.peek .peek-pic{filter:blur(14px) saturate(1.4);opacity:.75;transition:filter .6s,opacity .6s;line-height:1}
+.peek.revealed .peek-pic{filter:blur(0);opacity:1}
+.peek .peek-q{position:absolute;font-size:30px;font-weight:800;color:var(--ink);text-shadow:0 2px 0 rgba(255,255,255,.7)}
+.peek.revealed .peek-q{display:none}
+.hint-text{flex:1;font-size:17px;font-weight:700;line-height:1.3}
+.hint-text .pinyin-big{font-size:24px;color:var(--accent-dark)}
+@media (prefers-color-scheme: dark){.hint-text .pinyin-big{color:var(--accent)}}
+.hint-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;background:var(--gold);color:#5c3d00;
+  border-bottom:6px solid #d9930d;border-radius:999px;padding:12px 18px;font-size:18px;font-weight:800;box-shadow:var(--shadow)}
+.hint-btn:active{transform:scale(.94)}
+.hint-btn svg{width:22px;height:22px}
+.hint-btn.pulse{animation:hintPulse 1s ease-in-out infinite}
+@keyframes hintPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+.hint-btn:disabled{opacity:.45;box-shadow:none}
+
+/* options */
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.options.four{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (min-width:700px){.options.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.opt{background:var(--card);border:4px solid var(--card-edge);border-bottom:9px solid var(--card-edge);
+  border-radius:26px;min-height:138px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:12px 4px;box-shadow:var(--shadow);transition:transform .13s,border-color .2s,opacity .3s;position:relative}
+@media (min-width:700px){.opt{min-height:168px}}
+.opt:active{transform:scale(.95)}
+.opt .opt-char{font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:clamp(56px,15vw,78px);line-height:1.15}
+.opt.two-char .opt-char{font-size:clamp(40px,10.5vw,56px)}
+.opt .opt-pinyin{font-size:17px;font-weight:700;color:var(--ink-soft);min-height:22px;opacity:0;transform:translateY(4px);transition:opacity .45s ease,transform .45s ease}
+.opt .opt-pinyin.revealed{opacity:1;transform:none}
+.opt.wrong{animation:wiggle .45s ease;opacity:.45}
+.opt.correct-flash{border-color:var(--good);border-bottom-color:var(--good);background:#e7fbef}
+@media (prefers-color-scheme: dark){.opt.correct-flash{background:#1d4a38}}
+.opt.hint-glow{border-color:var(--gold);animation:hintGlow 1.1s ease-in-out infinite}
+@keyframes wiggle{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-2deg)}45%{transform:translateX(7px) rotate(2deg)}70%{transform:translateX(-5px)}}
+@keyframes hintGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,183,3,.0),var(--shadow);transform:scale(1)}50%{box-shadow:0 0 0 8px rgba(255,183,3,.35),var(--shadow);transform:scale(1.045)}}
+.feedback-line{text-align:center;font-size:20px;font-weight:800;min-height:32px;margin-top:16px;color:var(--ink-soft)}
+
+/* numeral picture for numbers: 1 = 一, 6 = 六, and so on */
+.num-pic{display:inline-block;font-weight:800;line-height:1;color:var(--accent-dark)}
+@media (prefers-color-scheme: dark){.num-pic{color:var(--accent)}}
+.num-pic.big{font-size:1.12em}
+.stage-pic .num-pic{color:var(--accent)}
+
+/* ---------- reward overlay ---------- */
+.reward{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 38%,rgba(20,30,70,.80),rgba(10,16,44,.95));overflow:hidden}
+.reward.active{display:flex}
+#fireworks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.reward-inner{position:relative;z-index:2;width:min(94vw,560px);text-align:center;padding:18px 10px
+  calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.reward-cheer{color:#fff;font-size:clamp(30px,8vw,44px);font-weight:800;text-shadow:0 4px 0 rgba(0,0,0,.25);margin:0 0 6px;
+  animation:cheerPop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cheerPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.stage{position:relative;height:min(46vw,250px);margin:8px auto 4px;max-width:480px}
+.stage-char,.stage-pic{position:absolute;top:50%;left:50%;display:flex;align-items:center;justify-content:center;
+  width:46%;height:100%;transition:transform 1s cubic-bezier(.3,1.3,.4,1),opacity .8s ease,filter .8s ease;will-change:transform,opacity}
+.stage-char{font-family:"Noto Sans TC",sans-serif;font-weight:900;color:#fff;
+  font-size:clamp(96px,30vw,168px);line-height:1;text-shadow:0 8px 0 rgba(0,0,0,.22);
+  transform:translate(-50%,-50%) scale(.6);opacity:0}
+.stage-char.two-char{font-size:clamp(66px,20vw,112px)}
+.stage-pic{font-size:clamp(96px,30vw,168px);line-height:1;transform:translate(-50%,-50%) scale(.5) rotate(-8deg);opacity:0;
+  filter:drop-shadow(0 10px 0 rgba(0,0,0,.18))}
+.stage.phase-in .stage-char{transform:translate(-50%,-50%) scale(1);opacity:1}
+.stage.phase-morph .stage-char{transform:translate(-50%,-50%) scale(1.22) rotate(-3deg);opacity:.28;filter:blur(3px)}
+.stage.phase-morph .stage-pic{transform:translate(-50%,-50%) scale(1.05) rotate(2deg);opacity:1}
+.stage.phase-pair .stage-char{transform:translate(-104%,-50%) scale(.92);opacity:1;filter:none}
+.stage.phase-pair .stage-pic{transform:translate(4%,-50%) scale(1) rotate(0);opacity:1;animation:picBounce 1.2s ease-in-out infinite}
+@keyframes picBounce{0%,100%{margin-top:0}50%{margin-top:-10px}}
+.stage-plus{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);color:var(--gold);
+  font-size:44px;font-weight:800;transition:transform .5s cubic-bezier(.2,1.8,.4,1);text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.stage.phase-pair .stage-plus{transform:translate(-50%,-50%) scale(1)}
+.reward-label{color:#fff;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.reward-label.show{opacity:1;transform:none}
+.reward-label .rl-main{font-size:clamp(24px,6.4vw,34px);font-weight:800;line-height:1.25}
+.reward-label .rl-main .zh{color:var(--gold)}
+.reward-label .rl-sub{font-size:19px;font-weight:700;color:#cfe0ff;margin-top:2px}
+.reward-actions{display:flex;gap:12px;justify-content:center;margin-top:20px;opacity:0;pointer-events:none;transition:opacity .4s}
+.reward-actions.show{opacity:1;pointer-events:auto}
+.big-btn{display:inline-flex;align-items:center;gap:9px;background:var(--accent);color:#fff;
+  border-bottom:7px solid var(--accent-dark);border-radius:999px;padding:16px 34px;font-size:23px;font-weight:800;
+  box-shadow:0 10px 24px rgba(0,0,0,.3);transition:transform .12s;min-height:64px}
+.big-btn:active{transform:scale(.94)}
+.big-btn svg{width:26px;height:26px}
+.big-btn.secondary{background:var(--card);color:var(--ink);border:3px solid var(--card-edge);border-bottom:7px solid var(--card-edge)}
+.again-btn{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.5);
+  display:grid;place-items:center}
+.again-btn svg{width:30px;height:30px}
+.again-btn:active{transform:scale(.92)}
+
+/* ---------- complete ---------- */
+.complete-card{background:var(--card);border:3px solid var(--card-edge);border-radius:30px;box-shadow:var(--shadow);
+  padding:26px 20px;text-align:center;margin-top:8px}
+.trophy{width:118px;height:118px;margin:0 auto;animation:bob 2.4s ease-in-out infinite}
+.complete-card h2{margin:8px 0 2px;font-size:clamp(28px,7vw,38px);font-weight:800}
+.complete-card p{margin:4px 0 0;font-size:18px;font-weight:600;color:var(--ink-soft)}
+.review-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 6px}
+.review-item{background:var(--sky2);border:3px solid var(--card-edge);border-radius:18px;padding:10px 2px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:0;transition:transform .12s;min-height:96px;justify-content:center}
+@media (prefers-color-scheme: dark){.review-item{background:#1d3a6e}}
+.review-item:active{transform:scale(.93)}
+.review-item .ri-pic{font-size:34px;line-height:1.2}
+.review-item .ri-char{font-family:"Noto Sans TC",sans-serif;font-weight:900;font-size:26px;line-height:1.2}
+.review-item .ri-pinyin{font-size:13px;font-weight:700;color:var(--ink-soft)}
+.complete-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
+
+/* ---------- parent panel ---------- */
+.panel-backdrop{position:fixed;inset:0;z-index:60;background:rgba(18,26,54,.55);display:none;align-items:flex-end;justify-content:center}
+.panel-backdrop.active{display:flex}
+.panel{background:var(--card);color:var(--ink);width:min(100vw,560px);max-height:calc(88*var(--u));overflow-y:auto;
+  border-radius:28px 28px 0 0;padding:22px 22px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  animation:panelUp .3s ease}
+@media (min-width:700px){.panel-backdrop{align-items:center}.panel{border-radius:28px}}
+@keyframes panelUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.panel h2{margin:0 0 4px;font-size:25px;font-weight:800}
+.panel h2 .zh{color:var(--ink-soft);font-size:19px;margin-left:6px}
+.panel .panel-sub{font-size:15px;font-weight:600;color:var(--ink-soft);margin:0 0 16px;line-height:1.45}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:2px solid var(--card-edge)}
+.setting-row .s-label{font-size:17px;font-weight:800}
+.setting-row .s-desc{font-size:14px;font-weight:600;color:var(--ink-soft);line-height:1.35}
+.seg{display:flex;background:var(--sky2);border-radius:999px;padding:4px;flex:0 0 auto}
+@media (prefers-color-scheme: dark){.seg{background:#1d3a6e}}
+.seg button{border-radius:999px;padding:9px 16px;font-size:16px;font-weight:800;color:var(--ink-soft);min-height:44px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.panel-tips{margin:16px 0 0;padding:14px 16px;background:var(--sky2);border-radius:18px;font-size:15px;font-weight:600;line-height:1.55}
+@media (prefers-color-scheme: dark){.panel-tips{background:#1d3a6e}}
+.panel-tips b{display:block;font-size:16px;margin-bottom:4px}
+.panel-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.panel-actions .big-btn{font-size:18px;padding:13px 24px;min-height:56px}
+
+@media (prefers-reduced-motion: reduce){
+  .cloud,.sun,.mascot,.trophy,.stage.phase-pair .stage-pic,.speak-btn.speaking,.hint-btn.pulse,.story-open-mascot,.story-pic,.story-char,.story-preview span,.story-recap-item,.story-skip.ready{animation:none!important}
+  .stage-char,.stage-pic{transition-duration:.25s}
+}
+/* ---------- one-screen fit: everything visible, no scrolling ---------- */
+html,body{height:100%}
+body{height:calc(100*var(--u));overflow:hidden;padding-bottom:0}
+.wrap{height:calc(100*var(--u));max-height:calc(100*var(--u));display:flex;flex-direction:column;
+  padding:8px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.topbar{flex:0 0 auto;padding:2px 2px 6px}
+.pill{padding:6px 13px;font-size:16px}
+.icon-btn{width:46px;height:46px}
+.view{display:none}
+.view.active{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+
+/* home: compressible cards so all six fit fully, labels + stars unclipped */
+.hero{flex:0 0 auto;gap:11px;margin:0 2px 8px}
+.mascot{width:clamp(50px,calc(9*var(--u)),84px);height:clamp(50px,calc(9*var(--u)),84px)}
+.hero h1{font-size:clamp(23px,min(6.8vw,calc(4.6*var(--u))),40px)}
+.hero p{font-size:clamp(12.5px,calc(1.9*var(--u)),16px);margin-top:3px;line-height:1.25}
+.cat-grid{flex:1 1 auto;min-height:0;max-height:620px;grid-auto-rows:minmax(0,1fr);gap:10px}
+.cat-card{min-height:0;padding:9px 12px 9px;gap:1px;justify-content:center}
+.cat-card>*{min-height:0;flex-shrink:1}
+.cat-icon{font-size:clamp(25px,min(calc(5.4*var(--u)),11vw),48px);line-height:1.05}
+.cat-en{font-size:clamp(15px,min(calc(2.6*var(--u)),4.7vw),22px);line-height:1.12;white-space:nowrap}
+.cat-zh{font-size:clamp(13px,calc(2.1*var(--u)),17px);line-height:1.2;white-space:nowrap}
+.cat-stars{flex-wrap:nowrap;padding-top:4px;margin-top:2px}
+.cat-stars svg{width:clamp(11px,calc(1.8*var(--u)),15px);height:clamp(11px,calc(1.8*var(--u)),15px)}
+.cat-level{top:9px;right:9px;font-size:12px;padding:2px 9px}
+.home-note{flex:0 0 auto;margin:8px 4px 0;font-size:clamp(12px,calc(1.8*var(--u)),15px);line-height:1.3}
+@media (max-height:880px){.home-note{display:none}}
+@media (orientation:landscape) and (max-height:600px){
+  .hero p{display:none}
+  .mascot{width:44px;height:44px}
+  .cat-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+}
+
+/* story */
+.story-head{flex:0 0 auto;margin-bottom:8px}
+.story-stage{flex:1 1 auto;min-height:0;padding:22px 14px 12px}
+.story-content{min-height:0}
+.story-open-mascot{width:clamp(62px,calc(14*var(--u)),118px);height:clamp(62px,calc(14*var(--u)),118px);margin:0 auto}
+.story-open-icon{font-size:clamp(40px,calc(9*var(--u)),64px)}
+.story-open h2{font-size:clamp(26px,min(7.6vw,calc(5.6*var(--u))),42px)}
+.story-preview{gap:7px;margin-top:12px}
+.story-preview span{width:clamp(36px,calc(6.6*var(--u)),52px);height:clamp(36px,calc(6.6*var(--u)),52px);font-size:clamp(21px,calc(4.2*var(--u)),30px)}
+.story-pic,.story-char{width:min(33vw,calc(27*var(--u)),168px);height:min(33vw,calc(27*var(--u)),168px)}
+.story-pic{font-size:min(21vw,calc(17.5*var(--u)),108px)}
+.story-char{font-size:min(21vw,calc(17.5*var(--u)),104px)}
+.story-char.two-char{font-size:min(14.5vw,calc(12*var(--u)),72px)}
+.story-word-label{margin-top:9px;font-size:clamp(20px,calc(4.2*var(--u)),32px)}
+.story-tap-note{margin-top:2px;font-size:14px}
+.story-recap-title{margin:4px 0 10px;font-size:clamp(22px,calc(4.6*var(--u)),36px)}
+.story-recap{gap:8px}
+.story-recap-item{min-height:0;padding:7px 2px 6px}
+.story-recap-item .sr-pic{font-size:clamp(23px,calc(4.4*var(--u)),32px)}
+.story-recap-item .sr-char{font-size:clamp(19px,calc(3.6*var(--u)),25px)}
+.story-caption{flex:0 0 auto;margin-top:10px;padding:10px 15px;min-height:0;
+  font-size:clamp(15.5px,calc(2.7*var(--u)),22px);line-height:1.3}
+.story-controls{flex:0 0 auto;gap:9px;margin-top:10px;flex-wrap:nowrap}
+.story-ctl{width:50px;height:50px;flex:0 0 auto}
+.story-ctl.play{width:60px;height:60px}
+.story-skip{margin-left:2px;width:auto;justify-content:center;padding:12px 20px;font-size:20px;min-height:56px;white-space:nowrap}
+
+/* game */
+.game-head{flex:0 0 auto;margin-bottom:5px}
+.back-btn{padding:7px 15px 7px 11px;font-size:15.5px}
+.game-title{font-size:20px}
+.progress-stars{flex:0 0 auto;margin:2px 0 9px}
+.progress-stars svg{width:clamp(20px,calc(3.7*var(--u)),31px);height:clamp(20px,calc(3.7*var(--u)),31px)}
+.prompt-row{flex:0 0 auto;gap:9px;margin-bottom:10px}
+.prompt-mascot{width:clamp(50px,calc(9.5*var(--u)),82px);height:clamp(50px,calc(9.5*var(--u)),82px)}
+.bubble{padding:11px 15px;display:flex;flex-direction:column;justify-content:center}
+.bubble-text{font-size:clamp(19px,min(5.6vw,calc(3.9*var(--u))),29px)}
+.bubble-sub{font-size:clamp(13px,calc(2.2*var(--u)),16px)}
+.speak-btn{width:clamp(52px,calc(8.4*var(--u)),66px);height:clamp(52px,calc(8.4*var(--u)),66px)}
+.hint-bar{flex:0 0 auto;min-height:0;padding:9px 13px;margin-bottom:0;gap:11px}
+.peek{width:clamp(47px,calc(8.2*var(--u)),64px);height:clamp(47px,calc(8.2*var(--u)),64px);font-size:clamp(29px,calc(5.2*var(--u)),41px)}
+.hint-text{font-size:clamp(14px,calc(2.5*var(--u)),18px)}
+.hint-btn{padding:11px 17px;font-size:17.5px}
+.options{flex:0 0 auto;margin-top:auto;height:min(calc(29*var(--u)),252px);min-height:min(122px,calc(23*var(--u)));
+  grid-auto-rows:minmax(0,1fr);gap:11px;padding-top:12px}
+.options.four{height:min(calc(41*var(--u)),352px)}
+@media (min-width:700px){.options.four{height:min(calc(29*var(--u)),252px)}}
+.opt{min-height:0;padding:9px 4px}
+.opt .opt-char{font-size:clamp(43px,min(15vw,calc(12*var(--u))),84px)}
+.opt.two-char .opt-char{font-size:clamp(33px,min(10.5vw,calc(8.6*var(--u))),58px)}
+.opt .opt-pinyin{font-size:16.5px;min-height:21px}
+.feedback-line{flex:0 0 auto;min-height:27px;margin-top:7px;font-size:18.5px}
+
+/* complete */
+.complete-card{flex:1 1 auto;min-height:0;margin-top:2px;padding:16px 18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center}
+.trophy{width:clamp(62px,calc(13.5*var(--u)),118px);height:clamp(62px,calc(13.5*var(--u)),118px)}
+.complete-card h2{font-size:clamp(24px,calc(4.6*var(--u)),38px)}
+.complete-card p{font-size:clamp(14px,calc(2.4*var(--u)),18px)}
+.review-grid{width:100%;gap:8px;margin:14px 0 5px}
+.review-item{min-height:0;padding:8px 2px 7px}
+.review-item .ri-pic{font-size:clamp(23px,calc(4.4*var(--u)),34px)}
+.review-item .ri-char{font-size:clamp(19px,calc(3.6*var(--u)),26px)}
+.complete-actions{margin-top:13px;gap:10px}
+.complete-actions .big-btn{padding:13px 24px;font-size:20px;min-height:56px}
+
+/* reward + parent panel */
+.reward-inner{max-height:calc(100*var(--u));overflow:hidden}
+.reward-cheer{font-size:clamp(26px,min(8vw,calc(5.4*var(--u))),44px)}
+.stage{height:min(46vw,calc(34*var(--u)),250px)}
+.reward-label .rl-main{font-size:clamp(22px,min(6.4vw,calc(4.4*var(--u))),34px)}
+.reward-actions{margin-top:15px}
+.panel{padding:19px 21px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.panel .panel-sub{margin-bottom:9px;font-size:14.5px}
+.setting-row{padding:10px 0}
+.panel-tips{margin-top:13px;padding:12px 15px;font-size:14.5px}
+.panel-actions{margin-top:14px}
+
+/* short screens (small phones / landscape): shrink further, still one screen */
+@media (max-height:600px){
+  .hero p,.home-note{display:none}
+  .mascot{width:52px;height:52px}
+  .cat-icon{font-size:27px}
+  .cat-stars svg{width:12px;height:12px}
+  .bubble-sub{display:none}
+  .story-caption{font-size:14.5px;padding:8px 12px}
+  .story-ctl{width:44px;height:44px}
+  .story-ctl.play{width:52px;height:52px}
+  .story-skip{font-size:17px;padding:10px 16px;min-height:48px}
+  .feedback-line{min-height:22px;font-size:16px;margin-top:4px}
+  .hint-btn{padding:9px 14px;font-size:16px}
+  .complete-actions .big-btn{padding:10px 18px;font-size:17px;min-height:48px}
+}
+@media (max-width:420px){
+  .story-stage{min-height:0}
+  .story-controls{gap:7px}
+  .story-ctl{width:43px;height:43px}
+  .story-ctl.play{width:52px;height:52px}
+  .story-ctl svg{width:22px;height:22px}
+  .story-skip{margin-left:0;width:auto;font-size:16.5px;padding:10px 13px;min-height:50px;gap:5px}
+  .story-skip svg{width:20px;height:20px}
+}
+
+/* ---------- header / bubble / hint fixes: no overlap at phone width ---------- */
+/* decorative sun sits lower and smaller so it never crowds the top buttons */
+@media (max-width:700px){.sun{width:54px;height:54px;top:112px;right:8px}}
+.topbar,.game-head,.story-head{position:relative;z-index:2;flex-wrap:nowrap}
+.back-btn{flex:0 0 auto;white-space:nowrap}
+/* category title is its own pill: Home button and round buttons can never
+   cover its text, and it stays readable over clouds and sun */
+.game-title{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:var(--card);border:3px solid var(--card-edge);border-radius:999px;
+  padding:8px 16px;box-shadow:var(--shadow);font-size:clamp(16px,4.8vw,21px);line-height:1.2}
+.game-title .zh{font-size:.88em}
+.progress-stars{align-self:center;background:var(--card);border:3px solid var(--card-edge);
+  border-radius:999px;padding:4px 14px;box-shadow:var(--shadow)}
+/* question bubble: words on the left, target picture on the right */
+.prompt-row{gap:8px}
+.prompt-mascot{width:clamp(46px,calc(7.5*var(--u)),64px);height:clamp(46px,calc(7.5*var(--u)),64px)}
+.speak-btn{width:clamp(50px,calc(7.5*var(--u)),62px);height:clamp(50px,calc(7.5*var(--u)),62px)}
+.bubble{flex-direction:row;align-items:center;gap:9px;min-width:0;padding:11px 12px;
+  min-height:clamp(78px,calc(12*var(--u)),104px)}
+.bubble-main{flex:1 1 auto;min-width:0}
+.bubble-text{font-size:clamp(18px,min(5.4vw,calc(3.4*var(--u))),26px);overflow-wrap:break-word}
+.bubble-sub{font-size:clamp(12.5px,calc(2*var(--u)),15px)}
+.bubble-pic{flex:0 0 auto;width:clamp(52px,calc(8.2*var(--u)),68px);height:clamp(52px,calc(8.2*var(--u)),68px);
+  border-radius:19px;background:var(--sky2);border:3px solid var(--card-edge);
+  display:grid;place-items:center;font-size:clamp(32px,calc(5.6*var(--u)),46px);line-height:1;overflow:hidden}
+.bubble-pic:empty{visibility:hidden}
+.progress-stars{min-height:calc(clamp(20px,calc(3.7*var(--u)),31px) + 14px)}
+@media (prefers-color-scheme: dark){.bubble-pic{background:#1d3a6e}}
+.bubble-pic>span{animation:storyPop .55s cubic-bezier(.2,1.6,.4,1)}
+@media (prefers-reduced-motion: reduce){.bubble-pic>span{animation:none}}
+/* hint box keeps one fixed height in every state, so showing a hint can
+   never push the answer options off the bottom of the screen */
+.hint-bar{height:clamp(86px,calc(12.5*var(--u)),102px);overflow:hidden;padding:8px 11px;gap:9px}
+.peek{width:clamp(48px,calc(7.6*var(--u)),60px);height:clamp(48px,calc(7.6*var(--u)),60px);font-size:clamp(28px,calc(4.8*var(--u)),38px)}
+.hint-text{flex:1 1 auto;min-width:0;font-size:clamp(13.5px,calc(2.3*var(--u)),17px);line-height:1.28;overflow-wrap:break-word}
+.hint-text .pinyin-big{font-size:1.28em}
+.hint-btn{flex-direction:column;gap:1px;min-width:62px;padding:8px 10px;font-size:15.5px;line-height:1.15}
+.hint-btn svg{width:21px;height:21px}
+/* options may shrink a little on short screens instead of overflowing */
+.options{flex:0 1 auto;min-height:96px}
+.opt{overflow:hidden}
+.feedback-line{min-height:24px}
+/* reserve room for the phone app's bottom bar so it never covers answers */
+@media (max-width:700px){
+  .wrap{padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),72px))}
+  .reward-inner{padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),64px))}
+}
+@media (max-height:600px){
+  .hint-bar{height:76px}
+  .bubble{min-height:68px}
+  .bubble-pic{width:48px;height:48px;font-size:30px;border-radius:15px}
+  .progress-stars{padding:2px 10px}
+  .game-title{padding:6px 13px}
+}
+
+/* ---------- story slide fit: caption never covers the character ----------
+   Picture and character always sit side by side (never wrap into a tall
+   stack), sized by both width and height so the whole slide — cards,
+   English word + pinyin/zhuyin, helper line, then the blue caption bar
+   below them — fits one screen even in a shorter in-app browser. */
+.story-stage{padding:14px 12px 12px}
+/* the "Word x of 10/15/20" badge sits in normal flow in its own row above the
+   cards (under the progress bar), so it can never overlap the picture
+   or character card on any slide, however short the screen is */
+.story-counter{position:relative;top:auto;right:auto;align-self:flex-end;flex:0 0 auto;
+  margin:0 0 4px;font-size:13px;line-height:1.25;padding:3px 11px}
+.story-content{width:100%;min-width:0;min-height:0;flex:1 1 auto;
+  overflow:hidden;justify-content:center;gap:2px}
+.story-word{flex:0 0 auto;width:100%;max-width:540px;flex-wrap:nowrap;
+  gap:clamp(6px,2vw,12px);padding:2px}
+.story-pic,.story-char{flex:0 1 auto;width:min(29.5vw,calc(19*var(--u)),150px);height:auto;
+  aspect-ratio:1/1;border-radius:clamp(20px,6vw,34px)}
+.story-pic{font-size:min(18vw,calc(12*var(--u)),94px)}
+.story-char{font-size:min(18vw,calc(12*var(--u)),92px)}
+.story-char.two-char{font-size:min(13vw,calc(8.8*var(--u)),66px)}
+.story-equals{flex:0 0 auto;font-size:clamp(22px,6vw,32px)}
+.story-word-label{flex:0 0 auto;margin-top:8px;max-width:100%;text-align:center;
+  font-size:clamp(19px,min(5.8vw,calc(3.8*var(--u))),30px);line-height:1.18}
+.story-word-label .py{white-space:nowrap}
+.story-tap-note{flex:0 0 auto;margin:3px 0 0;font-size:13.5px;line-height:1.25;text-align:center}
+.story-caption{flex:0 0 auto;width:100%;margin-top:10px}
+.story-open-mascot{width:clamp(54px,calc(11.5*var(--u)),108px);height:clamp(54px,calc(11.5*var(--u)),108px)}
+.story-preview{margin-top:10px;gap:6px;max-width:420px}
+.story-preview span{width:clamp(34px,calc(6*var(--u)),50px);height:clamp(34px,calc(6*var(--u)),50px);
+  font-size:clamp(20px,calc(3.8*var(--u)),29px)}
+.story-recap-title{margin:0 0 8px}
+/* controls row always fits the screen width: round buttons fixed,
+   the Skip button takes whatever room is left */
+.story-controls{width:100%;max-width:560px;margin-left:auto;margin-right:auto;
+  flex-wrap:nowrap;justify-content:center;gap:6px;margin-top:10px}
+.story-ctl{width:42px;height:42px;flex:0 0 auto}
+.story-ctl.play{width:54px;height:54px}
+.story-ctl svg{width:22px;height:22px}
+.story-skip{flex:1 1 auto;min-width:0;margin-left:0;width:auto;justify-content:center;
+  white-space:nowrap;font-size:clamp(13.5px,4.3vw,18px);padding:11px 10px;min-height:52px;gap:5px}
+.story-skip svg{flex:0 0 auto;width:20px;height:20px}
+@media (max-width:380px){
+  .story-ctl{width:38px;height:38px}
+  .story-ctl.play{width:50px;height:50px}
+  .story-skip{padding:10px 8px;min-height:50px}
+}
+@media (max-height:640px){
+  .story-stage{padding-top:13px}
+  .story-pic,.story-char{width:min(28.5vw,calc(17.5*var(--u)),136px)}
+  .story-caption{font-size:14.5px;padding:8px 12px}
+  .story-controls{margin-top:8px}
+  .story-ctl{width:40px;height:40px}
+  .story-ctl.play{width:50px;height:50px}
+  .story-skip{min-height:48px;padding:9px 8px}
+}
+
+/* ---------- complete screen fit: action buttons never covered ----------
+   The card content used to be taller than the card on phones (especially
+   in an in-app browser, where the top and bottom toolbars cover part of
+   the screen), so with centred content it overflowed both ends: the
+   title slid under the top bar and Play again / Next adventure / Home
+   slid under the browser's bottom toolbar. Now the review grid is the
+   flexible part that shrinks, everything else is compact and fixed, and
+   the buttons sit in their own two-row grid pinned inside the card,
+   above a generous bottom reserve. */
+.complete-card{justify-content:flex-start;overflow:hidden;padding:12px 14px}
+.trophy{flex:0 0 auto;width:clamp(46px,calc(8.5*var(--u)),92px);height:clamp(46px,calc(8.5*var(--u)),92px)}
+.complete-card h2{flex:0 0 auto;margin:4px 0 0;font-size:clamp(21px,calc(3.7*var(--u)),34px);line-height:1.18}
+.complete-card p{flex:0 0 auto;margin:3px 0 0;font-size:clamp(13.5px,calc(2.2*var(--u)),17px);line-height:1.3}
+.review-grid{flex:1 1 auto;min-height:0;width:100%;grid-auto-rows:minmax(0,1fr);
+  gap:7px;margin:10px 0 4px}
+.review-item{min-height:0;overflow:hidden;padding:5px 2px;justify-content:center}
+.review-item .ri-pic{font-size:clamp(20px,calc(3.7*var(--u)),32px);line-height:1.1}
+.review-item .ri-char{font-size:clamp(17px,calc(3.1*var(--u)),25px);line-height:1.15}
+.review-item .ri-pinyin{font-size:clamp(11px,calc(1.9*var(--u)),13px);line-height:1.2;
+  text-align:center;padding:0 2px;overflow-wrap:break-word}
+.complete-actions{flex:0 0 auto;width:100%;max-width:520px;margin-top:10px;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+.complete-actions .big-btn{justify-content:center;white-space:nowrap;
+  padding:12px 14px;font-size:clamp(16px,calc(2.6*var(--u)),20px);min-height:54px}
+#nextCatBtn{grid-column:1/-1;order:-1}
+/* extra clearance so an in-app browser's bottom toolbar (which can
+   overlay the page instead of shrinking it) never covers the buttons */
+@media (max-width:700px){
+  .wrap{padding-bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),96px))}
+  .reward-inner{padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),88px))}
+}
+@media (max-height:700px){
+  .trophy{width:44px;height:44px}
+  .complete-card{padding:10px 12px}
+  .complete-actions .big-btn{min-height:50px;padding:10px 12px}
+}
+
+/* ---------- story opening fit + karaoke caption + 3D review tiles ----------
+   Opening slide: the preview pictures are a fixed grid sized by
+   screen height, and the mascot/title shrink with it, so the whole
+   slide sits above the dark caption bar with no overlap or clipping
+   even in a shorter in-app browser. */
+.story-open{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;min-width:0;min-height:0}
+.story-open-mascot{width:clamp(46px,calc(9.5*var(--u)),104px);height:clamp(46px,calc(9.5*var(--u)),104px);flex:0 0 auto}
+.story-open h2{flex:0 0 auto;font-size:clamp(24px,min(7.2vw,calc(5*var(--u))),40px);line-height:1.12}
+.story-preview{display:grid;grid-template-columns:repeat(4,clamp(36px,calc(6.4*var(--u)),52px));
+  gap:clamp(5px,calc(1*var(--u)),8px);justify-content:center;margin-top:clamp(7px,calc(1.6*var(--u)),14px);
+  max-width:100%;flex:0 0 auto}
+.story-preview span{width:auto;height:auto;aspect-ratio:1/1;border-radius:15px;
+  font-size:clamp(20px,calc(3.9*var(--u)),30px)}
+/* controls: a fixed grid, so Skip always stays inside the screen width
+   and can never slide over the replay button or off the right edge */
+.story-controls{display:grid;width:100%;max-width:560px;
+  grid-template-columns:42px 54px 42px 42px minmax(0,1fr);gap:6px;align-items:center}
+.story-ctl{width:42px;height:42px;justify-self:center}
+.story-ctl.play{width:54px;height:54px}
+.story-skip{min-width:0;width:100%;overflow:hidden;padding:11px 6px;gap:4px;
+  font-size:clamp(13px,4.1vw,17.5px)}
+.story-skip svg{width:18px;height:18px}
+@media (max-width:380px){
+  .story-controls{grid-template-columns:38px 50px 38px 38px minmax(0,1fr);gap:5px}
+  .story-ctl{width:38px;height:38px}
+  .story-ctl.play{width:50px;height:50px}
+  .story-skip{padding:10px 4px}
+}
+/* karaoke caption: each word lights up as the narrator says it */
+.story-caption{display:block}
+.cap-word{display:inline-block;padding:1px 5px;margin:1px 0;border-radius:9px;
+  opacity:.45;transition:opacity .18s ease,background-color .18s ease,color .18s ease,transform .18s ease}
+.cap-word.done{opacity:1}
+.cap-word.active{opacity:1;background:var(--gold);color:#26355c;
+  transform:translateY(-1px) scale(1.07);box-shadow:0 3px 0 rgba(0,0,0,.28)}
+@media (prefers-reduced-motion: reduce){.cap-word{transition:none}.cap-word.active{transform:none}}
+
+/* complete screen: text-only review tiles, raised 3D buttons.
+   Character, pinyin and English each get their own centred line with a
+   fixed height, so all the tiles line up neatly with nothing clipped. */
+.complete-tap-note{flex:0 0 auto;margin:8px 0 0;font-size:clamp(13.5px,calc(2.2*var(--u)),16px);
+  font-weight:700;color:var(--ink-soft);line-height:1.3;text-align:center}
+.review-grid{gap:9px;margin:12px 0 2px}
+.review-item{--review:var(--accent);position:relative;border-radius:19px;
+  background:linear-gradient(180deg,#ffffff 0%,#e3f6ec 58%,#c9eed9 100%);
+  background:linear-gradient(180deg,#ffffff 0%,
+    color-mix(in srgb,var(--review) 14%,#ffffff) 55%,
+    color-mix(in srgb,var(--review) 30%,#ffffff) 100%);
+  border:3px solid var(--card-edge);
+  border-color:color-mix(in srgb,var(--review) 45%,#ffffff);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.95),
+    inset 0 -4px 0 rgba(38,53,92,.10),
+    0 7px 0 color-mix(in srgb,var(--review) 62%,#26355c),
+    0 12px 16px rgba(38,53,92,.18);
+  padding:7px 3px 9px;justify-content:center;gap:1px;
+  transition:transform .1s ease,box-shadow .1s ease}
+@media (prefers-color-scheme: dark){
+  .review-item{background:linear-gradient(180deg,#35508a 0%,#24365f 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.22),
+      inset 0 -4px 0 rgba(0,0,0,.25),
+      0 7px 0 rgba(0,0,0,.55),0 12px 16px rgba(0,0,0,.35)}
+}
+.review-item:active{transform:translateY(5px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.9),
+    inset 0 -2px 0 rgba(38,53,92,.10),
+    0 2px 0 color-mix(in srgb,var(--review) 62%,#26355c),
+    0 5px 8px rgba(38,53,92,.16)}
+.review-item .ri-char{display:block;font-size:clamp(24px,calc(4.6*var(--u)),34px);line-height:1.18;
+  text-align:center}
+.review-item.two-char .ri-char{font-size:clamp(19px,calc(3.7*var(--u)),27px);white-space:nowrap}
+.review-item .ri-pinyin{display:block;font-size:clamp(12px,calc(2.1*var(--u)),14.5px);line-height:1.25;
+  font-weight:800;color:var(--accent-dark);text-align:center;padding:0 2px;white-space:nowrap}
+@media (prefers-color-scheme: dark){.review-item .ri-pinyin{color:var(--accent)}}
+.review-item .ri-en{display:block;font-size:clamp(12px,calc(2.1*var(--u)),14.5px);line-height:1.22;
+  font-weight:700;color:var(--ink-soft);text-align:center;padding:0 3px;
+  min-height:2.44em;overflow-wrap:break-word}
+@media (max-height:700px){
+  .review-grid{gap:8px;margin-top:9px}
+  .review-item{padding:5px 2px 7px;border-radius:16px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -3px 0 rgba(38,53,92,.10),
+      0 5px 0 color-mix(in srgb,var(--review) 62%,#26355c),0 9px 12px rgba(38,53,92,.16)}
+  .review-item:active{transform:translateY(3px)}
+  .complete-tap-note{margin-top:6px}
+}
+
+/* ---------- short-viewport layout: in-app browsers (~390x620) ----------
+   The game is opened inside a phone app's built-in browser, where the
+   top and bottom toolbars leave only about 620-680px of visible height.
+   Earlier sizing assumed a full 844px screen and reserved ~96px at the
+   bottom for a toolbar that, in that browser, sits outside the visible
+   area — so every screen was squeezed into too little height and flex
+   children shrank below their content, painting over each other.
+   This block re-budgets every screen for the short height first:
+   - the bottom reserve is just the safe area, so panels use the wave
+     area at the bottom instead of stopping above it;
+   - nothing that carries text or a picture is allowed to flex-shrink
+     below its content (that shrinking is what made icons paint over
+     titles and tiles stack into thin strips);
+   - the one flexible region per screen (card grid, story stage,
+     options, review grid) absorbs the height difference via
+     minmax(0,1fr) rows, and type/picture sizes scale with svh so the
+     same layout fits 620, 680 and 844px tall with no overlap, no
+     clipping and no scrolling. */
+.wrap{padding:6px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (max-width:700px){
+  .wrap{padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .reward-inner{padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .sun{width:46px;height:46px;top:60px;right:6px}
+}
+.hills{height:min(150px,calc(18*var(--u)))}
+.topbar{padding:2px 2px 5px}
+.pill{padding:5px 12px;font-size:15px}
+.icon-btn{width:42px;height:42px}
+.icon-btn svg{width:22px;height:22px}
+
+/* home: icon, English, Chinese and stars stacked in flow, never shrunk */
+.hero{gap:10px;margin:2px 2px 8px}
+.mascot{width:clamp(48px,calc(8.6*var(--u)),82px);height:clamp(48px,calc(8.6*var(--u)),82px)}
+.hero h1{font-size:clamp(22px,min(6.6vw,calc(4.3*var(--u))),38px);line-height:1.1}
+.hero p{font-size:clamp(12.5px,calc(2*var(--u)),16px);margin-top:3px}
+.cat-grid{flex:1 1 auto;min-height:0;max-height:none;gap:10px}
+.cat-card{justify-content:center;padding:10px 12px;gap:2px}
+.cat-card>*{flex:0 0 auto;min-height:0;align-self:flex-start;max-width:100%}
+.cat-icon{display:block;font-size:clamp(30px,min(calc(6*var(--u)),11vw),50px);line-height:1.12;margin-bottom:1px}
+.cat-en{display:block;font-size:clamp(15px,min(4.7vw,calc(2.95*var(--u))),21px);line-height:1.15}
+.cat-zh{display:block;font-size:clamp(13px,calc(2.3*var(--u)),17px);line-height:1.2}
+.cat-stars{margin-top:5px;padding-top:0}
+.cat-stars svg{width:clamp(12px,calc(2*var(--u)),15px);height:clamp(12px,calc(2*var(--u)),15px)}
+.cat-done{position:static;display:block;margin-top:3px;font-size:12.5px;line-height:1.2}
+@media (max-height:700px){.home-note{display:none}}
+
+/* story: counter row, flexible content, caption bar below it in flow —
+   the dark caption can never cover the pictures because it is a normal
+   flex item after the content, sized to its text */
+.story-head{margin-bottom:7px}
+.back-btn{padding:6px 14px 6px 10px;font-size:15px}
+.game-title{padding:7px 15px;font-size:clamp(15.5px,4.6vw,20px)}
+.story-stage{flex:1 1 auto;min-height:0;padding:12px 12px 11px}
+.story-counter{margin:0 0 2px;font-size:12.5px;padding:3px 11px}
+.story-content{flex:1 1 auto;min-height:0;justify-content:center}
+.story-caption{flex:0 0 auto;margin-top:9px;padding:9px 14px;border-radius:16px;
+  font-size:clamp(15px,calc(2.55*var(--u)),20px);line-height:1.32;text-align:center}
+.cap-word{padding:0 4px}
+.story-controls{flex:0 0 auto;margin-top:9px}
+/* opening slide */
+.story-open{justify-content:center;gap:1px}
+.story-open-mascot{width:clamp(50px,calc(10*var(--u)),104px);height:clamp(50px,calc(10*var(--u)),104px)}
+.story-open h2{font-size:clamp(24px,min(7.2vw,calc(5*var(--u))),40px)}
+.story-preview{margin-top:clamp(7px,calc(1.5*var(--u)),14px);
+  grid-template-columns:repeat(4,clamp(38px,calc(6.6*var(--u)),54px));gap:clamp(5px,calc(1*var(--u)),8px)}
+.story-preview span{font-size:clamp(21px,calc(4*var(--u)),31px)}
+/* word slide: picture = character cards above the word label */
+.story-word{flex:0 0 auto}
+.story-pic,.story-char{width:min(32vw,calc(23*var(--u)),162px)}
+.story-pic{font-size:min(20vw,calc(14.5*var(--u)),102px)}
+.story-char{font-size:min(20vw,calc(14.5*var(--u)),100px)}
+.story-char.two-char{font-size:min(14vw,calc(10.4*var(--u)),72px)}
+.story-word-label{margin-top:9px;font-size:clamp(20px,min(6vw,calc(4.1*var(--u))),31px)}
+.story-tap-note{margin-top:3px;font-size:13.5px}
+/* recap slide: the grid is the flexible part and fills the stage */
+.story-recap-title{flex:0 0 auto;margin:0 0 8px;font-size:clamp(21px,calc(4.2*var(--u)),34px);line-height:1.15}
+.story-recap{flex:1 1 auto;min-height:0;width:100%;max-width:520px;
+  grid-auto-rows:minmax(0,1fr);gap:8px}
+.story-recap-item{min-height:0;overflow:hidden;padding:6px 2px;justify-content:center;gap:0}
+.story-recap-item>*{flex:0 0 auto}
+.story-recap-item .sr-pic{font-size:clamp(22px,calc(4.2*var(--u)),32px);line-height:1.15}
+.story-recap-item .sr-char{font-size:clamp(19px,calc(3.6*var(--u)),26px);line-height:1.18}
+.story-recap-item .sr-en{font-size:clamp(11px,calc(1.9*var(--u)),13px);line-height:1.15;text-align:center}
+.story-content .story-tap-note{flex:0 0 auto;margin-top:7px}
+
+/* game: options absorb the spare height instead of overflowing */
+.game-head{margin-bottom:5px}
+.progress-stars{margin:1px 0 8px;padding:3px 13px;min-height:0}
+.progress-stars svg{width:clamp(19px,calc(3.4*var(--u)),29px);height:clamp(19px,calc(3.4*var(--u)),29px)}
+.prompt-row{margin-bottom:9px}
+.bubble{min-height:clamp(72px,calc(11.5*var(--u)),102px);padding:10px 12px}
+.hint-bar{height:clamp(78px,calc(12*var(--u)),98px);padding:8px 11px}
+.options{flex:1 1 auto;min-height:0;height:auto;max-height:min(calc(34*var(--u)),270px);
+  margin-top:auto;padding-top:11px;grid-auto-rows:minmax(0,1fr)}
+.options.four{height:auto;max-height:min(calc(46*var(--u)),370px)}
+@media (min-width:700px){.options.four{max-height:min(calc(34*var(--u)),270px)}}
+.opt{min-height:0;overflow:hidden;padding:8px 4px}
+.opt>*{flex:0 0 auto}
+.opt .opt-char{font-size:clamp(42px,min(15vw,calc(11.5*var(--u))),82px);line-height:1.12}
+.opt.two-char .opt-char{font-size:clamp(32px,min(10.5vw,calc(8.4*var(--u))),57px)}
+.feedback-line{flex:0 0 auto;min-height:25px;margin-top:6px;font-size:18px}
+
+/* complete: compact heading, the review grid fills the rest of the
+   card, buttons pinned below it — tiles always show all three lines */
+.complete-card{flex:1 1 auto;min-height:0;justify-content:flex-start;
+  overflow:hidden;padding:12px 14px}
+.trophy{flex:0 0 auto;width:clamp(44px,calc(8.6*var(--u)),96px);height:clamp(44px,calc(8.6*var(--u)),96px)}
+.complete-card h2{flex:0 0 auto;margin:3px 0 0;font-size:clamp(21px,calc(3.9*var(--u)),35px);line-height:1.16}
+.complete-card p{flex:0 0 auto;margin:3px 0 0;font-size:clamp(13.5px,calc(2.25*var(--u)),17px);line-height:1.3}
+.review-grid{flex:1 1 auto;min-height:0;width:100%;grid-auto-rows:minmax(0,1fr);
+  gap:8px;margin:11px 0 2px}
+.review-item{min-height:0;overflow:hidden;padding:6px 2px 8px;justify-content:center}
+.review-item>*{flex:0 0 auto}
+.review-item .ri-char{font-size:clamp(22px,calc(4.3*var(--u)),33px);line-height:1.16}
+.review-item.two-char .ri-char{font-size:clamp(18px,calc(3.5*var(--u)),26px)}
+.review-item .ri-pinyin{font-size:clamp(11.5px,calc(2*var(--u)),14px);line-height:1.25}
+.review-item .ri-en{font-size:clamp(11.5px,calc(2*var(--u)),14px);line-height:1.2;min-height:2.4em}
+.complete-tap-note{flex:0 0 auto;margin-top:7px;font-size:clamp(13px,calc(2.1*var(--u)),16px)}
+.complete-actions{flex:0 0 auto;margin-top:9px;gap:9px}
+.complete-actions .big-btn{min-height:52px;padding:11px 14px;
+  font-size:clamp(16px,calc(2.7*var(--u)),20px)}
+
+/* reward overlay fits the short screen too */
+.reward-inner{max-height:calc(100*var(--u));overflow:hidden}
+.reward-cheer{font-size:clamp(25px,min(8vw,calc(5*var(--u))),42px)}
+.stage{height:min(44vw,calc(31*var(--u)),245px);margin:6px auto 2px}
+.reward-actions{margin-top:14px}
+@media (min-width:900px){
+  .cat-grid{max-height:580px}
+  .story-preview{grid-template-columns:repeat(4,clamp(44px,calc(7.4*var(--u)),60px))}
+}
+@media (max-height:560px){
+  .hero p{display:none}
+  .story-open-mascot{width:44px;height:44px}
+  .trophy{width:40px;height:40px}
+  .complete-actions .big-btn{min-height:47px}
+  .story-ctl{width:40px;height:40px}
+  .story-ctl.play{width:50px;height:50px}
+  .story-skip{min-height:47px}
+}
+
+/* ---------- final short-viewport budget: 390x540 and up ----------
+   On the real phone (in-app browser, toolbars top and bottom) only
+   about 540-600px of height is visible and iOS renders fonts and
+   emoji a little taller than desktop Chromium, so the previous
+   budget — verified at 390x620 on desktop — still clipped the panda's
+   ears and the second row of preview tiles on the story opening, and
+   cut the top off the characters in the complete screen's tiles.
+   This block re-budgets every screen for 390x540 first, with roughly
+   10% of height left as slack for the larger iOS rendering, and lets
+   the one flexible region per screen (card grid, story stage, answer
+   options, review grid) absorb any extra height on taller screens.
+   All sizes scale with --u (1svh, see :root) and are capped, so the
+   same layout fits 540 / 560 / 600 / 680 / 844px with nothing
+   covered, cut, stacked or scrolled. Decorative pictures (mascot,
+   trophy) may shrink a little instead of pushing text out. */
+button{min-height:40px}
+.wrap{padding:5px 12px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.topbar{padding:2px 2px 4px}
+.pill{padding:4px 11px;font-size:14.5px}
+.pill svg{width:18px;height:18px}
+.icon-btn{width:38px;height:38px}
+.icon-btn svg{width:21px;height:21px}
+.hills{height:min(130px,calc(15*var(--u)))}
+
+/* home */
+.hero{gap:9px;margin:1px 2px 7px}
+.mascot{width:clamp(42px,calc(7.5*var(--u)),76px);height:clamp(42px,calc(7.5*var(--u)),76px)}
+.hero h1{font-size:clamp(20px,min(6.4vw,calc(3.9*var(--u))),36px);line-height:1.1}
+.hero h1 .zh{line-height:1.2}
+.hero p{font-size:clamp(12px,calc(1.8*var(--u)),15px);margin-top:2px;line-height:1.25}
+.cat-grid{gap:9px}
+.cat-card{padding:8px 11px;gap:1px}
+.cat-icon{font-size:clamp(26px,min(calc(5.2*var(--u)),10vw),46px);line-height:1.12}
+.cat-en{font-size:clamp(14.5px,min(4.6vw,calc(2.7*var(--u))),20px);line-height:1.15}
+.cat-zh{font-size:clamp(12.5px,calc(2.1*var(--u)),16px);line-height:1.2}
+.cat-stars{margin-top:4px}
+.cat-stars svg{width:clamp(11px,calc(1.9*var(--u)),14.5px);height:clamp(11px,calc(1.9*var(--u)),14.5px)}
+.cat-level{top:8px;right:8px;font-size:11.5px;padding:2px 8px}
+
+/* story: opening, word and recap slides */
+.story-head,.game-head{margin-bottom:6px}
+.back-btn{padding:5px 13px 5px 9px;font-size:14.5px;line-height:1.2}
+.game-title{padding:6px 14px;font-size:clamp(15px,4.4vw,19px);line-height:1.2}
+.story-stage{padding:10px 11px}
+.story-counter{margin:0 0 2px;font-size:12px;line-height:1.25;padding:2px 10px}
+.story-open{min-height:0}
+.story-open-mascot{flex:0 1 auto;min-height:30px;
+  width:clamp(40px,calc(7.8*var(--u)),92px);height:clamp(40px,calc(7.8*var(--u)),92px)}
+.story-open h2{font-size:clamp(21px,min(6.8vw,calc(4.4*var(--u))),36px);line-height:1.12}
+.story-open h2 .zh{line-height:1.2}
+.story-preview{margin-top:clamp(6px,calc(1.3*var(--u)),12px);
+  grid-template-columns:repeat(4,clamp(30px,calc(5.6*var(--u)),50px));
+  gap:clamp(4px,calc(.8*var(--u)),7px)}
+.story-preview span{font-size:clamp(17px,calc(3.4*var(--u)),28px);line-height:1.1;border-radius:13px}
+.story-pic,.story-char{width:min(30vw,calc(20*var(--u)),150px)}
+.story-pic{font-size:min(18vw,calc(12.5*var(--u)),92px)}
+.story-char{font-size:min(18vw,calc(12.5*var(--u)),90px)}
+.story-char.two-char{font-size:min(12.5vw,calc(9*var(--u)),64px)}
+.story-equals{font-size:clamp(20px,5.6vw,30px)}
+.story-word-label{margin-top:7px;font-size:clamp(18px,min(5.6vw,calc(3.7*var(--u))),28px);line-height:1.18}
+.story-tap-note{margin-top:2px;font-size:12.5px;line-height:1.25}
+.story-recap-title{margin:0 0 6px;font-size:clamp(19px,calc(3.8*var(--u)),30px);line-height:1.15}
+.story-recap{gap:7px}
+.story-recap-item{padding:5px 2px}
+.story-recap-item .sr-pic{font-size:clamp(19px,calc(3.8*var(--u)),29px);line-height:1.12}
+.story-recap-item .sr-char{font-size:clamp(17px,calc(3.2*var(--u)),24px);line-height:1.18}
+.story-recap-item .sr-en{font-size:clamp(10.5px,calc(1.8*var(--u)),12.5px);line-height:1.15}
+.story-content .story-tap-note{margin-top:5px}
+.story-caption{margin-top:8px;padding:8px 12px;border-radius:15px;
+  font-size:clamp(13.5px,calc(2.35*var(--u)),19px);line-height:1.3}
+.cap-word{padding:0 3px}
+.story-controls{margin-top:8px;gap:6px;
+  grid-template-columns:40px 48px 40px 40px minmax(0,1fr)}
+.story-ctl{width:40px;height:40px}
+.story-ctl.play{width:48px;height:48px}
+.story-ctl svg{width:21px;height:21px}
+.story-skip{min-height:46px;padding:8px;font-size:clamp(13px,4vw,17px);line-height:1.15}
+@media (max-width:380px){
+  .story-controls{grid-template-columns:36px 44px 36px 36px minmax(0,1fr);gap:5px}
+  .story-ctl{width:36px;height:36px}
+  .story-ctl.play{width:44px;height:44px}
+  .story-skip{min-height:44px;padding:7px 5px}
+}
+
+/* game */
+.progress-stars{margin:1px 0 7px;padding:3px 12px}
+.progress-stars svg{width:clamp(17px,calc(3*var(--u)),26px);height:clamp(17px,calc(3*var(--u)),26px)}
+.prompt-row{gap:8px;margin-bottom:8px}
+.prompt-mascot{width:clamp(42px,calc(7*var(--u)),60px);height:clamp(42px,calc(7*var(--u)),60px)}
+.bubble{min-height:clamp(64px,calc(10.5*var(--u)),94px);padding:9px 11px;gap:8px}
+.bubble-text{font-size:clamp(17px,min(5.2vw,calc(3.2*var(--u))),24px);line-height:1.22}
+.bubble-sub{font-size:clamp(12px,calc(1.9*var(--u)),14.5px);line-height:1.25}
+.bubble-pic{width:clamp(46px,calc(7.4*var(--u)),62px);height:clamp(46px,calc(7.4*var(--u)),62px);
+  font-size:clamp(28px,calc(5*var(--u)),42px);border-radius:16px}
+.speak-btn{width:clamp(46px,calc(7*var(--u)),58px);height:clamp(46px,calc(7*var(--u)),58px)}
+.speak-btn svg{width:26px;height:26px}
+.hint-bar{height:clamp(74px,calc(11.5*var(--u)),92px);padding:7px 10px;gap:8px}
+.peek{width:clamp(42px,calc(7*var(--u)),56px);height:clamp(42px,calc(7*var(--u)),56px);
+  font-size:clamp(25px,calc(4.4*var(--u)),36px)}
+.hint-text{font-size:clamp(12.5px,calc(2.1*var(--u)),16px);line-height:1.28}
+.hint-btn{min-width:56px;padding:5px 9px;font-size:14.5px;line-height:1.15}
+.hint-btn svg{width:18px;height:18px}
+.options{max-height:min(calc(31*var(--u)),250px);padding-top:10px;gap:10px}
+.options.four{max-height:min(calc(42*var(--u)),340px)}
+@media (min-width:700px){.options.four{max-height:min(calc(31*var(--u)),250px)}}
+.opt{padding:7px 4px;border-radius:22px}
+.opt .opt-char{font-size:clamp(38px,min(14vw,calc(10.5*var(--u))),76px);line-height:1.12}
+.opt.two-char .opt-char{font-size:clamp(29px,min(10vw,calc(7.6*var(--u))),52px)}
+.opt .opt-pinyin{font-size:15px;min-height:20px;line-height:1.25}
+.feedback-line{min-height:23px;margin-top:5px;font-size:17px;line-height:1.25}
+
+/* complete: smaller heading and buttons, so the tiles get the room
+   and character + pinyin + English always show in full */
+.complete-card{padding:10px 12px}
+.trophy{flex:0 1 auto;min-height:26px;
+  width:clamp(34px,calc(7*var(--u)),84px);height:clamp(34px,calc(7*var(--u)),84px)}
+.complete-card h2{margin:2px 0 0;font-size:clamp(19px,calc(3.5*var(--u)),31px);line-height:1.15}
+.complete-card p{margin:2px 0 0;font-size:clamp(12.5px,calc(2.05*var(--u)),16px);line-height:1.28}
+.review-grid{gap:7px;margin:9px 0 2px}
+.review-item{padding:5px 2px 6px;border-radius:16px}
+.review-item .ri-char{font-size:clamp(20px,calc(3.9*var(--u)),31px);line-height:1.18}
+.review-item.two-char .ri-char{font-size:clamp(16px,calc(3.2*var(--u)),24px)}
+.review-item .ri-pinyin{font-size:clamp(11px,calc(1.9*var(--u)),13.5px);line-height:1.22}
+.review-item .ri-en{font-size:clamp(11px,calc(1.9*var(--u)),13.5px);line-height:1.18;min-height:1.18em}
+.complete-tap-note{margin-top:6px;font-size:clamp(12px,calc(2*var(--u)),15px);line-height:1.25}
+.complete-actions{margin-top:8px;gap:8px}
+.complete-actions .big-btn{min-height:44px;padding:8px 12px;
+  font-size:clamp(15px,calc(2.5*var(--u)),19px);line-height:1.15}
+.complete-actions .big-btn svg{width:20px;height:20px}
+
+/* reward overlay */
+.reward-cheer{font-size:clamp(23px,min(7.6vw,calc(4.6*var(--u))),40px);line-height:1.15}
+.stage{height:min(42vw,calc(28*var(--u)),235px);margin:5px auto 2px}
+.reward-label .rl-main{font-size:clamp(20px,min(6vw,calc(4*var(--u))),31px);line-height:1.22}
+.reward-label .rl-sub{font-size:clamp(15px,calc(2.6*var(--u)),19px);line-height:1.25}
+.reward-actions{margin-top:12px}
+.reward-actions .big-btn{min-height:52px;padding:12px 28px;font-size:21px}
+.again-btn{width:56px;height:56px}
+
+/* taller screens get the bigger controls back */
+@media (min-height:700px){
+  .story-controls{grid-template-columns:46px 56px 46px 46px minmax(0,1fr)}
+  .story-ctl{width:46px;height:46px}
+  .story-ctl.play{width:56px;height:56px}
+  .story-skip{min-height:52px}
+  .complete-actions .big-btn{min-height:52px}
+}
+
+/* ---------- complete tiles: never clip the character ----------
+   On the real phone the review grid was flex-shrunk below the height
+   its three lines of text need (the in-app browser reports a much
+   smaller svh than the visible area, so every clamp() minimum added
+   up to more than the card), and each tile then centred its content
+   inside overflow:hidden — pushing the Chinese character up out of
+   the tile and cutting it off, while pinyin and English stayed
+   visible. Safari also lays out flex children of a <button>
+   unreliably, which made the shift worse.
+   Root fix, same for all 6 adventures:
+   - tiles are plain block buttons (no flex on the button itself);
+     an inner wrapper centres the three lines in normal flow;
+   - nothing on this screen clips: no overflow:hidden on the card
+     or the tiles, so text can never be cut, whatever font the
+     phone substitutes;
+   - tile rows are sized by their content (minmax(min-content,1fr))
+     and the grid refuses to shrink below that content;
+   - the character is smaller with a generous line-height, and the
+     trophy, title, subtitle, tap note and the three action buttons
+     are all visibly smaller, handing their height to the tiles.
+   The whole screen now budgets under ~480px at minimum sizes, so it
+   fits one screen even at 390x540 with fonts rendered ~15% larger. */
+.complete-card{justify-content:center;overflow:visible;padding:8px 12px}
+.trophy{flex:0 0 auto;min-height:0;
+  width:clamp(30px,calc(6*var(--u)),64px);height:clamp(30px,calc(6*var(--u)),64px)}
+.complete-card h2{flex:0 0 auto;overflow:visible;margin:2px 0 0;
+  font-size:clamp(18px,calc(3.3*var(--u)),29px);line-height:1.18}
+.complete-card p{flex:0 0 auto;overflow:visible;margin:2px 0 0;
+  font-size:clamp(12px,calc(1.95*var(--u)),15.5px);line-height:1.28}
+.review-grid{flex:1 1 auto;min-height:min-content;
+  max-height:min(calc(46*var(--u)),380px);
+  grid-template-rows:repeat(2,minmax(min-content,1fr));
+  grid-auto-rows:minmax(min-content,1fr);
+  gap:7px;margin:8px 0 2px}
+.review-item{display:block;height:auto;min-height:clamp(78px,calc(15.5*var(--u)),108px);
+  overflow:visible;padding:6px 3px 8px;border-radius:16px}
+.ri-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;height:100%;min-height:min-content}
+.review-item .ri-char{display:block;overflow:visible;
+  font-size:clamp(18px,calc(3.4*var(--u)),28px);line-height:1.25;padding-top:1px}
+.review-item.two-char .ri-char{font-size:clamp(15px,calc(2.9*var(--u)),23px);line-height:1.25}
+.review-item .ri-pinyin{display:block;overflow:visible;
+  font-size:clamp(11px,calc(1.85*var(--u)),13.5px);line-height:1.28}
+.review-item .ri-en{display:block;overflow:visible;width:100%;
+  font-size:clamp(11px,calc(1.85*var(--u)),13.5px);line-height:1.22;min-height:2.44em}
+.complete-tap-note{flex:0 0 auto;overflow:visible;margin-top:5px;
+  font-size:clamp(12px,calc(1.95*var(--u)),15px);line-height:1.28}
+.complete-actions{flex:0 0 auto;margin-top:7px;gap:7px}
+.complete-actions .big-btn{min-height:clamp(40px,calc(6.8*var(--u)),50px);
+  padding:7px 10px;font-size:clamp(14.5px,calc(2.35*var(--u)),18px);line-height:1.18}
+.complete-actions .big-btn svg{width:18px;height:18px}
+
+/* ---------- ten words per adventure: 5x2 bigger tiles ----------
+   Each adventure now has 10 words. The story opening preview, the
+   story recap and the complete-screen review are all a 5x2 grid that
+   uses the full width of the stage/card (the old 4x2 preview tiles
+   were capped small and left empty space all around them on a tall
+   phone), with bigger pictures and characters. Sizes still scale
+   with --u (1svh) and nothing clips, so the same layout fits the
+   short in-app browser (390x540) and a tall Safari screen, where the
+   tiles simply grow to fill the spare height. */
+.story-open{width:100%}
+.story-open-mascot{width:clamp(46px,calc(10.5*var(--u)),116px);height:clamp(46px,calc(10.5*var(--u)),116px)}
+.story-preview{width:100%;max-width:560px;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:clamp(6px,calc(1.1*var(--u)),10px);
+  margin-top:clamp(8px,calc(1.8*var(--u)),16px)}
+.story-preview span{width:auto;height:auto;aspect-ratio:1/1.08;border-radius:17px;
+  font-size:clamp(26px,min(calc(5.6*var(--u)),9.2vw),44px);line-height:1.1}
+.story-recap{grid-template-columns:repeat(5,minmax(0,1fr));max-width:600px;
+  max-height:min(calc(56*var(--u)),370px);
+  gap:clamp(6px,calc(1.1*var(--u)),10px)}
+.story-recap-item{border-radius:17px;padding:6px 2px}
+.story-recap-item .sr-pic{font-size:clamp(24px,calc(4.8*var(--u)),38px);line-height:1.12}
+.story-recap-item .sr-char{font-size:clamp(19px,calc(4*var(--u)),30px);line-height:1.18;white-space:nowrap}
+.story-recap-item.two-char .sr-char{font-size:clamp(15.5px,calc(3.3*var(--u)),24px)}
+.story-recap-item .sr-en{font-size:clamp(9.5px,calc(1.75*var(--u)),12.5px);line-height:1.15;
+  letter-spacing:-.3px;overflow-wrap:normal;word-break:normal}
+.review-grid{grid-template-columns:repeat(5,minmax(0,1fr));
+  max-height:min(calc(50*var(--u)),335px);gap:7px}
+.review-item{min-height:clamp(84px,calc(17*var(--u)),122px)}
+.review-item .ri-char{font-size:clamp(20px,calc(4.1*var(--u)),33px);line-height:1.25}
+.review-item.two-char .ri-char{font-size:clamp(16px,calc(3.4*var(--u)),26px)}
+.review-item .ri-pinyin{font-size:clamp(11px,calc(2*var(--u)),14.5px);line-height:1.28}
+.review-item .ri-en{font-size:clamp(10px,calc(1.85*var(--u)),13.5px);line-height:1.2;min-height:2.4em;
+  letter-spacing:-.3px;overflow-wrap:normal;word-break:normal}
+/* ten stars in a row on the home cards and in the game progress pill */
+.cat-stars{gap:1px}
+.cat-stars svg{width:clamp(10.5px,calc(1.85*var(--u)),14px);height:clamp(10.5px,calc(1.85*var(--u)),14px)}
+.progress-stars{gap:2px;padding:3px 12px}
+.progress-stars svg{width:clamp(16px,calc(3*var(--u)),26px);height:clamp(16px,calc(3*var(--u)),26px)}
+@media (min-width:900px){
+  .story-preview{grid-template-columns:repeat(5,minmax(0,1fr));max-width:600px}
+}
+
+/* ---------- L1 / L2 / L3 levels ----------
+   Level switch sits in the blank space at the very top, between the
+   star pill and the round buttons. L2 (8 pages) and L3 (10 pages)
+   home cards switch to a compact side-by-side layout so every card
+   still fits one short phone screen, and the story / recap / review
+   grids shrink their tiles for 15 (5x3) and 20 (5x4) words. */
+.level-switch{flex:0 0 auto;display:flex;gap:3px;background:var(--card);
+  border:3px solid var(--card-edge);border-radius:999px;padding:3px;box-shadow:var(--shadow)}
+.level-switch button{min-height:32px;min-width:44px;padding:3px 12px;border-radius:999px;
+  font-size:15.5px;font-weight:800;line-height:1.2;color:var(--ink-soft);
+  transition:background-color .15s,color .15s,transform .12s}
+.level-switch button:active{transform:scale(.93)}
+.level-switch button.on{background:var(--accent);color:#fff;
+  box-shadow:inset 0 -3px 0 var(--accent-dark)}
+@media (max-width:420px){
+  .topbar{gap:6px}
+  .level-switch button{min-width:40px;padding:3px 9px;font-size:14.5px}
+  .pill{padding:4px 9px}
+}
+
+/* home with 8 or 10 pages: smaller hero, horizontal compact cards */
+#homeView.many-pages .hero{margin-bottom:6px}
+#homeView.many-pages .mascot{width:clamp(38px,calc(6.6*var(--u)),64px);height:clamp(38px,calc(6.6*var(--u)),64px)}
+#homeView.many-pages .hero h1{font-size:clamp(19px,min(6vw,calc(3.5*var(--u))),32px)}
+#homeView.many-pages .hero p{font-size:clamp(11.5px,calc(1.7*var(--u)),14px)}
+.cat-grid.many{gap:8px}
+.cat-grid.many .cat-card{display:grid;grid-template-columns:44px minmax(0,1fr);
+  grid-template-rows:auto auto auto;column-gap:7px;row-gap:0;align-content:center;
+  padding:7px 10px}
+.cat-grid.many .cat-icon{grid-row:1/4;align-self:center;text-align:center;
+  font-size:clamp(24px,min(calc(4.4*var(--u)),8.6vw),36px);margin:0}
+.cat-grid.many .cat-en{grid-column:2;letter-spacing:-.2px;white-space:normal;
+  overflow-wrap:break-word;line-height:1.08;
+  font-size:clamp(13px,min(3.9vw,calc(2.35*var(--u))),16.5px)}
+.cat-grid.many .cat-zh{grid-column:2;font-size:clamp(12.5px,calc(2.05*var(--u)),15.5px)}
+.cat-grid.many .cat-stars{grid-column:2;margin-top:2px;align-items:center}
+/* Page label sits bottom-right on compact cards so long English titles
+   ("Plants & Nature") keep the full text column and never truncate */
+.cat-grid.many .cat-level{top:auto;bottom:8px;right:8px}
+.cat-grid.many .cat-done{position:absolute;right:9px;bottom:32px;margin:0}
+.cat-star-count{display:inline-flex;align-items:center;gap:4px;
+  font-size:clamp(12px,calc(2*var(--u)),14.5px);font-weight:800;color:var(--ink-soft);line-height:1.2}
+.cat-star-count svg{width:15px;height:15px}
+@media (max-height:620px){
+  #homeView.many-pages .hero p{display:none}
+  .cat-grid.many{gap:7px}
+  .cat-grid.many .cat-card{padding:5px 9px}
+}
+@media (orientation:landscape) and (max-height:600px){
+  .cat-grid.many{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+}
+
+/* story opening preview: 15 tiles (5x3) and 20 tiles (5x4) */
+.story-preview.count-15,.story-preview.count-20{width:100%;max-width:560px;
+  grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,calc(.9*var(--u)),8px)}
+.story-preview.count-15{grid-auto-rows:clamp(34px,calc(6.4*var(--u)),52px)}
+.story-preview.count-20{grid-auto-rows:clamp(29px,calc(5.4*var(--u)),46px)}
+.story-preview.count-15 span,.story-preview.count-20 span{aspect-ratio:auto;height:100%}
+.story-preview.count-15 span{font-size:clamp(21px,min(calc(4.6*var(--u)),8vw),36px)}
+.story-preview.count-20 span{font-size:clamp(18px,min(calc(4*var(--u)),7.4vw),32px)}
+#storyView.count-15 .story-open-mascot,#storyView.count-20 .story-open-mascot{
+  width:clamp(38px,calc(7.6*var(--u)),84px);height:clamp(38px,calc(7.6*var(--u)),84px)}
+#storyView.count-20 .story-open h2{font-size:clamp(20px,min(6.4vw,calc(4*var(--u))),34px)}
+
+/* story recap: 15 / 20 smaller tiles, all three lines still visible */
+.story-recap.count-15,.story-recap.count-20{grid-template-columns:repeat(5,minmax(0,1fr));
+  max-height:none;gap:clamp(4px,calc(.9*var(--u)),8px)}
+.story-recap.count-15 .story-recap-item{padding:4px 2px}
+.story-recap.count-15 .sr-pic{font-size:clamp(20px,calc(4*var(--u)),32px)}
+.story-recap.count-15 .sr-char{font-size:clamp(17px,calc(3.4*var(--u)),26px)}
+.story-recap.count-15 .sr-en{font-size:clamp(9px,calc(1.6*var(--u)),11.5px)}
+.story-recap.count-20 .story-recap-item{padding:3px 1px;border-radius:14px}
+.story-recap.count-20 .sr-pic{font-size:clamp(16px,calc(3.3*var(--u)),27px);line-height:1.08}
+.story-recap.count-20 .sr-char{font-size:clamp(14.5px,calc(2.9*var(--u)),23px);line-height:1.14}
+.story-recap.count-20 .two-char .sr-char{font-size:clamp(12px,calc(2.5*var(--u)),19px)}
+.story-recap.count-20 .sr-en{font-size:clamp(8.5px,calc(1.45*var(--u)),10.5px);line-height:1.1}
+#storyView.count-20 .story-recap-title{font-size:clamp(18px,calc(3.5*var(--u)),28px);margin-bottom:5px}
+
+/* game progress: 15 / 20 stars shrink to stay in one pill */
+.progress-stars.count-15 svg{width:clamp(12px,calc(2.2*var(--u)),18px);height:clamp(12px,calc(2.2*var(--u)),18px)}
+.progress-stars.count-20{gap:1px;padding:3px 10px}
+.progress-stars.count-20 svg{width:clamp(10.5px,calc(1.9*var(--u)),15px);height:clamp(10.5px,calc(1.9*var(--u)),15px)}
+
+/* complete: 15 / 20 review tiles, heading and buttons hand over height */
+#completeView.count-15 .trophy,#completeView.count-20 .trophy{
+  width:clamp(26px,calc(5.2*var(--u)),56px);height:clamp(26px,calc(5.2*var(--u)),56px)}
+#completeView.count-15 .complete-card h2,#completeView.count-20 .complete-card h2{
+  font-size:clamp(17px,calc(3.1*var(--u)),27px)}
+#completeView.count-15 .complete-card p,#completeView.count-20 .complete-card p{
+  font-size:clamp(11.5px,calc(1.85*var(--u)),14.5px)}
+#completeView.count-20 .complete-tap-note{margin-top:4px;font-size:clamp(11px,calc(1.8*var(--u)),14px)}
+#completeView.count-15 .complete-actions .big-btn,#completeView.count-20 .complete-actions .big-btn{
+  min-height:clamp(38px,calc(6.2*var(--u)),48px);font-size:clamp(14px,calc(2.25*var(--u)),17px)}
+.review-grid.count-15,.review-grid.count-20{grid-template-columns:repeat(5,minmax(0,1fr));
+  max-height:none;gap:6px;margin-top:7px}
+.review-grid.count-15{grid-template-rows:repeat(3,minmax(min-content,1fr))}
+.review-grid.count-20{grid-template-rows:repeat(4,minmax(min-content,1fr));gap:5px}
+.review-grid.count-15 .review-item{min-height:clamp(62px,calc(12.5*var(--u)),96px);padding:5px 2px 6px}
+.review-grid.count-15 .ri-char{font-size:clamp(18px,calc(3.7*var(--u)),29px)}
+.review-grid.count-15 .two-char .ri-char{font-size:clamp(14.5px,calc(3.1*var(--u)),23px)}
+.review-grid.count-15 .ri-pinyin,.review-grid.count-15 .ri-en{font-size:clamp(10px,calc(1.8*var(--u)),12.5px)}
+.review-grid.count-15 .ri-en{min-height:1.2em}
+.review-grid.count-20 .review-item{min-height:clamp(50px,calc(10.2*var(--u)),80px);
+  padding:4px 1px 5px;border-radius:14px}
+.review-grid.count-20 .ri-char{font-size:clamp(16px,calc(3.3*var(--u)),26px);line-height:1.2}
+.review-grid.count-20 .two-char .ri-char{font-size:clamp(13px,calc(2.7*var(--u)),20px)}
+.review-grid.count-20 .ri-pinyin{font-size:clamp(9.5px,calc(1.65*var(--u)),12px);line-height:1.22}
+.review-grid.count-20 .ri-en{font-size:clamp(9px,calc(1.6*var(--u)),11.5px);
+  line-height:1.16;min-height:1.16em}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <div class="stars-bg" id="starsBg"></div>
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <svg class="hills" viewBox="0 0 1440 150" preserveAspectRatio="none">
+    <path d="M0,90 C240,30 480,120 720,80 C960,40 1200,110 1440,60 L1440,150 L0,150 Z" fill="var(--hill1)" opacity=".65"/>
+    <path d="M0,120 C260,70 520,140 780,105 C1040,70 1240,130 1440,100 L1440,150 L0,150 Z" fill="var(--hill2)"/>
+  </svg>
+</div>
+
+<div class="wrap">
+  <div class="topbar">
+    <span class="pill" aria-label="Stars earned this play time">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffb703" stroke="#d9930d" stroke-width="1.4" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3-1.1-6.4L.4 9.4l6.5-.9z"/></svg>
+      <span id="totalStars">0</span>
+    </span>
+    <span class="spacer"></span>
+    <nav class="level-switch" id="levelSwitch" aria-label="Choose level">
+      <button type="button" data-level="1" class="on" aria-pressed="true">L1</button>
+      <button type="button" data-level="2" aria-pressed="false">L2</button>
+      <button type="button" data-level="3" aria-pressed="false">L3</button>
+    </nav>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="soundBtn" aria-label="Sound on or off" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="currentColor" stroke="none"/>
+        <path class="sound-waves" d="M15 9.5a4 4 0 0 1 0 5M17.5 7a7.5 7.5 0 0 1 0 10"/>
+        <path class="off-line" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+      </svg>
+    </button>
+    <button class="icon-btn" id="parentBtn" aria-label="For parents: settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.4"/>
+        <path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- HOME -->
+  <main class="view active" id="homeView">
+    <div class="hero">
+      <div class="mascot" id="heroMascot" aria-hidden="true"></div>
+      <div>
+        <h1>Little Chinese Adventure<span class="zh">小小中文大冒險</span></h1>
+        <p>Watch Panda's story, then listen and find the Chinese word!</p>
+      </div>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+    <p class="home-note" id="homeNote">Start with Page 1 — every adventure begins with a story, and the words grow a little harder each page. <span class="zh">從第一頁開始，慢慢挑戰更難的字！</span></p>
+  </main>
+
+  <!-- STORY INTRO -->
+  <main class="view" id="storyView">
+    <div class="story-head">
+      <button class="back-btn" id="storyBackBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        Home
+      </button>
+      <span class="game-title" id="storyTitle"></span>
+    </div>
+    <div class="story-stage" id="storyStage">
+      <div class="story-progress" aria-hidden="true"><div class="story-progress-fill" id="storyProgressFill"></div></div>
+      <span class="story-counter" id="storyCounter">Story Time</span>
+      <div class="story-content" id="storyContent"></div>
+      <div class="story-caption" id="storyCaption" aria-live="polite"></div>
+    </div>
+    <div class="story-controls">
+      <button class="story-ctl" id="storyPrevBtn" aria-label="Previous part of the story">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg>
+      </button>
+      <button class="story-ctl play" id="storyPlayBtn" aria-label="Pause the story"></button>
+      <button class="story-ctl" id="storyNextBtn" aria-label="Next part of the story">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z"/></svg>
+      </button>
+      <button class="story-ctl" id="storyReplayBtn" aria-label="Watch the story again from the start">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9a8 8 0 1 1-.6 6"/><path d="M4 4v5h5"/></svg>
+      </button>
+      <button class="big-btn story-skip" id="storySkipBtn">Skip to game
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- GAME -->
+  <main class="view" id="gameView">
+    <div class="game-head">
+      <button class="back-btn" id="backBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        Home
+      </button>
+      <span class="game-title" id="gameTitle"></span>
+    </div>
+    <div class="progress-stars" id="progressStars" aria-label="Progress"></div>
+
+    <div class="prompt-row">
+      <div class="prompt-mascot" id="promptMascot" aria-hidden="true"></div>
+      <div class="bubble">
+        <div class="bubble-main">
+          <div class="bubble-text" id="bubbleText"></div>
+          <div class="bubble-sub" id="bubbleSub"></div>
+        </div>
+        <div class="bubble-pic" id="bubblePic" role="img" aria-label=""></div>
+      </div>
+      <button class="speak-btn" id="speakBtn" aria-label="Listen again">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="#fff" stroke="none"/>
+          <path d="M15 9.5a4 4 0 0 1 0 5M17.5 7a7.5 7.5 0 0 1 0 10"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="hint-bar">
+      <div class="peek" id="peek"><span class="peek-pic" id="peekPic"></span><span class="peek-q">?</span></div>
+      <div class="hint-text" id="hintText">Need a little help? Tap the hint button!</div>
+      <button class="hint-btn" id="hintBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.6 1 1.4 1 2.5h6c0-1.1.3-1.9 1-2.5A6 6 0 0 0 12 3z" fill="#fff3c9"/>
+        </svg>
+        Hint
+      </button>
+    </div>
+
+    <div class="options" id="options"></div>
+    <div class="feedback-line" id="feedbackLine" aria-live="polite"></div>
+  </main>
+
+  <!-- COMPLETE -->
+  <main class="view" id="completeView">
+    <div class="complete-card">
+      <div class="trophy" aria-hidden="true">
+        <svg viewBox="0 0 120 120">
+          <path d="M35 14h50v34c0 16-11 27-25 27S35 64 35 48z" fill="#ffb703" stroke="#d9930d" stroke-width="4"/>
+          <path d="M35 22H18c0 18 8 27 20 29M85 22h17c0 18-8 27-20 29" fill="none" stroke="#d9930d" stroke-width="6" stroke-linecap="round"/>
+          <path d="M60 30l4.2 8.6 9.5 1.4-6.9 6.7 1.6 9.4L60 51.7l-8.4 4.4 1.6-9.4-6.9-6.7 9.5-1.4z" fill="#fff3c9"/>
+          <path d="M52 75h16l3 14H49z" fill="#d9930d"/>
+          <rect x="38" y="89" width="44" height="11" rx="5" fill="#8a5a2b"/>
+        </svg>
+      </div>
+      <h2 id="completeTitle">You did it!</h2>
+      <p id="completeSub"></p>
+      <div class="review-grid" id="reviewGrid"></div>
+      <p class="complete-tap-note">Tap any word to hear it again.</p>
+      <div class="complete-actions">
+        <button class="big-btn secondary" id="playAgainBtn">Play again</button>
+        <button class="big-btn" id="nextCatBtn">Next adventure
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button class="big-btn secondary" id="completeHomeBtn">Home</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- REWARD -->
+<div class="reward" id="reward" role="dialog" aria-label="Great job">
+  <canvas id="fireworks"></canvas>
+  <div class="reward-inner">
+    <p class="reward-cheer" id="rewardCheer">Yay! You found it!</p>
+    <div class="stage" id="stage">
+      <div class="stage-char zh" id="stageChar"></div>
+      <div class="stage-pic" id="stagePic"></div>
+      <div class="stage-plus">=</div>
+    </div>
+    <div class="reward-label" id="rewardLabel">
+      <div class="rl-main" id="rewardMain"></div>
+      <div class="rl-sub" id="rewardSub"></div>
+    </div>
+    <div class="reward-actions" id="rewardActions">
+      <button class="again-btn" id="rewardSpeakBtn" aria-label="Hear the word again">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M11 5 6.5 9H3v6h3.5L11 19z" fill="#fff" stroke="none"/>
+          <path d="M15 9.5a4 4 0 0 1 0 5M17.5 7a7.5 7.5 0 0 1 0 10"/>
+        </svg>
+      </button>
+      <button class="big-btn" id="nextBtn">Next
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- PARENT PANEL -->
+<div class="panel-backdrop" id="panelBackdrop">
+  <div class="panel" role="dialog" aria-label="For parents">
+    <h2>For Parents<span class="zh">給爸媽</span></h2>
+    <p class="panel-sub">Use the L1 / L2 / L3 buttons at the top to switch levels: L1 has 6 pages of 10 words, L2 has 8 pages of 15 words, and L3 has 10 pages of 20 words. Higher levels keep the earlier words and add new ones. Each adventure starts with a short English story that introduces every word and picture before the game begins. In the game the question never shows the Chinese character, and pinyin under the choices stays hidden until the sound hint.</p>
+
+    <div class="setting-row">
+      <div><div class="s-label">Sound &amp; voice</div><div class="s-desc">English guidance, Mandarin words, cheers</div></div>
+      <div class="seg" id="segSound"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div>
+    </div>
+    <div class="setting-row">
+      <div><div class="s-label">Choices on screen</div><div class="s-desc">3 is gentle for toddlers; 4 adds challenge</div></div>
+      <div class="seg" id="segChoices"><button data-v="3" class="on">3</button><button data-v="4">4</button></div>
+    </div>
+    <div class="setting-row">
+      <div><div class="s-label">Pinyin helper</div><div class="s-desc">Pinyin stays hidden until the sound hint</div></div>
+      <div class="seg" id="segPinyin"><button data-v="on" class="on">On</button><button data-v="off">Off</button></div>
+    </div>
+    <div class="setting-row">
+      <div><div class="s-label">Voice speed</div><div class="s-desc">Slower speech is easier to copy</div></div>
+      <div class="seg" id="segSpeed"><button data-v="slow">Slow</button><button data-v="normal" class="on">Normal</button></div>
+    </div>
+
+    <div class="panel-tips">
+      <b>Playing together</b>
+      Say the word out loud together after each reward, and point at the real thing at home — a cup of water 水, a hand 手. Five happy minutes a day beats one long session. Stars are kept for this play time; a fresh visit starts a new adventure.
+    </div>
+
+    <div class="panel-actions">
+      <button class="big-btn" id="downloadBtn">Download this game</button>
+      <button class="big-btn secondary" id="panelCloseBtn">Close</button>
+    </div>
+    <p class="panel-sub" style="margin-top:12px">The download is one HTML file you can keep on the phone or computer and open any time — handy for sharing with family.</p>
+  </div>
+</div>
+<script>
+"use strict";
+/* ================= data: simple strokes first, harder later =================
+   zh = Traditional character(s), en = English meaning, py = pinyin,
+   zy = zhuyin, pic = picture, clue = spoken English hint */
+var CATS = [
+ { id:"numbers", en:"Numbers", zh:"數字", icon:"🔢", color:"#ff7a59", words:[
+   {zh:"一",en:"one",py:"yī",zy:"ㄧ",num:1,clue:"Look — it's the number 1!"},
+   {zh:"二",en:"two",py:"èr",zy:"ㄦˋ",num:2,clue:"Look — it's the number 2!"},
+   {zh:"三",en:"three",py:"sān",zy:"ㄙㄢ",num:3,clue:"Look — it's the number 3!"},
+   {zh:"四",en:"four",py:"sì",zy:"ㄙˋ",num:4,clue:"Look — it's the number 4!"},
+   {zh:"五",en:"five",py:"wǔ",zy:"ㄨˇ",num:5,clue:"It's the number 5 — like the fingers on one hand!"},
+   {zh:"六",en:"six",py:"liù",zy:"ㄌㄧㄡˋ",num:6,clue:"Look — it's the number 6!"},
+   {zh:"七",en:"seven",py:"qī",zy:"ㄑㄧ",num:7,clue:"Look — it's the number 7!"},
+   {zh:"八",en:"eight",py:"bā",zy:"ㄅㄚ",num:8,clue:"Look — it's the number 8!"},
+   {zh:"九",en:"nine",py:"jiǔ",zy:"ㄐㄧㄡˇ",num:9,clue:"Look — it's the number 9!"},
+   {zh:"十",en:"ten",py:"shí",zy:"ㄕˊ",num:10,clue:"Look — it's the number 10! All your fingers!"}
+ ]},
+ { id:"animals", en:"Animals", zh:"動物", icon:"🐼", color:"#2fbf71", words:[
+   {zh:"牛",en:"cow",py:"niú",zy:"ㄋㄧㄡˊ",pic:"🐮",clue:"It says moo!"},
+   {zh:"羊",en:"sheep",py:"yáng",zy:"ㄧㄤˊ",pic:"🐑",clue:"It says baa, and it is fluffy!"},
+   {zh:"狗",en:"dog",py:"gǒu",zy:"ㄍㄡˇ",pic:"🐶",clue:"It says woof woof!"},
+   {zh:"馬",en:"horse",py:"mǎ",zy:"ㄇㄚˇ",pic:"🐴",clue:"It gallops and neighs!"},
+   {zh:"鳥",en:"bird",py:"niǎo",zy:"ㄋㄧㄠˇ",pic:"🐦",clue:"It flies and chirps!"},
+   {zh:"魚",en:"fish",py:"yú",zy:"ㄩˊ",pic:"🐟",clue:"It swims in the water!"},
+   {zh:"貓",en:"cat",py:"māo",zy:"ㄇㄠ",pic:"🐱",clue:"It says meow!"},
+   {zh:"豬",en:"pig",py:"zhū",zy:"ㄓㄨ",pic:"🐷",clue:"It says oink oink!"},
+   {zh:"兔",en:"rabbit",py:"tù",zy:"ㄊㄨˋ",pic:"🐰",clue:"It hops and wiggles its long ears!"},
+   {zh:"鴨",en:"duck",py:"yā",zy:"ㄧㄚ",pic:"🦆",clue:"It says quack quack and swims!"}
+ ]},
+ { id:"body", en:"My Body", zh:"身體", icon:"✋", color:"#4a90e2", words:[
+   {zh:"口",en:"mouth",py:"kǒu",zy:"ㄎㄡˇ",pic:"👄",clue:"You eat and talk with it!"},
+   {zh:"手",en:"hand",py:"shǒu",zy:"ㄕㄡˇ",pic:"✋",clue:"You wave hello with it!"},
+   {zh:"心",en:"heart",py:"xīn",zy:"ㄒㄧㄣ",pic:"❤️",clue:"It beats in your chest — thump thump!"},
+   {zh:"牙",en:"tooth",py:"yá",zy:"ㄧㄚˊ",pic:"🦷",clue:"You brush it every day!"},
+   {zh:"目",en:"eye",py:"mù",zy:"ㄇㄨˋ",pic:"👁️",clue:"You see with it!"},
+   {zh:"耳",en:"ear",py:"ěr",zy:"ㄦˇ",pic:"👂",clue:"You hear with it!"},
+   {zh:"腳",en:"foot",py:"jiǎo",zy:"ㄐㄧㄠˇ",pic:"🦶",clue:"You walk and stomp with it!"},
+   {zh:"頭",en:"head",py:"tóu",zy:"ㄊㄡˊ",pic:"🧑",clue:"Your hat goes on it!"},
+   {zh:"鼻",en:"nose",py:"bí",zy:"ㄅㄧˊ",pic:"👃",clue:"You smell flowers with it!"},
+   {zh:"臉",en:"face",py:"liǎn",zy:"ㄌㄧㄢˇ",pic:"😊",clue:"Your smile is on it!"}
+ ]},
+ { id:"plants", en:"Plants & Nature", zh:"植物", icon:"🌸", color:"#e85a9e", words:[
+   {zh:"木",en:"tree",py:"mù",zy:"ㄇㄨˋ",pic:"🌳",clue:"Birds sit in its branches!"},
+   {zh:"瓜",en:"melon",py:"guā",zy:"ㄍㄨㄚ",pic:"🍈",clue:"A big, juicy fruit on a vine!"},
+   {zh:"米",en:"rice grains",py:"mǐ",zy:"ㄇㄧˇ",pic:"🌾",clue:"Tiny grains we cook and eat!"},
+   {zh:"竹",en:"bamboo",py:"zhú",zy:"ㄓㄨˊ",pic:"🎋",clue:"Pandas love to munch it!"},
+   {zh:"花",en:"flower",py:"huā",zy:"ㄏㄨㄚ",pic:"🌸",clue:"It smells sweet and looks pretty!"},
+   {zh:"草",en:"grass",py:"cǎo",zy:"ㄘㄠˇ",pic:"🌿",clue:"Green and soft under your feet!"},
+   {zh:"菜",en:"vegetable",py:"cài",zy:"ㄘㄞˋ",pic:"🥬",clue:"Eat it to grow strong!"},
+   {zh:"葉",en:"leaf",py:"yè",zy:"ㄧㄝˋ",pic:"🍃",clue:"It grows on trees and flutters down!"},
+   {zh:"山",en:"mountain",py:"shān",zy:"ㄕㄢ",pic:"⛰️",clue:"It is tall, tall, tall!"},
+   {zh:"日",en:"sun",py:"rì",zy:"ㄖˋ",pic:"☀️",clue:"It shines in the sky every day!"}
+ ]},
+ { id:"food", en:"Yummy Food", zh:"食物", icon:"🍚", color:"#f39c2c", words:[
+   {zh:"水",en:"water",py:"shuǐ",zy:"ㄕㄨㄟˇ",pic:"💧",clue:"You drink it when you are thirsty!"},
+   {zh:"奶",en:"milk",py:"nǎi",zy:"ㄋㄞˇ",pic:"🥛",clue:"It comes from a cow!"},
+   {zh:"果",en:"fruit",py:"guǒ",zy:"ㄍㄨㄛˇ",pic:"🍎",clue:"An apple is one of these!"},
+   {zh:"茶",en:"tea",py:"chá",zy:"ㄔㄚˊ",pic:"🍵",clue:"A warm drink in a cup!"},
+   {zh:"蛋",en:"egg",py:"dàn",zy:"ㄉㄢˋ",pic:"🥚",clue:"A hen lays it!"},
+   {zh:"飯",en:"cooked rice",py:"fàn",zy:"ㄈㄢˋ",pic:"🍚",clue:"A warm bowl of yummy grains!"},
+   {zh:"糖",en:"candy",py:"táng",zy:"ㄊㄤˊ",pic:"🍬",clue:"Sweet, sweet, sweet!"},
+   {zh:"麵",en:"noodles",py:"miàn",zy:"ㄇㄧㄢˋ",pic:"🍜",clue:"Long and slurpy!"},
+   {zh:"豆",en:"bean",py:"dòu",zy:"ㄉㄡˋ",pic:"🫘",clue:"Tiny and round, in a pod!"},
+   {zh:"肉",en:"meat",py:"ròu",zy:"ㄖㄡˋ",pic:"🍖",clue:"Yummy and chewy!"}
+ ]},
+ { id:"family", en:"My Family", zh:"家人", icon:"🏠", color:"#8e6fd8", words:[
+   {zh:"爸爸",en:"dad",py:"bàba",zy:"ㄅㄚˋ˙ㄅㄚ",pic:"👨",clue:"He is your father!"},
+   {zh:"媽媽",en:"mom",py:"māma",zy:"ㄇㄚ˙ㄇㄚ",pic:"👩",clue:"She is your mother!"},
+   {zh:"哥哥",en:"older brother",py:"gēge",zy:"ㄍㄜ˙ㄍㄜ",pic:"👦",clue:"Your big brother!"},
+   {zh:"姐姐",en:"older sister",py:"jiějie",zy:"ㄐㄧㄝˇ˙ㄐㄧㄝ",pic:"👧",clue:"Your big sister!"},
+   {zh:"弟弟",en:"younger brother",py:"dìdi",zy:"ㄉㄧˋ˙ㄉㄧ",pic:"🧒",clue:"Your little brother!"},
+   {zh:"妹妹",en:"younger sister",py:"mèimei",zy:"ㄇㄟˋ˙ㄇㄟ",pic:"👶",clue:"Your little sister!"},
+   {zh:"爺爺",en:"grandpa",py:"yéye",zy:"ㄧㄝˊ˙ㄧㄝ",pic:"👴",clue:"Dad's dad — grandpa!"},
+   {zh:"奶奶",en:"grandma",py:"nǎinai",zy:"ㄋㄞˇ˙ㄋㄞ",pic:"👵",clue:"Dad's mom — grandma!"},
+   {zh:"叔叔",en:"uncle",py:"shūshu",zy:"ㄕㄨ˙ㄕㄨ",pic:"🧔",clue:"Dad's younger brother — uncle!"},
+   {zh:"阿姨",en:"auntie",py:"āyí",zy:"ㄚㄧˊ",pic:"👩‍🦱",clue:"Mom's sister — auntie!"}
+ ]}
+];
+
+
+/* Story scripts: an English story for each adventure, one line per word
+   (same order as the words above). The narrator reads the line, then says
+   the word in Mandarin, before the game starts. */
+var STORY_OPENINGS = {
+  numbers:"Panda found a treasure path made of counting stones. Let's count together and meet the number words!",
+  animals:"One sunny morning, Panda visited a friendly farm. Let's meet all the animals!",
+  body:"Panda is getting ready to dance! Let's wiggle and meet the words for our body.",
+  plants:"Panda took a walk in a green garden. Let's see what is growing there!",
+  food:"It is snack time at Panda's house! Let's look at all the yummy food.",
+  family:"Panda opened the front door at home. Let's say hello to everyone in the family!"
+};
+var STORY_LINES = {
+  numbers:[
+    "One little stepping stone sparkled on Panda's path.",
+    "Two round stones sat side by side. Hop, hop!",
+    "Three stones led Panda across the stream.",
+    "Four stones made a tiny bridge.",
+    "Five stones — just like the fingers on one hand!",
+    "Six stones curved around a big tree.",
+    "Seven stones climbed up the sunny hill.",
+    "Eight stones twinkled under the rainbow.",
+    "Nine stones zigzagged past the waterfall.",
+    "Ten stones reached the treasure gate. We made it!"
+  ],
+  animals:[
+    "Panda met a cow munching grass. Moo!",
+    "A fluffy sheep bounced over to say baa!",
+    "A happy dog wagged its tail. Woof woof!",
+    "A horse galloped around the field. Neigh!",
+    "A little bird sang from the fence. Chirp chirp!",
+    "In the pond, a fish splashed and swam in circles.",
+    "A cat curled up in the sunshine. Meow!",
+    "A round pig rolled in the mud. Oink oink!",
+    "A rabbit hopped by, wiggling its long ears.",
+    "And a duck splashed in the pond. Quack quack!"
+  ],
+  body:[
+    "Panda opened its mouth wide for a big bite.",
+    "Panda waved its hand and said hello!",
+    "Panda's heart went thump, thump, thump with joy.",
+    "Panda brushed every tooth until it sparkled.",
+    "Panda blinked its eye and looked all around.",
+    "Panda listened with its ear for the music.",
+    "Panda stomped its foot to the beat.",
+    "Panda put a leaf hat on its head.",
+    "Panda sniffed a flower with its nose. Mmm!",
+    "Panda smiled with its whole face. Time to dance!"
+  ],
+  plants:[
+    "A tall tree stretched its branches to the sky.",
+    "Under the leaves hid a big, juicy melon.",
+    "Golden rice grains swayed in the breeze.",
+    "Panda munched crunchy bamboo. Yum!",
+    "A pink flower opened its petals and smiled.",
+    "Soft grass tickled Panda's feet.",
+    "A leafy vegetable grew in neat green rows.",
+    "One leaf fluttered down and landed on Panda's nose!",
+    "Far away stood a tall, tall mountain.",
+    "And the warm sun smiled down on the garden."
+  ],
+  food:[
+    "Panda poured a cool cup of water.",
+    "A glass of milk made Panda strong.",
+    "A shiny fruit sat in the bowl, ready to eat.",
+    "Warm tea steamed in a little cup.",
+    "A hen laid a smooth, round egg.",
+    "A bowl of cooked rice smelled warm and yummy.",
+    "A sweet candy sparkled like a tiny jewel.",
+    "Long noodles wiggled and slurped. Slurp!",
+    "Tiny beans hid inside their green pods.",
+    "And a yummy piece of meat was ready to share."
+  ],
+  family:[
+    "Dad opened his arms for a big hug.",
+    "Mom smiled and waved from the kitchen.",
+    "Older brother ran in with a ball to play.",
+    "Older sister brought a storybook to read.",
+    "Younger brother giggled and hid behind the chair.",
+    "Younger sister clapped her hands with joy.",
+    "Grandpa told a funny story from long ago.",
+    "Grandma baked a warm snack for everyone.",
+    "Uncle arrived with a big, friendly laugh.",
+    "And auntie gave Panda a warm, cozy hug."
+  ]
+};
+
+/* ================= L2 / L3 extra words =================
+   Cumulative levels: L1 = the 6 pages above x 10 words.
+   L2 = those 6 pages grown to 15 words + Colors + Actions (8 x 15).
+   L3 = those 8 pages grown to 20 words + Weather + School (10 x 20).
+   Each extra word is a tuple:
+   [zh, en, pinyin, zhuyin, picture, spoken hint, story line]
+   Numbers use the Arabic numeral as the picture, like L1. */
+var EXTRA_L2 = {
+  numbers:[
+    ["十一","eleven","shíyī","ㄕˊㄧ",11,"Look — it's the number 11!","Eleven stones sparkled beyond the treasure gate."],
+    ["十二","twelve","shí'èr","ㄕˊㄦˋ",12,"Look — it's the number 12!","Twelve stones crossed a bubbling brook."],
+    ["十三","thirteen","shísān","ㄕˊㄙㄢ",13,"Look — it's the number 13!","Thirteen stones circled a sleepy turtle."],
+    ["十四","fourteen","shísì","ㄕˊㄙˋ",14,"Look — it's the number 14!","Fourteen stones led to a picnic blanket."],
+    ["十五","fifteen","shíwǔ","ㄕˊㄨˇ",15,"Look — it's the number 15!","Fifteen stones reached Panda's cozy tree house."]
+  ],
+  animals:[
+    ["虎","tiger","hǔ","ㄏㄨˇ","🐯","It has orange stripes and roars!","A tiger with orange stripes gave a friendly roar."],
+    ["鹿","deer","lù","ㄌㄨˋ","🦌","It has antlers and tiptoes through the forest!","A gentle deer tiptoed between the trees."],
+    ["蛙","frog","wā","ㄨㄚ","🐸","It hops and says ribbit!","A green frog hopped from leaf to leaf. Ribbit!"],
+    ["熊","bear","xióng","ㄒㄩㄥˊ","🐻","It is big, furry, and loves honey!","A big bear sniffed for sweet honey."],
+    ["蟲","bug","chóng","ㄔㄨㄥˊ","🐛","A tiny creeping creature with many legs!","A tiny bug wiggled along a leaf."]
+  ],
+  body:[
+    ["眉","eyebrow","méi","ㄇㄟˊ","🤨","It sits above your eye!","Panda raised one eyebrow. Surprise!"],
+    ["舌","tongue","shé","ㄕㄜˊ","👅","You taste yummy food with it!","Panda stuck out its tongue to taste a berry."],
+    ["指","finger","zhǐ","ㄓˇ","👆","You point with it!","Panda pointed one finger at the stars."],
+    ["肩","shoulder","jiān","ㄐㄧㄢ","🧍","It is between your neck and arm — shrug it!","Panda shrugged its shoulders up and down."],
+    ["腿","leg","tuǐ","ㄊㄨㄟˇ","🦵","You kick a ball with it!","Panda kicked a ball with its leg."]
+  ],
+  plants:[
+    ["月","moon","yuè","ㄩㄝˋ","🌙","It glows in the night sky!","The moon glowed softly over the garden."],
+    ["河","river","hé","ㄏㄜˊ","🏞️","Water flows along it!","A river sparkled as it flowed past the garden."],
+    ["海","sea","hǎi","ㄏㄞˇ","🌊","It is big, blue, and full of waves!","Far away, the sea rolled with blue waves."],
+    ["星","star","xīng","ㄒㄧㄥ","⭐","It twinkles in the night sky!","One star twinkled above the tallest tree."],
+    ["林","forest","lín","ㄌㄧㄣˊ","🌲","Many trees grow together there!","Panda peeked into a cool, green forest."]
+  ],
+  food:[
+    ["湯","soup","tāng","ㄊㄤ","🍲","Warm and yummy in a bowl — sip it!","Panda sipped warm soup from a big bowl."],
+    ["包子","bun","bāozi","ㄅㄠ˙ㄗ","🥟","A soft steamed bun with yummy filling!","A fluffy bun steamed in the basket."],
+    ["餅乾","cookie","bǐnggān","ㄅㄧㄥˇㄍㄢ","🍪","Crunchy, sweet, and round!","Panda nibbled a crunchy cookie."],
+    ["香蕉","banana","xiāngjiāo","ㄒㄧㄤㄐㄧㄠ","🍌","A yellow fruit you peel!","Panda peeled a yellow banana."],
+    ["鹽","salt","yán","ㄧㄢˊ","🧂","A tiny sprinkle makes food tasty!","Panda sprinkled a tiny pinch of salt."]
+  ],
+  family:[
+    ["伯伯","Dad's older brother","bóbo","ㄅㄛˊ˙ㄅㄛ","👨‍🦳","Dad's older brother!","Dad's older brother arrived with a warm smile."],
+    ["姑姑","Dad's sister","gūgu","ㄍㄨ˙ㄍㄨ","👩‍🦳","Dad's sister!","Dad's sister brought a basket of fruit."],
+    ["舅舅","Mom's brother","jiùjiu","ㄐㄧㄡˋ˙ㄐㄧㄡ","🧔‍♂️","Mom's brother!","Mom's brother told a very funny joke."],
+    ["表哥","older boy cousin","biǎogē","ㄅㄧㄠˇㄍㄜ","🧑","Your older boy cousin!","Older boy cousin taught Panda a new game."],
+    ["表姐","older girl cousin","biǎojiě","ㄅㄧㄠˇㄐㄧㄝˇ","👩‍🦰","Your older girl cousin!","Older girl cousin braided a flower crown."]
+  ],
+  colors:[
+    ["白","white","bái","ㄅㄞˊ","⚪","Like fresh snow!","Panda painted a white cloud."],
+    ["黑","black","hēi","ㄏㄟ","⚫","Like the night sky!","Panda drew a black night sky."],
+    ["紅","red","hóng","ㄏㄨㄥˊ","🔴","Like a shiny apple!","Panda splashed bright red on the paper."],
+    ["黃","yellow","huáng","ㄏㄨㄤˊ","🟡","Like the sunny sun!","A yellow sun smiled from the corner."],
+    ["藍","blue","lán","ㄌㄢˊ","🔵","Like the deep sea!","Panda painted blue waves below."],
+    ["綠","green","lǜ","ㄌㄩˋ","🟢","Like fresh grass!","Green grass grew along the bottom."],
+    ["紫","purple","zǐ","ㄗˇ","🟣","Like juicy grapes!","Panda dotted purple grapes on a vine."],
+    ["灰","gray","huī","ㄏㄨㄟ","🩶","Like a soft rain cloud!","A gray cloud drifted across the top."],
+    ["橘色","orange","júsè","ㄐㄩˊㄙㄜˋ","🍊","Like a juicy orange!","Panda squeezed orange paint onto a pumpkin."],
+    ["棕","brown","zōng","ㄗㄨㄥ","🟤","Like a tree trunk!","Panda painted a brown tree trunk."],
+    ["金","gold","jīn","ㄐㄧㄣ","🥇","Shiny like a winner's medal!","Gold sparkles twinkled around the sun."],
+    ["銀","silver","yín","ㄧㄣˊ","🥈","Shiny like the moon!","Silver stars shimmered in the sky."],
+    ["粉紅","pink","fěnhóng","ㄈㄣˇㄏㄨㄥˊ","🩷","Soft like cherry blossoms!","Pink blossoms floated over the garden."],
+    ["彩虹","rainbow","cǎihóng","ㄘㄞˇㄏㄨㄥˊ","🌈","Colors arch across the sky after rain!","A rainbow arched over Panda's painting."],
+    ["顏色","color","yánsè","ㄧㄢˊㄙㄜˋ","🎨","Red, blue, and green are each one!","Panda mixed every color on the palette."]
+  ],
+  actions:[
+    ["走","walk","zǒu","ㄗㄡˇ","🚶","Move step by step!","Panda decided to walk to the park."],
+    ["坐","sit","zuò","ㄗㄨㄛˋ","🪑","Rest on a chair!","Panda can sit on the bench."],
+    ["站","stand","zhàn","ㄓㄢˋ","🧍","Up on your feet!","Panda can stand tall like a tree."],
+    ["吃","eat","chī","ㄔ","🍽️","Yummy food goes in your mouth!","Panda can eat a crunchy apple."],
+    ["喝","drink","hē","ㄏㄜ","🥤","Sip some water!","Panda can drink cool water."],
+    ["看","look","kàn","ㄎㄢˋ","👀","Use your eyes!","Panda can look at the rainbow."],
+    ["聽","listen","tīng","ㄊㄧㄥ","🎧","Use your ears!","Panda can listen to the birds sing."],
+    ["說","speak","shuō","ㄕㄨㄛ","🗣️","Words come out of your mouth!","Panda can speak in a friendly voice."],
+    ["笑","laugh","xiào","ㄒㄧㄠˋ","😄","Ha ha ha!","Panda can laugh at a funny joke."],
+    ["哭","cry","kū","ㄎㄨ","😢","Tears roll down!","Panda might cry when it feels sad."],
+    ["跑","run","pǎo","ㄆㄠˇ","🏃","Fast, fast, fast!","Panda can run around the track."],
+    ["跳","jump","tiào","ㄊㄧㄠˋ","🤸","Up into the air!","Panda can jump over a puddle."],
+    ["睡","sleep","shuì","ㄕㄨㄟˋ","😴","Close your eyes and rest!","Panda can sleep under a cozy blanket."],
+    ["拍手","clap","pāishǒu","ㄆㄞㄕㄡˇ","👏","Put your hands together — clap clap!","Panda can clap to the music."],
+    ["揮手","wave","huīshǒu","ㄏㄨㄟㄕㄡˇ","👋","Move your hand to say hello!","Panda can wave hello to friends."]
+  ]
+};
+var EXTRA_L3 = {
+  numbers:[
+    ["十六","sixteen","shíliù","ㄕˊㄌㄧㄡˋ",16,"Look — it's the number 16!","Sixteen stones twinkled in the morning light."],
+    ["十七","seventeen","shíqī","ㄕˊㄑㄧ",17,"Look — it's the number 17!","Seventeen stones hopped over tiny puddles."],
+    ["十八","eighteen","shíbā","ㄕˊㄅㄚ",18,"Look — it's the number 18!","Eighteen stones wound through tall bamboo."],
+    ["十九","nineteen","shíjiǔ","ㄕˊㄐㄧㄡˇ",19,"Look — it's the number 19!","Nineteen stones climbed toward a rainbow."],
+    ["二十","twenty","èrshí","ㄦˋㄕˊ",20,"Look — it's the number 20!","Twenty stones reached the top of Adventure Hill!"]
+  ],
+  animals:[
+    ["猴","monkey","hóu","ㄏㄡˊ","🐵","It swings from trees and loves bananas!","A monkey swung from branch to branch."],
+    ["象","elephant","xiàng","ㄒㄧㄤˋ","🐘","It is huge and sprays water with its trunk!","An elephant sprayed water with its long trunk."],
+    ["獅","lion","shī","ㄕ","🦁","It has a big mane and roars!","A lion shook its big, fluffy mane."],
+    ["蝶","butterfly","dié","ㄉㄧㄝˊ","🦋","It flutters with colorful wings!","A butterfly fluttered over the flowers."],
+    ["雞","chicken","jī","ㄐㄧ","🐔","It clucks and lays eggs!","A chicken clucked and pecked at seeds."]
+  ],
+  body:[
+    ["手臂","arm","shǒubì","ㄕㄡˇㄅㄧˋ","💪","You lift and hug with it!","Panda flexed its arm like a strong hero."],
+    ["肚子","tummy","dùzi","ㄉㄨˋ˙ㄗ","👕","It rumbles when you are hungry!","Panda's tummy rumbled. Time for a snack!"],
+    ["脖子","neck","bózi","ㄅㄛˊ˙ㄗ","🧣","A scarf wraps around it!","Panda wrapped a scarf around its neck."],
+    ["膝蓋","knee","xīgài","ㄒㄧㄍㄞˋ","🩹","It bends in the middle of your leg!","Panda bent its knee and took a bow."],
+    ["頭髮","hair","tóufa","ㄊㄡˊ˙ㄈㄚ","👩‍🦰","It grows on your head — brush it!","Panda brushed the hair on its head until it shone."]
+  ],
+  plants:[
+    ["土","soil","tǔ","ㄊㄨˇ","🪴","Plants grow in it!","Panda patted the soft soil around a seed."],
+    ["石","stone","shí","ㄕˊ","🪨","It is hard and gray!","A smooth stone sat beside the path."],
+    ["田","field","tián","ㄊㄧㄢˊ","🌾","Rice and vegetables grow there!","A green field stretched toward the hills."],
+    ["湖","lake","hú","ㄏㄨˊ","🪷","Calm water where lotus flowers float!","A calm lake mirrored the blue sky."],
+    ["島","island","dǎo","ㄉㄠˇ","🏝️","Land with water all around it!","A tiny island sat in the middle of the sea."]
+  ],
+  food:[
+    ["葡萄","grapes","pútao","ㄆㄨˊ˙ㄊㄠ","🍇","Round purple fruit in a bunch!","Juicy grapes hung in a purple bunch."],
+    ["西瓜","watermelon","xīguā","ㄒㄧㄍㄨㄚ","🍉","Big, green outside and red inside!","Panda shared a sweet slice of watermelon."],
+    ["漢堡","hamburger","hànbǎo","ㄏㄢˋㄅㄠˇ","🍔","A bun with yummy layers inside!","A hamburger stacked up tall and yummy."],
+    ["披薩","pizza","pīsà","ㄆㄧㄙㄚˋ","🍕","A cheesy triangle slice!","Panda pulled a cheesy slice of pizza."],
+    ["冰棒","popsicle","bīngbàng","ㄅㄧㄥㄅㄤˋ","🍦","A cold, sweet treat on a stick!","Panda licked a cold, sweet popsicle."]
+  ],
+  family:[
+    ["寶寶","baby","bǎobao","ㄅㄠˇ˙ㄅㄠ","👶🏻","A tiny little one who giggles!","The baby giggled and kicked tiny feet."],
+    ["兒童","child","értóng","ㄦˊㄊㄨㄥˊ","🧒🏻","A young kid, just like you!","A child ran in to play with Panda."],
+    ["家人","family","jiārén","ㄐㄧㄚㄖㄣˊ","👨‍👩‍👧","The people who love you at home!","Panda's family gathered for a big hug."],
+    ["朋友","friend","péngyou","ㄆㄥˊ˙ㄧㄡ","🧑‍🤝‍🧑","Someone you play and share with!","Panda's friend brought a ball to share."],
+    ["鄰居","neighbor","línjū","ㄌㄧㄣˊㄐㄩ","🏡","Someone who lives next door!","A friendly neighbor waved from next door."]
+  ],
+  colors:[
+    ["青色","teal","qīngsè","ㄑㄧㄥㄙㄜˋ","🩵","Blue and green together!","Panda brushed teal water into the pond."],
+    ["草綠","grass green","cǎolǜ","ㄘㄠˇㄌㄩˋ","🌿","The green of fresh grass!","Grass-green leaves rustled in the breeze."],
+    ["桃色","peach pink","táosè","ㄊㄠˊㄙㄜˋ","🍑","Soft pink like a peach!","A peach-pink sunset glowed behind the hills."],
+    ["米色","beige","mǐsè","ㄇㄧˇㄙㄜˋ","🍞","Pale like warm bread!","Panda painted a beige sandy path."],
+    ["透明","clear","tòumíng","ㄊㄡˋㄇㄧㄥˊ","🫧","You can see right through it!","Clear, transparent bubbles floated upward."]
+  ],
+  actions:[
+    ["游泳","swim","yóuyǒng","ㄧㄡˊㄩㄥˇ","🏊","Splash and paddle in water!","Panda can swim across the pool."],
+    ["唱歌","sing","chànggē","ㄔㄤˋㄍㄜ","🎤","Make music with your voice!","Panda can sing a happy song."],
+    ["跳舞","dance","tiàowǔ","ㄊㄧㄠˋㄨˇ","💃","Move your body to music!","Panda can dance and twirl."],
+    ["畫畫","draw","huàhuà","ㄏㄨㄚˋㄏㄨㄚˋ","🎨","Make a picture with crayons!","Panda can draw a sunny house."],
+    ["讀書","read","dúshū","ㄉㄨˊㄕㄨ","📖","Look at words in a book!","Panda can read a bedtime story."]
+  ],
+  weather:[
+    ["雨","rain","yǔ","ㄩˇ","🌧️","Water falls from clouds!","Rain pattered on Panda's umbrella."],
+    ["雪","snow","xuě","ㄒㄩㄝˇ","❄️","White flakes fall in winter!","Snow covered the ground in white."],
+    ["風","wind","fēng","ㄈㄥ","🌬️","It whooshes and moves the trees!","Wind whooshed through the tall trees."],
+    ["雲","cloud","yún","ㄩㄣˊ","☁️","Fluffy and white in the sky!","A fluffy cloud drifted overhead."],
+    ["電","lightning","diàn","ㄉㄧㄢˋ","⚡","A bright flash in a storm!","Lightning flashed across the dark sky."],
+    ["冰","ice","bīng","ㄅㄧㄥ","🧊","Frozen water, cold and hard!","Ice sparkled on the frozen pond."],
+    ["冷","cold","lěng","ㄌㄥˇ","🥶","Brr! You need a coat!","Panda shivered. Brr, it felt cold!"],
+    ["熱","hot","rè","ㄖㄜˋ","🥵","You sweat and want shade!","Panda fanned itself. Phew, it felt hot!"],
+    ["晴","sunny","qíng","ㄑㄧㄥˊ","☀️","The sun shines bright!","It was sunny, so Panda wore sunglasses."],
+    ["陰","cloudy","yīn","ㄧㄣ","🌥️","Clouds cover the sun!","It turned cloudy, and the sun hid away."],
+    ["雷","thunder","léi","ㄌㄟˊ","⛈️","Boom! A loud storm sound!","Thunder boomed. Boom, boom!"],
+    ["霧","fog","wù","ㄨˋ","🌫️","Misty air you can hardly see through!","Fog wrapped the hills in soft mist."],
+    ["涼","cool","liáng","ㄌㄧㄤˊ","🍃","A little cold, just right!","A cool breeze tickled Panda's ears."],
+    ["暖","warm","nuǎn","ㄋㄨㄢˇ","🌤️","Cozy like sunshine on your face!","Warm sunshine hugged Panda's cheeks."],
+    ["乾","dry","gān","ㄍㄢ","🏜️","No water at all!","The dry ground cracked under the sun."],
+    ["濕","wet","shī","ㄕ","💦","Covered in water!","Panda's feet got wet in the puddle."],
+    ["春天","spring","chūntiān","ㄔㄨㄣㄊㄧㄢ","🌸","Flowers bloom and birds sing!","In spring, flowers bloomed everywhere."],
+    ["夏天","summer","xiàtiān","ㄒㄧㄚˋㄊㄧㄢ","🏖️","Hot days for swimming!","In summer, Panda splashed at the beach."],
+    ["秋天","autumn","qiūtiān","ㄑㄧㄡㄊㄧㄢ","🍂","Leaves turn orange and fall!","In autumn, leaves floated down."],
+    ["冬天","winter","dōngtiān","ㄉㄨㄥㄊㄧㄢ","⛄","Cold days with snow!","In winter, Panda built a snowman."]
+  ],
+  school:[
+    ["門","door","mén","ㄇㄣˊ","🚪","You open it to go in!","Panda opened the door and peeked inside."],
+    ["尺","ruler","chǐ","ㄔˇ","📏","It measures how long things are!","Panda measured the desk with a ruler."],
+    ["書","book","shū","ㄕㄨ","📚","Pages with stories inside!","Panda opened a book full of pictures."],
+    ["筆","pen","bǐ","ㄅㄧˇ","🖊️","You write with it!","Panda wrote its name with a pen."],
+    ["紙","paper","zhǐ","ㄓˇ","📄","You draw and write on it!","Panda folded a sheet of paper."],
+    ["窗","window","chuāng","ㄔㄨㄤ","🪟","You look outside through it!","Sunlight streamed through the window."],
+    ["桌子","desk","zhuōzi","ㄗㄨㄛ˙ㄗ","🍽️","You put your book on it!","Panda put a book on the desk."],
+    ["椅子","chair","yǐzi","ㄧˇ˙ㄗ","🪑","You sit on it!","Panda pulled out a chair and sat down."],
+    ["書包","schoolbag","shūbāo","ㄕㄨㄅㄠ","🎒","Carry your books on your back!","Panda packed its schoolbag for class."],
+    ["鉛筆","pencil","qiānbǐ","ㄑㄧㄢㄅㄧˇ","✏️","You draw and write with it — sharpen it!","Panda sharpened a yellow pencil."],
+    ["橡皮","eraser","xiàngpí","ㄒㄧㄤˋㄆㄧˊ","🧽","It rubs out pencil marks!","An eraser rubbed out the wobbly line."],
+    ["剪刀","scissors","jiǎndāo","ㄐㄧㄢˇㄉㄠ","✂️","Snip, snip — they cut paper!","Scissors snipped the paper. Snip, snip!"],
+    ["老師","teacher","lǎoshī","ㄌㄠˇㄕ","👩‍🏫","She helps you learn at school!","The teacher smiled and said good morning."],
+    ["學生","student","xuéshēng","ㄒㄩㄝˊㄕㄥ","🧑‍🎓","A kid who learns at school!","Every student raised a hand."],
+    ["同學","classmate","tóngxué","ㄊㄨㄥˊㄒㄩㄝˊ","🧑‍🤝‍🧑","A friend in your class!","Panda shared crayons with a classmate."],
+    ["學校","school","xuéxiào","ㄒㄩㄝˊㄒㄧㄠˋ","🏫","The place where you learn!","Panda walked into school with a smile."],
+    ["教室","classroom","jiàoshì","ㄐㄧㄠˋㄕˋ","🧑‍🏫","The room where your class learns!","The classroom buzzed with happy voices."],
+    ["黑板","blackboard","hēibǎn","ㄏㄟㄅㄢˇ","⬛","The teacher writes on it!","Words appeared on the blackboard."],
+    ["作業","homework","zuòyè","ㄗㄨㄛˋㄧㄝˋ","📝","Schoolwork you do at home!","Panda finished its homework before dinner."],
+    ["玩具","toy","wánjù","ㄨㄢˊㄐㄩˋ","🧸","Something fun to play with!","Panda shared a toy at playtime."]
+  ]
+};
+var NEW_CAT_META = {
+  colors:{ en:"Colors", zh:"顏色", icon:"🌈", color:"#f15bb5",
+    opening:"Panda found a box of rainbow paints! Let's splash, mix, and meet the colors." },
+  actions:{ en:"Actions", zh:"動作", icon:"🏃", color:"#00a896",
+    opening:"Panda is full of energy today! Let's move, play, and meet the action words." },
+  weather:{ en:"Weather", zh:"天氣", icon:"⛈️", color:"#3a86ff",
+    opening:"Panda looked out the window all year long. Let's watch the sky and meet the weather words!" },
+  school:{ en:"School", zh:"學校", icon:"🎒", color:"#fb8500",
+    opening:"Panda packed a schoolbag and headed to class. Let's look around and meet the school words!" }
+};
+function tupleWord(t){
+  var w = { zh:t[0], en:t[1], py:t[2], zy:t[3], clue:t[5] };
+  if(typeof t[4] === "number") w.num = t[4]; else w.pic = t[4];
+  return w;
+}
+function buildCat(id, meta, tuples, opening){
+  return { id:id, en:meta.en, zh:meta.zh, icon:meta.icon, color:meta.color,
+    opening:opening, words:tuples.map(tupleWord),
+    lines:tuples.map(function(t){ return t[6]; }) };
+}
+function growCat(cat, tuples){
+  return { id:cat.id, en:cat.en, zh:cat.zh, icon:cat.icon, color:cat.color,
+    opening:cat.opening,
+    words:cat.words.concat(tuples.map(tupleWord)),
+    lines:cat.lines.concat(tuples.map(function(t){ return t[6]; })) };
+}
+/* L1 pages keep their original words, story and order exactly. */
+var LEVEL1_CATS = CATS.map(function(cat){
+  return { id:cat.id, en:cat.en, zh:cat.zh, icon:cat.icon, color:cat.color,
+    opening:STORY_OPENINGS[cat.id], words:cat.words.slice(),
+    lines:STORY_LINES[cat.id].slice() };
+});
+var LEVEL2_CATS = LEVEL1_CATS.map(function(cat){ return growCat(cat, EXTRA_L2[cat.id]); })
+  .concat(["colors","actions"].map(function(id){
+    return buildCat(id, NEW_CAT_META[id], EXTRA_L2[id], NEW_CAT_META[id].opening);
+  }));
+var LEVEL3_CATS = LEVEL2_CATS.map(function(cat){ return growCat(cat, EXTRA_L3[cat.id]); })
+  .concat(["weather","school"].map(function(id){
+    return buildCat(id, NEW_CAT_META[id], EXTRA_L3[id], NEW_CAT_META[id].opening);
+  }));
+var LEVELS = { 1:LEVEL1_CATS, 2:LEVEL2_CATS, 3:LEVEL3_CATS };
+CATS = LEVELS[1];
+
+var PRAISE = ["Yay! You found it!","Hooray! Great job!","Wow! You did it!","Super! That's right!","Bravo! Amazing!"];
+var TRY_AGAIN = ["Oops! Try again!","Almost! Look carefully!","You can do it! Try another one!","Good try! Which one is it?"];
+
+/* ================= state ================= */
+var settings = { sound:true, choices:3, pinyin:true, slow:false };
+var state = {
+  level:1,
+  cat:null, catIndex:0, round:0, target:null, hintLevel:0, wrongs:0,
+  locked:false, idleTimer:null, idleSpoken:false,
+  earned:{}, totalStars:0, completed:{},
+  storyIndex:0, storyPlaying:false, storyTimer:null, storyToken:0, awaitingStart:false
+};
+var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+/* ================= mascot (panda) ================= */
+function pandaSVG(){
+  return '<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">'
+  + '<circle cx="28" cy="30" r="17" fill="#26355c"/><circle cx="92" cy="30" r="17" fill="#26355c"/>'
+  + '<circle cx="28" cy="30" r="8" fill="#5a6b96"/><circle cx="92" cy="30" r="8" fill="#5a6b96"/>'
+  + '<ellipse cx="60" cy="64" rx="44" ry="42" fill="#ffffff" stroke="#d9e6f5" stroke-width="3"/>'
+  + '<ellipse cx="42" cy="58" rx="11" ry="14" fill="#26355c" transform="rotate(-18 42 58)"/>'
+  + '<ellipse cx="78" cy="58" rx="11" ry="14" fill="#26355c" transform="rotate(18 78 58)"/>'
+  + '<circle cx="43" cy="56" r="4.6" fill="#fff"/><circle cx="77" cy="56" r="4.6" fill="#fff"/>'
+  + '<circle cx="44.5" cy="54.5" r="1.6" fill="#26355c"/><circle cx="78.5" cy="54.5" r="1.6" fill="#26355c"/>'
+  + '<ellipse cx="60" cy="72" rx="6" ry="4.4" fill="#26355c"/>'
+  + '<path d="M50 84 Q60 93 70 84" fill="none" stroke="#26355c" stroke-width="3.4" stroke-linecap="round"/>'
+  + '<circle cx="30" cy="76" r="7" fill="#ffb3c2" opacity=".85"/><circle cx="90" cy="76" r="7" fill="#ffb3c2" opacity=".85"/>'
+  + '<path d="M98 18 q10 -12 20 -8 q-2 12 -14 14 q-6 1 -6 -6z" fill="#2fbf71"/>'
+  + '</svg>';
+}
+function starSVG(filled){
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="'+(filled?"#ffb703":"rgba(150,165,195,.35)")+'" stroke="'+(filled?"#d9930d":"rgba(150,165,195,.55)")+'" stroke-width="1.4" d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3-1.1-6.4L.4 9.4l6.5-.9z"/></svg>';
+}
+function pictureHTML(word, size){
+  if(word.num){
+    return '<span class="num-pic '+(size||"")+'" aria-hidden="true">'+word.num+"</span>";
+  }
+  return '<span aria-hidden="true">'+word.pic+"</span>";
+}
+
+/* ================= audio: voice ================= */
+var voicesCache = [];
+function loadVoices(){ if("speechSynthesis" in window) voicesCache = window.speechSynthesis.getVoices() || []; }
+if("speechSynthesis" in window){ loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+function findVoice(langPrefix, prefer){
+  var list = voicesCache.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf(langPrefix)===0; });
+  if(!list.length) return null;
+  for(var i=0;i<prefer.length;i++){
+    var hit = list.filter(function(v){ return v.name.toLowerCase().indexOf(prefer[i])>=0; })[0];
+    if(hit) return hit;
+  }
+  return list[0];
+}
+var speakToken = 0;
+function speakSeq(parts, done){
+  if(!settings.sound || !("speechSynthesis" in window)){ if(done) done(); return; }
+  var token = ++speakToken;
+  window.speechSynthesis.cancel();
+  var idx = 0;
+  $("speakBtn").classList.add("speaking");
+  function next(){
+    if(token !== speakToken) return;
+    if(idx >= parts.length){ $("speakBtn").classList.remove("speaking"); if(done) done(); return; }
+    var part = parts[idx++];
+    var u = new SpeechSynthesisUtterance(part.text);
+    if(part.lang === "zh"){
+      u.lang = "zh-TW";
+      u.voice = findVoice("zh-tw",["mei","ting","yating"]) || findVoice("zh",["mei","ting","yating","hui","yaoyao"]);
+      u.rate = settings.slow ? 0.352 : 0.4608;
+    } else {
+      u.lang = "en-US";
+      u.voice = findVoice("en-us",["samantha","aria","jenny","zira","google us"]) || findVoice("en",["samantha","aria","jenny","zira","female"]);
+      u.rate = settings.slow ? 0.4992 : 0.6016;
+      u.pitch = 1.12;
+    }
+    var advanced = false;
+    function advance(){
+      if(!advanced){
+        advanced = true;
+        if(part.onEnd) part.onEnd();
+        setTimeout(next, 90);
+      }
+    }
+    u.onend = advance; u.onerror = advance;
+    if(part.onBoundary) u.onboundary = part.onBoundary;
+    if(part.onStart) part.onStart();
+    window.speechSynthesis.speak(u);
+    setTimeout(advance, 1000 + part.text.length * 180); /* safety if onend never fires */
+  }
+  next();
+}
+function stopSpeak(){ speakToken++; if("speechSynthesis" in window) window.speechSynthesis.cancel(); $("speakBtn").classList.remove("speaking"); if(typeof resetKaraoke==="function") resetKaraoke(); }
+
+/* ================= audio: sound effects ================= */
+var audioCtx = null;
+function ensureAudio(){
+  if(!settings.sound) return null;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(freq, t0, dur, type, vol){
+  var ctx = ensureAudio(); if(!ctx) return;
+  var o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, ctx.currentTime + t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.16, ctx.currentTime + t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t0 + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(ctx.currentTime + t0); o.stop(ctx.currentTime + t0 + dur + 0.05);
+}
+function sfxPop(){ tone(620,0,.12,"sine",.14); tone(930,.05,.14,"sine",.12); }
+function sfxWrong(){ tone(320,0,.18,"triangle",.10); tone(262,.14,.22,"triangle",.10); }
+function sfxChime(){ [523,659,784,1047,1319].forEach(function(f,i){ tone(f, i*.11, .5, "sine", .16); }); }
+function sfxCheer(){
+  var ctx = ensureAudio(); if(!ctx) return;
+  /* crowd-like swell: filtered noise */
+  var dur = 2.2, buf = ctx.createBuffer(1, ctx.sampleRate*dur, ctx.sampleRate);
+  var data = buf.getChannelData(0);
+  for(var i=0;i<data.length;i++) data[i] = (Math.random()*2-1) * (0.55 + 0.45*Math.sin(i/900));
+  var src = ctx.createBufferSource(); src.buffer = buf;
+  var bp = ctx.createBiquadFilter(); bp.type="bandpass"; bp.frequency.value=1100; bp.Q.value=0.55;
+  var g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.20, ctx.currentTime + 0.25);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+  src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start();
+  /* happy whistles */
+  [1568,1760,2093].forEach(function(f,i){
+    var o=ctx.createOscillator(), og=ctx.createGain();
+    o.type="sine"; o.frequency.setValueAtTime(f*0.82, ctx.currentTime + .15 + i*.22);
+    o.frequency.exponentialRampToValueAtTime(f, ctx.currentTime + .38 + i*.22);
+    og.gain.setValueAtTime(0.0001, ctx.currentTime + .15 + i*.22);
+    og.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + .3 + i*.22);
+    og.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + .62 + i*.22);
+    o.connect(og); og.connect(ctx.destination);
+    o.start(ctx.currentTime + .15 + i*.22); o.stop(ctx.currentTime + .7 + i*.22);
+  });
+}
+function sfxBoom(){
+  var ctx = ensureAudio(); if(!ctx) return;
+  var dur=.45, buf=ctx.createBuffer(1, ctx.sampleRate*dur, ctx.sampleRate), data=buf.getChannelData(0);
+  for(var i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,2);
+  var src=ctx.createBufferSource(); src.buffer=buf;
+  var lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=420;
+  var g=ctx.createGain(); g.gain.value=.5;
+  src.connect(lp); lp.connect(g); g.connect(ctx.destination); src.start();
+  for(var k=0;k<7;k++) tone(1800+Math.random()*2200, .06+Math.random()*.3, .16, "sine", .035);
+}
+
+/* ================= fireworks ================= */
+var fw = { raf:null, parts:[], until:0 };
+function launchFireworks(durationMs){
+  var canvas = $("fireworks"), ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  fw.parts = []; fw.until = Date.now() + (reducedMotion ? 900 : durationMs);
+  var colors = ["#ffb703","#ff7a59","#4ad6ff","#7CFC9A","#ff8fd1","#c9a7ff","#ffffff"];
+  function burst(){
+    var x = canvas.width*(0.14+Math.random()*0.72), y = canvas.height*(0.12+Math.random()*0.42);
+    var color = pick(colors), n = reducedMotion ? 26 : 64;
+    for(var i=0;i<n;i++){
+      var ang = (Math.PI*2*i)/n + Math.random()*.25, sp = 2.2+Math.random()*4.6;
+      fw.parts.push({x:x,y:y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,life:1,decay:.008+Math.random()*.011,color:color,r:2+Math.random()*2.6});
+    }
+    sfxBoom();
+  }
+  burst(); setTimeout(burst, 380); setTimeout(burst, 820); setTimeout(burst, 1350);
+  if(fw.raf) cancelAnimationFrame(fw.raf);
+  (function frame(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    fw.parts = fw.parts.filter(function(p){ return p.life>0; });
+    fw.parts.forEach(function(p){
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.045; p.vx*=0.985; p.life-=p.decay;
+      ctx.globalAlpha = Math.max(p.life,0); ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    if(Date.now() < fw.until || fw.parts.length) fw.raf = requestAnimationFrame(frame);
+    else { ctx.clearRect(0,0,canvas.width,canvas.height); fw.raf=null; }
+  })();
+}
+function stopFireworks(){ if(fw.raf) cancelAnimationFrame(fw.raf); fw.raf=null; fw.parts=[];
+  var c=$("fireworks"); c.getContext("2d").clearRect(0,0,c.width,c.height); }
+
+/* ================= views ================= */
+function showView(id){
+  ["homeView","storyView","gameView","completeView"].forEach(function(v){ $(v).classList.toggle("active", v===id); });
+  window.scrollTo(0,0);
+}
+/* stars and completion are tracked per level, so finishing a page in
+   L1 never marks the longer L2 / L3 version of the same page done */
+function progressKey(cat){ return state.level + ":" + cat.id; }
+function renderHome(){
+  var grid = $("catGrid"); grid.innerHTML = "";
+  var many = CATS.length > 6;
+  grid.className = "cat-grid" + (many ? " many" : "");
+  $("homeView").classList.toggle("many-pages", many);
+  var levelBtns = $("levelSwitch").querySelectorAll("button");
+  levelBtns.forEach(function(b){
+    var on = parseInt(b.getAttribute("data-level"),10) === state.level;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  $("homeNote").innerHTML = state.level === 1
+    ? 'Start with Page 1 — every adventure begins with a story, and the words grow a little harder each page. <span class="zh">從第一頁開始，慢慢挑戰更難的字！</span>'
+    : 'Level ' + state.level + ' has ' + CATS.length + ' pages with '
+      + CATS[0].words.length + ' words on each page. Pick a page to begin!';
+  CATS.forEach(function(cat, i){
+    var earned = state.earned[progressKey(cat)] || 0;
+    var stars;
+    if(cat.words.length > 10){
+      /* 15 / 20 stars would crowd the card: one star plus the count */
+      stars = '<span class="cat-star-count">' + starSVG(earned > 0)
+        + earned + ' / ' + cat.words.length + '</span>';
+    } else {
+      stars = "";
+      for(var s=0;s<cat.words.length;s++) stars += starSVG(s<earned);
+    }
+    var btn = document.createElement("button");
+    btn.className = "cat-card"; btn.style.setProperty("--cat", cat.color);
+    btn.setAttribute("aria-label","Play "+cat.en+", level "+state.level+", page "+(i+1));
+    btn.innerHTML = '<span class="cat-level">Page '+(i+1)+'</span>'
+      + '<span class="cat-icon" aria-hidden="true">'+cat.icon+'</span>'
+      + '<span class="cat-en">'+cat.en+'</span>'
+      + '<span class="cat-zh zh">'+cat.zh+'</span>'
+      + '<span class="cat-stars" aria-hidden="true">'+stars+'</span>'
+      + (state.completed[progressKey(cat)] ? '<span class="cat-done">★ Done!</span>' : '');
+    btn.addEventListener("click", function(){ ensureAudio(); sfxPop(); startCategory(i); });
+    grid.appendChild(btn);
+  });
+  $("totalStars").textContent = state.totalStars;
+}
+function setLevel(level){
+  if(!LEVELS[level]) return;
+  cancelStory();
+  clearTimeout(state.idleTimer);
+  state.awaitingStart = false;
+  hideReward();
+  state.level = level;
+  CATS = LEVELS[level];
+  state.cat = null; state.catIndex = 0; state.target = null;
+  renderHome();
+  showView("homeView");
+}
+
+/* ================= game flow ================= */
+function startCategory(index){
+  state.catIndex = index; state.cat = CATS[index];
+  startStory();
+}
+function beginGame(){
+  cancelStory();
+  state.round = 0; state.target = null; state.awaitingStart = true;
+  state.earned[progressKey(state.cat)] = 0;
+  $("gameTitle").innerHTML = state.cat.en + '<span class="zh">'+state.cat.zh+'</span>';
+  $("bubbleText").textContent = ""; $("bubbleSub").textContent = "";
+  $("bubblePic").innerHTML = ""; $("bubblePic").setAttribute("aria-label","");
+  $("options").innerHTML = ""; $("progressStars").innerHTML = "";
+  showView("gameView");
+  speakSeq([{text:"Now let's play!",lang:"en"}]);
+  setTimeout(function(){
+    if(state.awaitingStart && $("gameView").classList.contains("active")) nextRound();
+  }, settings.sound ? 1950 : 150);
+}
+
+/* ================= story intro: watch & listen first =================
+   Slide 0 = opening, slides 1..10 = one word each (picture + character),
+   last slide = recap of every word. English narration tells the story;
+   each word is then spoken in Mandarin. Auto-plays like a video, with
+   pause / previous / next / replay, and a skip button for repeat plays. */
+function storySlideCount(){ return state.cat.words.length + 2; }
+function cancelStory(){
+  clearTimeout(state.storyTimer);
+  state.storyToken++;
+  state.storyPlaying = false;
+  resetKaraoke();
+  stopSpeak();
+}
+/* Karaoke caption: the English line in the dark bar is split into words
+   that light up one by one while the narrator reads it. Word timing is
+   estimated from the voice speed, corrected by speech boundary events
+   where the browser provides them, and completed when the utterance
+   ends. Pausing, replaying or changing slide resets it to the start. */
+var karaoke = { timer:null, words:[], index:-1, boundaryDriven:false };
+function setCaption(text){
+  resetKaraoke();
+  var caption = $("storyCaption");
+  caption.setAttribute("aria-label", text);
+  caption.innerHTML = text.split(/\s+/).map(function(word){
+    return '<span class="cap-word" aria-hidden="true">'+word+'</span>';
+  }).join(" ");
+  karaoke.words = Array.prototype.slice.call(caption.querySelectorAll(".cap-word"));
+}
+function resetKaraoke(){
+  clearTimeout(karaoke.timer); karaoke.timer = null;
+  karaoke.index = -1; karaoke.boundaryDriven = false;
+  karaoke.words.forEach(function(el){ el.classList.remove("active","done"); });
+}
+function karaokeShow(index){
+  karaoke.index = index;
+  karaoke.words.forEach(function(el, k){
+    el.classList.toggle("done", k < index);
+    el.classList.toggle("active", k === index);
+  });
+}
+function finishKaraoke(){
+  clearTimeout(karaoke.timer); karaoke.timer = null;
+  karaoke.index = karaoke.words.length;
+  karaoke.words.forEach(function(el){
+    el.classList.remove("active"); el.classList.add("done");
+  });
+}
+function startKaraoke(rateOverride){
+  resetKaraoke();
+  if(!karaoke.words.length) return;
+  var rate = rateOverride || (settings.slow ? 0.4992 : 0.6016); /* matches the English voice */
+  var index = 0;
+  function step(){
+    if(karaoke.boundaryDriven) return; /* real word timings took over */
+    if(index >= karaoke.words.length){ finishKaraoke(); return; }
+    karaokeShow(index);
+    var word = karaoke.words[index].textContent;
+    var ms = (185 + word.length * 38) / rate;
+    if(/[,;:]$/.test(word)) ms += 170;
+    if(/[.!?]$/.test(word)) ms += 260;
+    index++;
+    karaoke.timer = setTimeout(step, ms);
+  }
+  step();
+}
+function karaokeBoundary(event){
+  if(!event || typeof event.charIndex !== "number" || !karaoke.words.length) return;
+  var text = $("storyCaption").getAttribute("aria-label") || "";
+  /* charIndex points at the start of the word being spoken, so the
+     current word is the last one whose start is at or before it */
+  var index = 0, match, wordStarts = /\S+/g;
+  var seen = -1;
+  while((match = wordStarts.exec(text)) !== null){
+    seen++;
+    if(match.index <= event.charIndex) index = seen;
+    else break;
+  }
+  if(index >= karaoke.words.length) index = karaoke.words.length - 1;
+  karaoke.boundaryDriven = true;
+  clearTimeout(karaoke.timer); karaoke.timer = null;
+  karaokeShow(index);
+}
+function startStory(){
+  state.storyIndex = 0;
+  $("storyTitle").innerHTML = state.cat.en + '<span class="zh">'+state.cat.zh+'</span>';
+  $("storyStage").style.setProperty("--story", state.cat.color);
+  $("storyView").className = "view count-" + state.cat.words.length;
+  showView("storyView");
+  renderStory(true);
+}
+function storyNarration(){
+  var cat = state.cat, i = state.storyIndex;
+  if(i === 0){
+    return { min:5200, parts:[
+      {text:cat.opening,lang:"en"},
+      {text:"Watch, listen, and say the words with Panda!",lang:"en"}
+    ]};
+  }
+  if(i > cat.words.length){
+    return { min:4600, parts:[
+      {text:"Great listening! You met all the "+cat.en+" words.",lang:"en"},
+      {text:"Tap Start Game when you are ready!",lang:"en"}
+    ]};
+  }
+  var w = cat.words[i-1];
+  return { min:5400, parts:[
+    {text:cat.lines[i-1],lang:"en"},
+    {text:"In Chinese, "+w.en+" is",lang:"en"},
+    {text:w.zh,lang:"zh"},
+    {text:"Say it with me!",lang:"en"},
+    {text:w.zh,lang:"zh"}
+  ]};
+}
+function renderStory(autoplay){
+  var cat = state.cat, i = state.storyIndex, total = storySlideCount();
+  var token = ++state.storyToken;
+  clearTimeout(state.storyTimer);
+  state.storyPlaying = !!autoplay;
+  $("storyProgressFill").style.width = Math.round(((i+1)/total)*100) + "%";
+  $("storyCounter").textContent = i===0 ? "Story Time"
+    : (i > cat.words.length ? "All " + cat.words.length + " words"
+    : "Word " + i + " of " + cat.words.length);
+  var skip = $("storySkipBtn");
+  var isRecap = i > cat.words.length;
+  skip.firstChild.textContent = isRecap ? "Start game " : "Skip to game ";
+  skip.classList.toggle("ready", isRecap);
+  var content = $("storyContent"), caption = $("storyCaption");
+  if(i === 0){
+    var preview = cat.words.map(function(w, k){
+      return '<span style="animation-delay:'+(k*0.09)+'s">'+pictureHTML(w, w.num?"small":"")+'</span>';
+    }).join("");
+    content.innerHTML = '<div class="story-open">'
+      + '<div class="story-open-mascot" aria-hidden="true">'+pandaSVG()+'</div>'
+      + '<h2>'+cat.en+'<span class="zh">'+cat.zh+'</span></h2>'
+      + '<div class="story-preview count-'+cat.words.length+'" aria-hidden="true">'+preview+'</div></div>';
+    setCaption(cat.opening);
+  } else if(isRecap){
+    var items = cat.words.map(function(w, k){
+      return '<button class="story-recap-item'+(w.zh.length>1?" two-char":"")+'" data-word="'+k+'" style="animation-delay:'+(k*0.08)+'s"'
+        + ' aria-label="Hear '+w.en+' again">'
+        + '<span class="sr-pic">'+pictureHTML(w, w.num?"small":"")+'</span>'
+        + '<span class="sr-char">'+w.zh+'</span>'
+        + '<span class="sr-en">'+w.en+'</span></button>';
+    }).join("");
+    content.innerHTML = '<p class="story-recap-title">You met them all!</p>'
+      + '<div class="story-recap count-'+cat.words.length+'">'+items+'</div>'
+      + '<p class="story-tap-note">Tap a word to hear it again.</p>';
+    setCaption("Great listening! You met all the " + cat.en + " words.");
+  } else {
+    var w = cat.words[i-1];
+    content.innerHTML =
+      '<button class="story-word" id="storyWordBtn" aria-label="Hear the word for '+w.en+' again">'
+      + '<span class="story-pic">'+pictureHTML(w, w.num?"big":"")+'</span>'
+      + '<span class="story-equals" aria-hidden="true">=</span>'
+      + '<span class="story-char'+(w.zh.length>1?" two-char":"")+'">'+w.zh+'</span>'
+      + '</button>'
+      + '<div class="story-word-label">'+w.en
+      + '<span class="py">'+w.py+' · <span class="zh">'+w.zy+'</span></span></div>'
+      + '<p class="story-tap-note">Tap the picture to hear it again.</p>';
+    setCaption(cat.lines[i-1]);
+  }
+  updateStoryPlayBtn();
+  if(autoplay) narrateStory(token);
+}
+function narrateStory(token){
+  var n = storyNarration(), started = Date.now();
+  function after(){
+    if(token !== state.storyToken) return;
+    var wait = Math.max(700, n.min - (Date.now() - started));
+    state.storyTimer = setTimeout(function(){
+      if(token !== state.storyToken) return;
+      if(state.storyIndex >= storySlideCount() - 1){
+        state.storyPlaying = false; updateStoryPlayBtn();
+      } else {
+        state.storyIndex++; renderStory(true);
+      }
+    }, wait);
+  }
+  /* the caption shows the first narration line, so its words light up
+     in time with that line and finish when the line ends */
+  if(n.parts.length){
+    n.parts[0].onStart = startKaraoke;
+    n.parts[0].onBoundary = karaokeBoundary;
+    n.parts[0].onEnd = finishKaraoke;
+  }
+  if(settings.sound) speakSeq(n.parts, after);
+  else { startKaraoke(1.15); state.storyTimer = setTimeout(after, 60); }
+}
+function updateStoryPlayBtn(){
+  var btn = $("storyPlayBtn");
+  btn.innerHTML = state.storyPlaying
+    ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+  btn.setAttribute("aria-label", state.storyPlaying ? "Pause the story" : "Play the story");
+}
+function storyHearWord(w){
+  /* tapping a picture/word pauses the story, says the word, then resumes */
+  var wasPlaying = state.storyPlaying;
+  var token = ++state.storyToken;
+  clearTimeout(state.storyTimer);
+  state.storyPlaying = false; updateStoryPlayBtn();
+  resetKaraoke();
+  ensureAudio(); sfxPop();
+  speakSeq([{text:w.zh,lang:"zh"},{text:w.en,lang:"en"},{text:w.zh,lang:"zh"}], function(){
+    if(token !== state.storyToken || !wasPlaying) return;
+    state.storyPlaying = true; updateStoryPlayBtn();
+    state.storyTimer = setTimeout(function(){
+      if(token !== state.storyToken) return;
+      if(state.storyIndex >= storySlideCount() - 1){
+        state.storyPlaying = false; updateStoryPlayBtn();
+      } else { state.storyIndex++; renderStory(true); }
+    }, 1100);
+  });
+}
+function renderProgress(justEarned){
+  var box = $("progressStars"); box.innerHTML = "";
+  box.className = "progress-stars count-" + state.cat.words.length;
+  for(var i=0;i<state.cat.words.length;i++){
+    var span = document.createElement("span");
+    span.innerHTML = starSVG(i < state.round || (justEarned && i===state.round));
+    if(justEarned && i===state.round) span.firstChild.classList.add("earned");
+    box.appendChild(span);
+  }
+}
+/* question wording per page type: "the color red", "the number eleven",
+   quoted verbs and weather words, plain names for family */
+function askParts(t){
+  var id = state.cat.id;
+  if(id === "numbers") return ["Can you find the number ", "?"];
+  if(id === "colors") return (t.en === "rainbow" || t.en === "color")
+    ? ["Can you find the ", "?"] : ["Can you find the color ", "?"];
+  if(id === "actions" || id === "weather") return ["Can you find “", "”?"];
+  if(id === "family") return ["Can you find ", "?"];
+  return ["Can you find the ", "?"];
+}
+function promptParts(){
+  var t = state.target, parts = askParts(t);
+  return [{text:parts[0] + t.en + parts[1],lang:"en"},{text:t.zh,lang:"zh"}];
+}
+function nextRound(){
+  if(state.round >= state.cat.words.length){ completeCategory(); return; }
+  state.awaitingStart = false;
+  state.target = state.cat.words[state.round];
+  state.hintLevel = 0; state.wrongs = 0; state.locked = false; state.idleSpoken = false;
+  renderProgress(false);
+  var t = state.target;
+  var ask = askParts(t);
+  var askHTML = ask[0] + '<span class="target-en">'+t.en+'</span>' + ask[1];
+  $("bubbleText").innerHTML = askHTML;
+  /* the question shows English plus the target picture — the character is
+     heard, not seen, so it cannot simply be matched against the choices */
+  var bp = $("bubblePic");
+  bp.innerHTML = pictureHTML(t, t.num ? "small" : "");
+  bp.setAttribute("aria-label", "Picture of the " + t.en);
+  $("bubbleSub").textContent = "Listen · tap the right word";
+  $("feedbackLine").textContent = "";
+  /* hint reset */
+  $("peek").classList.remove("revealed");
+  $("peekPic").innerHTML = pictureHTML(t, t.num ? "small" : "");
+  $("hintText").textContent = "Need a little help? Tap the hint button!";
+  var hb = $("hintBtn"); hb.disabled = false; hb.classList.remove("pulse");
+  /* options: distractors from same category, near in difficulty */
+  var others = state.cat.words.filter(function(w){ return w!==t; });
+  var distractors = shuffle(others).slice(0, settings.choices-1);
+  var opts = shuffle([t].concat(distractors));
+  var box = $("options");
+  box.className = "options" + (settings.choices===4 ? " four" : "");
+  box.innerHTML = "";
+  opts.forEach(function(w, k){
+    var btn = document.createElement("button");
+    btn.className = "opt" + (w.zh.length>1 ? " two-char" : "");
+    btn.setAttribute("aria-label","Choose word option "+(k+1));
+    btn.setAttribute("data-zh", w.zh);
+    /* pinyin starts hidden; it only appears with the sound hint */
+    btn.innerHTML = '<span class="opt-char">'+w.zh+'</span>'
+      + '<span class="opt-pinyin" data-py="'+w.py+'"></span>';
+    btn.addEventListener("click", function(){ choose(btn, w); });
+    box.appendChild(btn);
+  });
+  speakSeq(promptParts());
+  armIdleTimer();
+}
+function armIdleTimer(){
+  clearTimeout(state.idleTimer);
+  state.idleTimer = setTimeout(function(){
+    if(state.locked || state.hintLevel>=3) return;
+    $("hintBtn").classList.add("pulse");
+    if(!state.idleSpoken){
+      state.idleSpoken = true;
+      speakSeq([{text:"Need a hint? Tap the yellow light bulb!",lang:"en"}]);
+    }
+  }, 14000);
+}
+function choose(btn, word){
+  if(state.locked) return;
+  ensureAudio();
+  if(word === state.target){
+    state.locked = true;
+    clearTimeout(state.idleTimer);
+    btn.classList.add("correct-flash");
+    state.earned[progressKey(state.cat)] = state.round + 1;
+    state.totalStars++;
+    $("totalStars").textContent = state.totalStars;
+    renderProgress(true);
+    sfxChime();
+    setTimeout(showReward, 650);
+  } else {
+    state.wrongs++;
+    btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
+    sfxWrong();
+    var msg = pick(TRY_AGAIN);
+    $("feedbackLine").textContent = msg;
+    speakSeq([{text:msg,lang:"en"}]);
+    if(state.wrongs >= 2 && state.hintLevel < 3){
+      setTimeout(function(){ if(!state.locked) giveHint(true); }, 1300);
+    }
+    armIdleTimer();
+  }
+}
+function giveHint(auto){
+  if(state.locked || state.hintLevel >= 3) return;
+  ensureAudio();
+  state.hintLevel++;
+  var t = state.target, hb = $("hintBtn");
+  hb.classList.remove("pulse");
+  if(state.hintLevel === 1){
+    $("peek").classList.add("revealed");
+    $("hintText").innerHTML = "Hint: " + t.clue;
+    speakSeq([{text:"Hint! "+t.clue,lang:"en"}]);
+  } else if(state.hintLevel === 2){
+    if(settings.pinyin){
+      var pys = $("options").querySelectorAll(".opt-pinyin");
+      pys.forEach(function(el){ el.textContent = el.getAttribute("data-py"); el.classList.add("revealed"); });
+    }
+    $("hintText").innerHTML = 'Sounds like <span class="pinyin-big">'+t.py+'</span> <span class="zh">('+t.zy+')</span>.'
+      + (settings.pinyin ? ' Pinyin is under the words!' : ' Listen!');
+    speakSeq([{text:"Listen carefully.",lang:"en"},{text:t.zh,lang:"zh"},{text:t.zh,lang:"zh"}]);
+  } else {
+    $("hintText").innerHTML = 'Look — the glowing word is <span class="zh">'+t.zh+'</span>!';
+    var opts = $("options").children;
+    for(var i=0;i<opts.length;i++){
+      if(opts[i].getAttribute("data-zh") === t.zh) opts[i].classList.add("hint-glow");
+    }
+    hb.disabled = true;
+    speakSeq([{text:"Look at the glowing word. You can tap it!",lang:"en"},{text:t.zh,lang:"zh"}]);
+  }
+  if(auto) $("feedbackLine").textContent = "Here's a hint to help you!";
+  armIdleTimer();
+}
+
+/* ================= reward: morph + fireworks + cheers ================= */
+var rewardTimers = [];
+function showReward(){
+  var t = state.target;
+  var praise = pick(PRAISE);
+  $("rewardCheer").textContent = praise;
+  var stage = $("stage");
+  stage.className = "stage";
+  var sc = $("stageChar"), sp = $("stagePic");
+  sc.textContent = t.zh;
+  sc.className = "stage-char zh" + (t.zh.length>1 ? " two-char" : "");
+  sp.innerHTML = pictureHTML(t, t.num ? "big" : "");
+  $("rewardMain").innerHTML = '<span class="zh">'+t.zh+'</span> means “'+t.en+'”';
+  $("rewardSub").innerHTML = t.py + ' · <span class="zh">'+t.zy+'</span> · Say it with me!';
+  $("rewardLabel").classList.remove("show");
+  $("rewardActions").classList.remove("show");
+  $("nextBtn").firstChild.textContent = (state.round+1 >= state.cat.words.length) ? "Finish " : "Next ";
+  $("reward").classList.add("active");
+  rewardTimers.forEach(clearTimeout); rewardTimers = [];
+  var step = reducedMotion ? 200 : 620;
+  rewardTimers.push(setTimeout(function(){ stage.classList.add("phase-in"); }, 60));
+  rewardTimers.push(setTimeout(function(){
+    stage.classList.add("phase-morph");
+    launchFireworks(3200);
+    sfxCheer();
+  }, step));
+  rewardTimers.push(setTimeout(function(){
+    stage.classList.add("phase-pair");
+    $("rewardLabel").classList.add("show");
+  }, step + (reducedMotion ? 250 : 1050)));
+  rewardTimers.push(setTimeout(function(){ $("rewardActions").classList.add("show"); }, step + (reducedMotion ? 400 : 1500)));
+  speakSeq([
+    {text:praise,lang:"en"},
+    {text:t.zh,lang:"zh"},
+    {text:"means "+t.en+". Say it with me!",lang:"en"},
+    {text:t.zh,lang:"zh"}
+  ]);
+}
+function hideReward(){
+  rewardTimers.forEach(clearTimeout); rewardTimers = [];
+  $("reward").classList.remove("active");
+  stopFireworks(); stopSpeak();
+}
+
+/* ================= complete ================= */
+function completeCategory(){
+  state.completed[progressKey(state.cat)] = true;
+  $("completeView").className = "view count-" + state.cat.words.length;
+  showView("completeView");
+  $("completeTitle").innerHTML = "You finished "+state.cat.en+"! <span class='zh'>太棒了！</span>";
+  $("completeSub").textContent = "You earned "+state.cat.words.length+" stars. Here are your new words:";
+  var grid = $("reviewGrid"); grid.innerHTML = "";
+  grid.className = "review-grid count-" + state.cat.words.length;
+  state.cat.words.forEach(function(w){
+    var b = document.createElement("button");
+    b.className = "review-item" + (w.zh.length>1 ? " two-char" : "");
+    b.style.setProperty("--review", state.cat.color);
+    b.setAttribute("aria-label","Hear "+w.zh+", "+w.en);
+    /* text only, one centred line each: character, pinyin, English.
+       The inner wrapper does the centring: Safari lays out flex
+       children of a <button> unreliably and pushed the character
+       out of the tile, where it was clipped. */
+    b.innerHTML = '<span class="ri-inner">'
+      + '<span class="ri-char">'+w.zh+'</span>'
+      + '<span class="ri-pinyin">'+w.py+'</span>'
+      + '<span class="ri-en">'+w.en+'</span></span>';
+    b.addEventListener("click", function(){
+      ensureAudio(); sfxPop();
+      speakSeq([{text:w.zh,lang:"zh"},{text:w.en,lang:"en"}]);
+    });
+    grid.appendChild(b);
+  });
+  var isLast = state.catIndex >= CATS.length-1;
+  $("nextCatBtn").style.display = isLast ? "none" : "";
+  launchFireworksOnComplete();
+  sfxCheer(); sfxChime();
+  speakSeq([
+    {text:"Amazing! You finished "+state.cat.en+"! You earned "+state.cat.words.length+" stars!",lang:"en"},
+    {text:"太棒了",lang:"zh"}
+  ]);
+}
+function launchFireworksOnComplete(){
+  /* reuse reward canvas briefly behind complete card */
+  var r = $("reward");
+  r.classList.add("active"); r.style.background = "transparent"; r.style.pointerEvents = "none";
+  $("rewardCheer").textContent = ""; $("stage").className = "stage";
+  $("rewardLabel").classList.remove("show"); $("rewardActions").classList.remove("show");
+  launchFireworks(2600);
+  setTimeout(function(){
+    r.classList.remove("active"); r.style.background=""; r.style.pointerEvents="";
+  }, 2900);
+}
+
+/* ================= wiring ================= */
+function init(){
+  $("heroMascot").innerHTML = pandaSVG();
+  $("promptMascot").innerHTML = pandaSVG();
+  var stars = "";
+  for(var i=0;i<46;i++){
+    stars += '<i style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*62)+'%;animation-delay:'+(Math.random()*2.6)+'s"></i>';
+  }
+  $("starsBg").innerHTML = stars;
+  renderHome();
+  showView("homeView");
+  $("reward").classList.remove("active");
+
+  $("levelSwitch").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    ensureAudio(); sfxPop();
+    setLevel(parseInt(b.getAttribute("data-level"),10));
+  });
+
+  $("hintBtn").addEventListener("click", function(){ giveHint(false); });
+  $("speakBtn").addEventListener("click", function(){ ensureAudio(); if(state.target) speakSeq(promptParts()); });
+  $("backBtn").addEventListener("click", function(){
+    clearTimeout(state.idleTimer); state.awaitingStart = false;
+    stopSpeak(); sfxPop(); renderHome(); showView("homeView");
+  });
+  $("storyBackBtn").addEventListener("click", function(){
+    cancelStory(); sfxPop(); renderHome(); showView("homeView");
+  });
+  $("storySkipBtn").addEventListener("click", function(){ ensureAudio(); sfxPop(); beginGame(); });
+  $("storyPlayBtn").addEventListener("click", function(){
+    ensureAudio();
+    if(state.storyPlaying){
+      state.storyPlaying = false; state.storyToken++;
+      clearTimeout(state.storyTimer); stopSpeak(); resetKaraoke(); updateStoryPlayBtn();
+    } else {
+      sfxPop(); renderStory(true);
+    }
+  });
+  $("storyNextBtn").addEventListener("click", function(){
+    ensureAudio(); sfxPop();
+    if(state.storyIndex < storySlideCount()-1){ state.storyIndex++; renderStory(true); }
+  });
+  $("storyPrevBtn").addEventListener("click", function(){
+    ensureAudio(); sfxPop();
+    if(state.storyIndex > 0){ state.storyIndex--; renderStory(true); }
+  });
+  $("storyReplayBtn").addEventListener("click", function(){
+    ensureAudio(); sfxPop(); state.storyIndex = 0; renderStory(true);
+  });
+  $("storyContent").addEventListener("click", function(e){
+    var recap = e.target.closest(".story-recap-item");
+    if(recap){ storyHearWord(state.cat.words[parseInt(recap.getAttribute("data-word"),10)]); return; }
+    if(e.target.closest("#storyWordBtn") && state.storyIndex >= 1 && state.storyIndex <= state.cat.words.length){
+      storyHearWord(state.cat.words[state.storyIndex-1]);
+    }
+  });
+  $("nextBtn").addEventListener("click", function(){
+    hideReward(); sfxPop(); state.round++; nextRound();
+  });
+  $("rewardSpeakBtn").addEventListener("click", function(){
+    ensureAudio(); var t = state.target;
+    speakSeq([{text:t.zh,lang:"zh"},{text:"means "+t.en,lang:"en"},{text:t.zh,lang:"zh"}]);
+  });
+  $("playAgainBtn").addEventListener("click", function(){ ensureAudio(); sfxPop(); startCategory(state.catIndex); });
+  $("nextCatBtn").addEventListener("click", function(){ ensureAudio(); sfxPop(); startCategory(Math.min(state.catIndex+1, CATS.length-1)); });
+  $("completeHomeBtn").addEventListener("click", function(){ sfxPop(); renderHome(); showView("homeView"); });
+
+  $("soundBtn").addEventListener("click", function(){
+    settings.sound = !settings.sound;
+    syncSettingsUI();
+    if(!settings.sound) stopSpeak(); else { ensureAudio(); sfxPop(); }
+  });
+  $("parentBtn").addEventListener("click", function(){ $("panelBackdrop").classList.add("active"); });
+  $("panelCloseBtn").addEventListener("click", function(){ $("panelBackdrop").classList.remove("active"); });
+  $("panelBackdrop").addEventListener("click", function(e){ if(e.target===this) this.classList.remove("active"); });
+
+  function seg(id, apply){
+    $(id).addEventListener("click", function(e){
+      var b = e.target.closest("button"); if(!b) return;
+      apply(b.getAttribute("data-v")); syncSettingsUI(); sfxPop();
+    });
+  }
+  seg("segSound", function(v){ settings.sound = v==="on"; if(!settings.sound) stopSpeak(); });
+  seg("segChoices", function(v){ settings.choices = parseInt(v,10); });
+  seg("segPinyin", function(v){ settings.pinyin = v==="on"; });
+  seg("segSpeed", function(v){ settings.slow = v==="slow"; });
+
+  $("downloadBtn").addEventListener("click", downloadGame);
+}
+function syncSettingsUI(){
+  function setSeg(id, val){
+    var btns = $(id).querySelectorAll("button");
+    btns.forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-v")===val); });
+  }
+  setSeg("segSound", settings.sound?"on":"off");
+  setSeg("segChoices", String(settings.choices));
+  setSeg("segPinyin", settings.pinyin?"on":"off");
+  setSeg("segSpeed", settings.slow?"slow":"normal");
+  var sb = $("soundBtn");
+  sb.classList.toggle("muted", !settings.sound);
+  sb.setAttribute("aria-pressed", settings.sound ? "true" : "false");
+}
+function downloadGame(){
+  try{
+    var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+    var blob = new Blob([html], {type:"text/html;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "index01.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }catch(e){ /* download unsupported in this browser shell */ }
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
