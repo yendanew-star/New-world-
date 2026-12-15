@@ -558,7 +558,7 @@ body{height:calc(100*var(--u));overflow:hidden;padding-bottom:0}
    English word + pinyin/zhuyin, helper line, then the blue caption bar
    below them — fits one screen even in a shorter in-app browser. */
 .story-stage{padding:14px 12px 12px}
-/* the "Word x of 8" badge sits in normal flow in its own row above the
+/* the "Word x of 10" badge sits in normal flow in its own row above the
    cards (under the progress bar), so it can never overlap the picture
    or character card on any slide, however short the screen is */
 .story-counter{position:relative;top:auto;right:auto;align-self:flex-end;flex:0 0 auto;
@@ -646,7 +646,7 @@ body{height:calc(100*var(--u));overflow:hidden;padding-bottom:0}
 }
 
 /* ---------- story opening fit + karaoke caption + 3D review tiles ----------
-   Opening slide: the 8 preview pictures are a fixed 4x2 grid sized by
+   Opening slide: the preview pictures are a fixed grid sized by
    screen height, and the mascot/title shrink with it, so the whole
    slide sits above the dark caption bar with no overlap or clipping
    even in a shorter in-app browser. */
@@ -685,7 +685,7 @@ body{height:calc(100*var(--u));overflow:hidden;padding-bottom:0}
 
 /* complete screen: text-only review tiles, raised 3D buttons.
    Character, pinyin and English each get their own centred line with a
-   fixed height, so all 8 tiles line up neatly with nothing clipped. */
+   fixed height, so all the tiles line up neatly with nothing clipped. */
 .complete-tap-note{flex:0 0 auto;margin:8px 0 0;font-size:clamp(13.5px,calc(2.2*var(--u)),16px);
   font-weight:700;color:var(--ink-soft);line-height:1.3;text-align:center}
 .review-grid{gap:9px;margin:12px 0 2px}
@@ -805,7 +805,7 @@ body{height:calc(100*var(--u));overflow:hidden;padding-bottom:0}
 .story-char.two-char{font-size:min(14vw,calc(10.4*var(--u)),72px)}
 .story-word-label{margin-top:9px;font-size:clamp(20px,min(6vw,calc(4.1*var(--u))),31px)}
 .story-tap-note{margin-top:3px;font-size:13.5px}
-/* recap slide: the 4x2 grid is the flexible part and fills the stage */
+/* recap slide: the grid is the flexible part and fills the stage */
 .story-recap-title{flex:0 0 auto;margin:0 0 8px;font-size:clamp(21px,calc(4.2*var(--u)),34px);line-height:1.15}
 .story-recap{flex:1 1 auto;min-height:0;width:100%;max-width:520px;
   grid-auto-rows:minmax(0,1fr);gap:8px}
@@ -833,7 +833,7 @@ body{height:calc(100*var(--u));overflow:hidden;padding-bottom:0}
 .opt.two-char .opt-char{font-size:clamp(32px,min(10.5vw,calc(8.4*var(--u))),57px)}
 .feedback-line{flex:0 0 auto;min-height:25px;margin-top:6px;font-size:18px}
 
-/* complete: compact heading, the 4x2 review grid fills the rest of the
+/* complete: compact heading, the review grid fills the rest of the
    card, buttons pinned below it — tiles always show all three lines */
 .complete-card{flex:1 1 auto;min-height:0;justify-content:flex-start;
   overflow:hidden;padding:12px 14px}
@@ -983,7 +983,7 @@ button{min-height:40px}
 .opt .opt-pinyin{font-size:15px;min-height:20px;line-height:1.25}
 .feedback-line{min-height:23px;margin-top:5px;font-size:17px;line-height:1.25}
 
-/* complete: smaller heading and buttons, so the 8 tiles get the room
+/* complete: smaller heading and buttons, so the tiles get the room
    and character + pinyin + English always show in full */
 .complete-card{padding:10px 12px}
 .trophy{flex:0 1 auto;min-height:26px;
@@ -1071,6 +1071,49 @@ button{min-height:40px}
 .complete-actions .big-btn{min-height:clamp(40px,calc(6.8*var(--u)),50px);
   padding:7px 10px;font-size:clamp(14.5px,calc(2.35*var(--u)),18px);line-height:1.18}
 .complete-actions .big-btn svg{width:18px;height:18px}
+
+/* ---------- ten words per adventure: 5x2 bigger tiles ----------
+   Each adventure now has 10 words. The story opening preview, the
+   story recap and the complete-screen review are all a 5x2 grid that
+   uses the full width of the stage/card (the old 4x2 preview tiles
+   were capped small and left empty space all around them on a tall
+   phone), with bigger pictures and characters. Sizes still scale
+   with --u (1svh) and nothing clips, so the same layout fits the
+   short in-app browser (390x540) and a tall Safari screen, where the
+   tiles simply grow to fill the spare height. */
+.story-open{width:100%}
+.story-open-mascot{width:clamp(46px,calc(10.5*var(--u)),116px);height:clamp(46px,calc(10.5*var(--u)),116px)}
+.story-preview{width:100%;max-width:560px;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:clamp(6px,calc(1.1*var(--u)),10px);
+  margin-top:clamp(8px,calc(1.8*var(--u)),16px)}
+.story-preview span{width:auto;height:auto;aspect-ratio:1/1.08;border-radius:17px;
+  font-size:clamp(26px,min(calc(5.6*var(--u)),9.2vw),44px);line-height:1.1}
+.story-recap{grid-template-columns:repeat(5,minmax(0,1fr));max-width:600px;
+  max-height:min(calc(56*var(--u)),370px);
+  gap:clamp(6px,calc(1.1*var(--u)),10px)}
+.story-recap-item{border-radius:17px;padding:6px 2px}
+.story-recap-item .sr-pic{font-size:clamp(24px,calc(4.8*var(--u)),38px);line-height:1.12}
+.story-recap-item .sr-char{font-size:clamp(19px,calc(4*var(--u)),30px);line-height:1.18;white-space:nowrap}
+.story-recap-item.two-char .sr-char{font-size:clamp(15.5px,calc(3.3*var(--u)),24px)}
+.story-recap-item .sr-en{font-size:clamp(9.5px,calc(1.75*var(--u)),12.5px);line-height:1.15;
+  letter-spacing:-.3px;overflow-wrap:normal;word-break:normal}
+.review-grid{grid-template-columns:repeat(5,minmax(0,1fr));
+  max-height:min(calc(50*var(--u)),335px);gap:7px}
+.review-item{min-height:clamp(84px,calc(17*var(--u)),122px)}
+.review-item .ri-char{font-size:clamp(20px,calc(4.1*var(--u)),33px);line-height:1.25}
+.review-item.two-char .ri-char{font-size:clamp(16px,calc(3.4*var(--u)),26px)}
+.review-item .ri-pinyin{font-size:clamp(11px,calc(2*var(--u)),14.5px);line-height:1.28}
+.review-item .ri-en{font-size:clamp(10px,calc(1.85*var(--u)),13.5px);line-height:1.2;min-height:2.4em;
+  letter-spacing:-.3px;overflow-wrap:normal;word-break:normal}
+/* ten stars in a row on the home cards and in the game progress pill */
+.cat-stars{gap:1px}
+.cat-stars svg{width:clamp(10.5px,calc(1.85*var(--u)),14px);height:clamp(10.5px,calc(1.85*var(--u)),14px)}
+.progress-stars{gap:2px;padding:3px 12px}
+.progress-stars svg{width:clamp(16px,calc(3*var(--u)),26px);height:clamp(16px,calc(3*var(--u)),26px)}
+@media (min-width:900px){
+  .story-preview{grid-template-columns:repeat(5,minmax(0,1fr));max-width:600px}
+}
 </style>
 </head>
 <body>
@@ -1298,7 +1341,9 @@ var CATS = [
    {zh:"五",en:"five",py:"wǔ",zy:"ㄨˇ",num:5,clue:"It's the number 5 — like the fingers on one hand!"},
    {zh:"六",en:"six",py:"liù",zy:"ㄌㄧㄡˋ",num:6,clue:"Look — it's the number 6!"},
    {zh:"七",en:"seven",py:"qī",zy:"ㄑㄧ",num:7,clue:"Look — it's the number 7!"},
-   {zh:"八",en:"eight",py:"bā",zy:"ㄅㄚ",num:8,clue:"Look — it's the number 8!"}
+   {zh:"八",en:"eight",py:"bā",zy:"ㄅㄚ",num:8,clue:"Look — it's the number 8!"},
+   {zh:"九",en:"nine",py:"jiǔ",zy:"ㄐㄧㄡˇ",num:9,clue:"Look — it's the number 9!"},
+   {zh:"十",en:"ten",py:"shí",zy:"ㄕˊ",num:10,clue:"Look — it's the number 10! All your fingers!"}
  ]},
  { id:"animals", en:"Animals", zh:"動物", icon:"🐼", color:"#2fbf71", words:[
    {zh:"牛",en:"cow",py:"niú",zy:"ㄋㄧㄡˊ",pic:"🐮",clue:"It says moo!"},
@@ -1308,7 +1353,9 @@ var CATS = [
    {zh:"鳥",en:"bird",py:"niǎo",zy:"ㄋㄧㄠˇ",pic:"🐦",clue:"It flies and chirps!"},
    {zh:"魚",en:"fish",py:"yú",zy:"ㄩˊ",pic:"🐟",clue:"It swims in the water!"},
    {zh:"貓",en:"cat",py:"māo",zy:"ㄇㄠ",pic:"🐱",clue:"It says meow!"},
-   {zh:"豬",en:"pig",py:"zhū",zy:"ㄓㄨ",pic:"🐷",clue:"It says oink oink!"}
+   {zh:"豬",en:"pig",py:"zhū",zy:"ㄓㄨ",pic:"🐷",clue:"It says oink oink!"},
+   {zh:"兔",en:"rabbit",py:"tù",zy:"ㄊㄨˋ",pic:"🐰",clue:"It hops and wiggles its long ears!"},
+   {zh:"鴨",en:"duck",py:"yā",zy:"ㄧㄚ",pic:"🦆",clue:"It says quack quack and swims!"}
  ]},
  { id:"body", en:"My Body", zh:"身體", icon:"✋", color:"#4a90e2", words:[
    {zh:"口",en:"mouth",py:"kǒu",zy:"ㄎㄡˇ",pic:"👄",clue:"You eat and talk with it!"},
@@ -1318,7 +1365,9 @@ var CATS = [
    {zh:"目",en:"eye",py:"mù",zy:"ㄇㄨˋ",pic:"👁️",clue:"You see with it!"},
    {zh:"耳",en:"ear",py:"ěr",zy:"ㄦˇ",pic:"👂",clue:"You hear with it!"},
    {zh:"腳",en:"foot",py:"jiǎo",zy:"ㄐㄧㄠˇ",pic:"🦶",clue:"You walk and stomp with it!"},
-   {zh:"頭",en:"head",py:"tóu",zy:"ㄊㄡˊ",pic:"🧑",clue:"Your hat goes on it!"}
+   {zh:"頭",en:"head",py:"tóu",zy:"ㄊㄡˊ",pic:"🧑",clue:"Your hat goes on it!"},
+   {zh:"鼻",en:"nose",py:"bí",zy:"ㄅㄧˊ",pic:"👃",clue:"You smell flowers with it!"},
+   {zh:"臉",en:"face",py:"liǎn",zy:"ㄌㄧㄢˇ",pic:"😊",clue:"Your smile is on it!"}
  ]},
  { id:"plants", en:"Plants & Nature", zh:"植物", icon:"🌸", color:"#e85a9e", words:[
    {zh:"木",en:"tree",py:"mù",zy:"ㄇㄨˋ",pic:"🌳",clue:"Birds sit in its branches!"},
@@ -1328,7 +1377,9 @@ var CATS = [
    {zh:"花",en:"flower",py:"huā",zy:"ㄏㄨㄚ",pic:"🌸",clue:"It smells sweet and looks pretty!"},
    {zh:"草",en:"grass",py:"cǎo",zy:"ㄘㄠˇ",pic:"🌿",clue:"Green and soft under your feet!"},
    {zh:"菜",en:"vegetable",py:"cài",zy:"ㄘㄞˋ",pic:"🥬",clue:"Eat it to grow strong!"},
-   {zh:"葉",en:"leaf",py:"yè",zy:"ㄧㄝˋ",pic:"🍃",clue:"It grows on trees and flutters down!"}
+   {zh:"葉",en:"leaf",py:"yè",zy:"ㄧㄝˋ",pic:"🍃",clue:"It grows on trees and flutters down!"},
+   {zh:"山",en:"mountain",py:"shān",zy:"ㄕㄢ",pic:"⛰️",clue:"It is tall, tall, tall!"},
+   {zh:"日",en:"sun",py:"rì",zy:"ㄖˋ",pic:"☀️",clue:"It shines in the sky every day!"}
  ]},
  { id:"food", en:"Yummy Food", zh:"食物", icon:"🍚", color:"#f39c2c", words:[
    {zh:"水",en:"water",py:"shuǐ",zy:"ㄕㄨㄟˇ",pic:"💧",clue:"You drink it when you are thirsty!"},
@@ -1338,7 +1389,9 @@ var CATS = [
    {zh:"蛋",en:"egg",py:"dàn",zy:"ㄉㄢˋ",pic:"🥚",clue:"A hen lays it!"},
    {zh:"飯",en:"cooked rice",py:"fàn",zy:"ㄈㄢˋ",pic:"🍚",clue:"A warm bowl of yummy grains!"},
    {zh:"糖",en:"candy",py:"táng",zy:"ㄊㄤˊ",pic:"🍬",clue:"Sweet, sweet, sweet!"},
-   {zh:"麵",en:"noodles",py:"miàn",zy:"ㄇㄧㄢˋ",pic:"🍜",clue:"Long and slurpy!"}
+   {zh:"麵",en:"noodles",py:"miàn",zy:"ㄇㄧㄢˋ",pic:"🍜",clue:"Long and slurpy!"},
+   {zh:"豆",en:"bean",py:"dòu",zy:"ㄉㄡˋ",pic:"🫘",clue:"Tiny and round, in a pod!"},
+   {zh:"肉",en:"meat",py:"ròu",zy:"ㄖㄡˋ",pic:"🍖",clue:"Yummy and chewy!"}
  ]},
  { id:"family", en:"My Family", zh:"家人", icon:"🏠", color:"#8e6fd8", words:[
    {zh:"爸爸",en:"dad",py:"bàba",zy:"ㄅㄚˋ˙ㄅㄚ",pic:"👨",clue:"He is your father!"},
@@ -1348,7 +1401,9 @@ var CATS = [
    {zh:"弟弟",en:"younger brother",py:"dìdi",zy:"ㄉㄧˋ˙ㄉㄧ",pic:"🧒",clue:"Your little brother!"},
    {zh:"妹妹",en:"younger sister",py:"mèimei",zy:"ㄇㄟˋ˙ㄇㄟ",pic:"👶",clue:"Your little sister!"},
    {zh:"爺爺",en:"grandpa",py:"yéye",zy:"ㄧㄝˊ˙ㄧㄝ",pic:"👴",clue:"Dad's dad — grandpa!"},
-   {zh:"奶奶",en:"grandma",py:"nǎinai",zy:"ㄋㄞˇ˙ㄋㄞ",pic:"👵",clue:"Dad's mom — grandma!"}
+   {zh:"奶奶",en:"grandma",py:"nǎinai",zy:"ㄋㄞˇ˙ㄋㄞ",pic:"👵",clue:"Dad's mom — grandma!"},
+   {zh:"叔叔",en:"uncle",py:"shūshu",zy:"ㄕㄨ˙ㄕㄨ",pic:"🧔",clue:"Dad's younger brother — uncle!"},
+   {zh:"阿姨",en:"auntie",py:"āyí",zy:"ㄚㄧˊ",pic:"👩‍🦱",clue:"Mom's sister — auntie!"}
  ]}
 ];
 
@@ -1373,7 +1428,9 @@ var STORY_LINES = {
     "Five stones — just like the fingers on one hand!",
     "Six stones curved around a big tree.",
     "Seven stones climbed up the sunny hill.",
-    "Eight stones reached the treasure gate. We made it!"
+    "Eight stones twinkled under the rainbow.",
+    "Nine stones zigzagged past the waterfall.",
+    "Ten stones reached the treasure gate. We made it!"
   ],
   animals:[
     "Panda met a cow munching grass. Moo!",
@@ -1383,7 +1440,9 @@ var STORY_LINES = {
     "A little bird sang from the fence. Chirp chirp!",
     "In the pond, a fish splashed and swam in circles.",
     "A cat curled up in the sunshine. Meow!",
-    "And a round pig rolled in the mud. Oink oink!"
+    "A round pig rolled in the mud. Oink oink!",
+    "A rabbit hopped by, wiggling its long ears.",
+    "And a duck splashed in the pond. Quack quack!"
   ],
   body:[
     "Panda opened its mouth wide for a big bite.",
@@ -1393,7 +1452,9 @@ var STORY_LINES = {
     "Panda blinked its eye and looked all around.",
     "Panda listened with its ear for the music.",
     "Panda stomped its foot to the beat.",
-    "Panda put a leaf hat on its head. Time to dance!"
+    "Panda put a leaf hat on its head.",
+    "Panda sniffed a flower with its nose. Mmm!",
+    "Panda smiled with its whole face. Time to dance!"
   ],
   plants:[
     "A tall tree stretched its branches to the sky.",
@@ -1403,7 +1464,9 @@ var STORY_LINES = {
     "A pink flower opened its petals and smiled.",
     "Soft grass tickled Panda's feet.",
     "A leafy vegetable grew in neat green rows.",
-    "One leaf fluttered down and landed on Panda's nose!"
+    "One leaf fluttered down and landed on Panda's nose!",
+    "Far away stood a tall, tall mountain.",
+    "And the warm sun smiled down on the garden."
   ],
   food:[
     "Panda poured a cool cup of water.",
@@ -1413,7 +1476,9 @@ var STORY_LINES = {
     "A hen laid a smooth, round egg.",
     "A bowl of cooked rice smelled warm and yummy.",
     "A sweet candy sparkled like a tiny jewel.",
-    "Long noodles wiggled and slurped. Slurp!"
+    "Long noodles wiggled and slurped. Slurp!",
+    "Tiny beans hid inside their green pods.",
+    "And a yummy piece of meat was ready to share."
   ],
   family:[
     "Dad opened his arms for a big hug.",
@@ -1423,7 +1488,9 @@ var STORY_LINES = {
     "Younger brother giggled and hid behind the chair.",
     "Younger sister clapped her hands with joy.",
     "Grandpa told a funny story from long ago.",
-    "Grandma baked a warm snack for everyone."
+    "Grandma baked a warm snack for everyone.",
+    "Uncle arrived with a big, friendly laugh.",
+    "And auntie gave Panda a warm, cozy hug."
   ]
 };
 
@@ -1663,7 +1730,7 @@ function beginGame(){
 }
 
 /* ================= story intro: watch & listen first =================
-   Slide 0 = opening, slides 1..8 = one word each (picture + character),
+   Slide 0 = opening, slides 1..10 = one word each (picture + character),
    last slide = recap of every word. English narration tells the story;
    each word is then spoken in Mandarin. Auto-plays like a video, with
    pause / previous / next / replay, and a skip button for repeat plays. */
@@ -1799,7 +1866,7 @@ function renderStory(autoplay){
     setCaption(STORY_OPENINGS[cat.id]);
   } else if(isRecap){
     var items = cat.words.map(function(w, k){
-      return '<button class="story-recap-item" data-word="'+k+'" style="animation-delay:'+(k*0.08)+'s"'
+      return '<button class="story-recap-item'+(w.zh.length>1?" two-char":"")+'" data-word="'+k+'" style="animation-delay:'+(k*0.08)+'s"'
         + ' aria-label="Hear '+w.en+' again">'
         + '<span class="sr-pic">'+pictureHTML(w, w.num?"small":"")+'</span>'
         + '<span class="sr-char">'+w.zh+'</span>'
