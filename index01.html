@@ -270,6 +270,10 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 @media (prefers-color-scheme: dark){.num-pic{color:var(--accent)}}
 .num-pic.big{font-size:1.12em}
 .stage-pic .num-pic{color:var(--accent)}
+/* inline SVG / swatch / pair pictures size with the container font */
+.pic-svg{display:inline-flex;line-height:0;vertical-align:middle}
+.pic-svg svg{width:1.25em;height:1.25em;display:block}
+.pic-duo{display:inline-block;font-size:.6em;line-height:1;letter-spacing:-.06em;white-space:nowrap}
 
 /* ---------- reward overlay ---------- */
 .reward{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
@@ -1776,46 +1780,46 @@ var LEVEL2_DEFS = [
  { id:"body", en:"My Body", zh:"身體", icon:"✋", color:"#4a90e2",
    opening:"Panda is learning more body words today. Wiggle, point, and shrug along!",
    tuples:[
-    ["眉", "eyebrow", "méi", "ㄇㄟˊ", "🤨", "It sits above your eye!", "Panda raised one eyebrow. Surprise!"],
+    ["眉", "eyebrow", "méi", "ㄇㄟˊ", "svg:face-brow1", "It sits above your eye!", "Panda raised one eyebrow. Surprise!"],
     ["舌", "tongue", "shé", "ㄕㄜˊ", "👅", "You taste yummy food with it!", "Panda stuck out its tongue to taste a berry."],
     ["指", "finger", "zhǐ", "ㄓˇ", "👆", "You point with it!", "Panda pointed one finger at the stars."],
-    ["肩", "shoulder", "jiān", "ㄐㄧㄢ", "🧍", "It is between your neck and arm — shrug it!", "Panda shrugged its shoulders up and down."],
-    ["腿", "leg", "tuǐ", "ㄊㄨㄟˇ", "🦵", "You kick a ball with it!", "Panda kicked a ball with its leg."],
-    ["背", "back", "bèi", "ㄅㄟˋ", "🧍‍♂️", "Your backpack rests on it!", "Panda carried a backpack on its back."],
-    ["胸", "chest", "xiōng", "ㄒㄩㄥ", "🫁", "It rises when you take a deep breath!", "Panda puffed out its chest and breathed deeply."],
-    ["腰", "waist", "yāo", "ㄧㄠ", "👖", "A belt goes around it!", "Panda tied a belt around its waist."],
-    ["膝", "knee", "xī", "ㄒㄧ", "🦿", "It bends in the middle of your leg!", "Panda bent its knee and took a bow."],
-    ["肘", "elbow", "zhǒu", "ㄓㄡˇ", "💪", "It bends in the middle of your arm!", "Panda bent its elbow and flexed."],
-    ["腕", "wrist", "wàn", "ㄨㄢˋ", "⌚", "A watch goes around it!", "Panda wore a watch on its wrist."],
-    ["頸", "neck", "jǐng", "ㄐㄧㄥˇ", "🧣", "A scarf wraps around it!", "Panda wrapped a scarf around its neck."],
-    ["喉", "throat", "hóu", "ㄏㄡˊ", "🗣️", "Your voice comes through it!", "Panda cleared its throat and sang."],
-    ["唇", "lips", "chún", "ㄔㄨㄣˊ", "💋", "You smile and kiss with them!", "Panda puckered its lips for a kiss."],
-    ["頰", "cheek", "jiá", "ㄐㄧㄚˊ", "😊", "It turns pink when you blush!", "Panda's cheek turned pink with a smile."]
+    ["肩", "shoulder", "jiān", "ㄐㄧㄢ", "svg:body-shoulder", "It is between your neck and arm — shrug it!", "Panda shrugged its shoulders up and down."],
+    ["腿", "leg", "tuǐ", "ㄊㄨㄟˇ", "svg:body-leg", "You kick a ball with it!", "Panda kicked a ball with its leg."],
+    ["背", "back", "bèi", "ㄅㄟˋ", "svg:body-back", "Your backpack rests on it!", "Panda carried a backpack on its back."],
+    ["胸", "chest", "xiōng", "ㄒㄩㄥ", "svg:body-chest", "It rises when you take a deep breath!", "Panda puffed out its chest and breathed deeply."],
+    ["腰", "waist", "yāo", "ㄧㄠ", "svg:body-waist", "A belt goes around it!", "Panda tied a belt around its waist."],
+    ["膝", "knee", "xī", "ㄒㄧ", "svg:body-knee", "It bends in the middle of your leg!", "Panda bent its knee and took a bow."],
+    ["肘", "elbow", "zhǒu", "ㄓㄡˇ", "svg:body-elbow", "It bends in the middle of your arm!", "Panda bent its elbow and flexed."],
+    ["腕", "wrist", "wàn", "ㄨㄢˋ", "svg:wrist", "A watch goes around it!", "Panda wore a watch on its wrist."],
+    ["頸", "neck", "jǐng", "ㄐㄧㄥˇ", "svg:neck", "A scarf wraps around it!", "Panda wrapped a scarf around its neck."],
+    ["喉", "throat", "hóu", "ㄏㄡˊ", "svg:throat", "Your voice comes through it!", "Panda cleared its throat and sang."],
+    ["唇", "lips", "chún", "ㄔㄨㄣˊ", "svg:face-lips", "You smile and kiss with them!", "Panda puckered its lips for a kiss."],
+    ["頰", "cheek", "jiá", "ㄐㄧㄚˊ", "svg:face-cheek", "It turns pink when you blush!", "Panda's cheek turned pink with a smile."]
    ]},
  { id:"plants", en:"Plants & Nature", zh:"植物", icon:"🌸", color:"#e85a9e",
    opening:"Panda explored rivers, seas, and forests. Let's see what nature shows us today!",
    tuples:[
     ["月", "moon", "yuè", "ㄩㄝˋ", "🌙", "It glows in the night sky!", "The moon glowed softly over the garden."],
-    ["河", "river", "hé", "ㄏㄜˊ", "🏞️", "Water flows along it!", "A river sparkled as it flowed past the garden."],
+    ["河", "river", "hé", "ㄏㄜˊ", "svg:river", "Water flows along it!", "A river sparkled as it flowed past the garden."],
     ["海", "sea", "hǎi", "ㄏㄞˇ", "🌊", "It is big, blue, and full of waves!", "Far away, the sea rolled with blue waves."],
     ["星", "star", "xīng", "ㄒㄧㄥ", "⭐", "It twinkles in the night sky!", "One star twinkled above the tallest tree."],
-    ["林", "forest", "lín", "ㄌㄧㄣˊ", "🌲", "Many trees grow together there!", "Panda peeked into a cool, green forest."],
-    ["土", "soil", "tǔ", "ㄊㄨˇ", "🪴", "Plants grow in it!", "Panda patted the soft soil around a seed."],
+    ["林", "forest", "lín", "ㄌㄧㄣˊ", "svg:forest", "Many trees grow together there!", "Panda peeked into a cool, green forest."],
+    ["土", "soil", "tǔ", "ㄊㄨˇ", "svg:soil-mound", "Plants grow in it!", "Panda patted the soft soil around a seed."],
     ["石", "stone", "shí", "ㄕˊ", "🪨", "It is hard and gray!", "A smooth stone sat beside the path."],
     ["田", "field", "tián", "ㄊㄧㄢˊ", "🌾", "Rice and vegetables grow there!", "A green field stretched toward the hills."],
-    ["湖", "lake", "hú", "ㄏㄨˊ", "🪷", "Calm water where lotus flowers float!", "A calm lake mirrored the blue sky."],
+    ["湖", "lake", "hú", "ㄏㄨˊ", "svg:lake", "Calm water where lotus flowers float!", "A calm lake mirrored the blue sky."],
     ["島", "island", "dǎo", "ㄉㄠˇ", "🏝️", "Land with water all around it!", "A tiny island sat in the middle of the sea."],
     ["樹", "tree", "shù", "ㄕㄨˋ", "🌳", "Birds sit in its branches!", "A tall tree stretched its branches to the sky."],
-    ["泉", "spring", "quán", "ㄑㄩㄢˊ", "⛲", "Water bubbles up from the ground!", "A spring bubbled up, cool and clear."],
-    ["溪", "stream", "xī", "ㄒㄧ", "💦", "A small river that trickles along!", "A stream trickled over smooth stones."],
-    ["沙", "sand", "shā", "ㄕㄚ", "🏖️", "Tiny grains at the beach!", "Panda built a castle in the sand."],
+    ["泉", "spring", "quán", "ㄑㄩㄢˊ", "svg:spring", "Water bubbles up from the ground!", "A spring bubbled up, cool and clear."],
+    ["溪", "stream", "xī", "ㄒㄧ", "svg:stream", "A small river that trickles along!", "A stream trickled over smooth stones."],
+    ["沙", "sand", "shā", "ㄕㄚ", "svg:sand", "Tiny grains at the beach!", "Panda built a castle in the sand."],
     ["火", "fire", "huǒ", "ㄏㄨㄛˇ", "🔥", "It is hot and glows orange!", "A campfire crackled and glowed orange."]
    ]},
  { id:"food", en:"Yummy Food", zh:"食物", icon:"🍚", color:"#f39c2c",
    opening:"Snack time again — with fifteen new yummy foods to discover!",
    tuples:[
     ["湯", "soup", "tāng", "ㄊㄤ", "🍲", "Warm and yummy in a bowl — sip it!", "Panda sipped warm soup from a big bowl."],
-    ["包子", "bun", "bāozi", "ㄅㄠ˙ㄗ", "🥟", "A soft steamed bun with yummy filling!", "A fluffy bun steamed in the basket."],
+    ["包子", "bun", "bāozi", "ㄅㄠ˙ㄗ", "svg:bun", "A soft steamed bun with yummy filling!", "A fluffy bun steamed in the basket."],
     ["餅乾", "cookie", "bǐnggān", "ㄅㄧㄥˇㄍㄢ", "🍪", "Crunchy, sweet, and round!", "Panda nibbled a crunchy cookie."],
     ["香蕉", "banana", "xiāngjiāo", "ㄒㄧㄤㄐㄧㄠ", "🍌", "A yellow fruit you peel!", "Panda peeled a yellow banana."],
     ["鹽", "salt", "yán", "ㄧㄢˊ", "🧂", "A tiny sprinkle makes food tasty!", "Panda sprinkled a tiny pinch of salt."],
@@ -1823,7 +1827,7 @@ var LEVEL2_DEFS = [
     ["西瓜", "watermelon", "xīguā", "ㄒㄧㄍㄨㄚ", "🍉", "Big, green outside and red inside!", "Panda shared a sweet slice of watermelon."],
     ["漢堡", "hamburger", "hànbǎo", "ㄏㄢˋㄅㄠˇ", "🍔", "A bun with yummy layers inside!", "A hamburger stacked up tall and yummy."],
     ["披薩", "pizza", "pīsà", "ㄆㄧㄙㄚˋ", "🍕", "A cheesy triangle slice!", "Panda pulled a cheesy slice of pizza."],
-    ["冰棒", "popsicle", "bīngbàng", "ㄅㄧㄥㄅㄤˋ", "🍦", "A cold, sweet treat on a stick!", "Panda licked a cold, sweet popsicle."],
+    ["冰棒", "popsicle", "bīngbàng", "ㄅㄧㄥㄅㄤˋ", "svg:popsicle", "A cold, sweet treat on a stick!", "Panda licked a cold, sweet popsicle."],
     ["蘋果", "apple", "píngguǒ", "ㄆㄧㄥˊㄍㄨㄛˇ", "🍎", "Red, round, and crunchy!", "Panda crunched a shiny red apple."],
     ["草莓", "strawberry", "cǎoméi", "ㄘㄠˇㄇㄟˊ", "🍓", "Red with tiny seeds outside!", "Panda picked a sweet strawberry."],
     ["麵包", "bread", "miànbāo", "ㄇㄧㄢˋㄅㄠ", "🍞", "Soft slices for sandwiches!", "Warm bread came out of the oven."],
@@ -1833,38 +1837,38 @@ var LEVEL2_DEFS = [
  { id:"family", en:"My Family", zh:"家人", icon:"🏠", color:"#8e6fd8",
    opening:"More family and friends are visiting Panda today. Let's say hello to everyone!",
    tuples:[
-    ["伯伯", "Dad's older brother", "bóbo", "ㄅㄛˊ˙ㄅㄛ", "👨‍🦳", "Dad's older brother!", "Dad's older brother arrived with a warm smile."],
-    ["姑姑", "Dad's sister", "gūgu", "ㄍㄨ˙ㄍㄨ", "👩‍🦳", "Dad's sister!", "Dad's sister brought a basket of fruit."],
-    ["舅舅", "Mom's brother", "jiùjiu", "ㄐㄧㄡˋ˙ㄐㄧㄡ", "🧔‍♂️", "Mom's brother!", "Mom's brother told a very funny joke."],
-    ["表哥", "older boy cousin", "biǎogē", "ㄅㄧㄠˇㄍㄜ", "🧑", "Your older boy cousin!", "Older boy cousin taught Panda a new game."],
-    ["表姐", "older girl cousin", "biǎojiě", "ㄅㄧㄠˇㄐㄧㄝˇ", "👩‍🦰", "Your older girl cousin!", "Older girl cousin braided a flower crown."],
-    ["寶寶", "baby", "bǎobao", "ㄅㄠˇ˙ㄅㄠ", "👶🏻", "A tiny little one who giggles!", "The baby giggled and kicked tiny feet."],
-    ["兒童", "child", "értóng", "ㄦˊㄊㄨㄥˊ", "🧒🏻", "A young kid, just like you!", "A child ran in to play with Panda."],
-    ["家人", "family", "jiārén", "ㄐㄧㄚㄖㄣˊ", "👨‍👩‍👧", "The people who love you at home!", "Panda's family gathered for a big hug."],
+    ["伯伯", "Dad's older brother", "bóbo", "ㄅㄛˊ˙ㄅㄛ", "svg:p-uncle-older", "Dad's older brother!", "Dad's older brother arrived with a warm smile."],
+    ["姑姑", "Dad's sister", "gūgu", "ㄍㄨ˙ㄍㄨ", "svg:p-aunt-dad", "Dad's sister!", "Dad's sister brought a basket of fruit."],
+    ["舅舅", "Mom's brother", "jiùjiu", "ㄐㄧㄡˋ˙ㄐㄧㄡ", "svg:p-uncle-mom", "Mom's brother!", "Mom's brother told a very funny joke."],
+    ["表哥", "older boy cousin", "biǎogē", "ㄅㄧㄠˇㄍㄜ", "svg:p-cousin-boy-older", "Your older boy cousin!", "Older boy cousin taught Panda a new game."],
+    ["表姐", "older girl cousin", "biǎojiě", "ㄅㄧㄠˇㄐㄧㄝˇ", "svg:p-cousin-girl-older", "Your older girl cousin!", "Older girl cousin braided a flower crown."],
+    ["寶寶", "baby", "bǎobao", "ㄅㄠˇ˙ㄅㄠ", "svg:p-baby", "A tiny little one who giggles!", "The baby giggled and kicked tiny feet."],
+    ["兒童", "child", "értóng", "ㄦˊㄊㄨㄥˊ", "duo:👦👧", "A young kid, just like you!", "A child ran in to play with Panda."],
+    ["家人", "family", "jiārén", "ㄐㄧㄚㄖㄣˊ", "svg:family-group", "The people who love you at home!", "Panda's family gathered for a big hug."],
     ["朋友", "friend", "péngyou", "ㄆㄥˊ˙ㄧㄡ", "🧑‍🤝‍🧑", "Someone you play and share with!", "Panda's friend brought a ball to share."],
-    ["鄰居", "neighbor", "línjū", "ㄌㄧㄣˊㄐㄩ", "🏡", "Someone who lives next door!", "A friendly neighbor waved from next door."],
-    ["男生", "boy", "nánshēng", "ㄋㄢˊㄕㄥ", "👦", "A young male kid!", "A boy kicked a ball across the park."],
-    ["女生", "girl", "nǚshēng", "ㄋㄩˇㄕㄥ", "👧", "A young female kid!", "A girl skipped rope and laughed."],
-    ["大人", "grown-up", "dàrén", "ㄉㄚˋㄖㄣˊ", "🧑", "Not a kid anymore — tall and grown!", "A grown-up helped Panda reach the shelf."],
-    ["小孩", "kid", "xiǎohái", "ㄒㄧㄠˇㄏㄞˊ", "🧒", "A young child, just like you!", "A kid waved and ran over to play."],
-    ["老人", "elderly person", "lǎorén", "ㄌㄠˇㄖㄣˊ", "🧓", "An older person with gray hair!", "An elderly person told stories on the bench."]
+    ["鄰居", "neighbor", "línjū", "ㄌㄧㄣˊㄐㄩ", "svg:neighbor", "Someone who lives next door!", "A friendly neighbor waved from next door."],
+    ["男生", "boy", "nánshēng", "ㄋㄢˊㄕㄥ", "svg:p-boy", "A young male kid!", "A boy kicked a ball across the park."],
+    ["女生", "girl", "nǚshēng", "ㄋㄩˇㄕㄥ", "svg:p-girl", "A young female kid!", "A girl skipped rope and laughed."],
+    ["大人", "grown-up", "dàrén", "ㄉㄚˋㄖㄣˊ", "svg:p-grownup", "Not a kid anymore — tall and grown!", "A grown-up helped Panda reach the shelf."],
+    ["小孩", "kid", "xiǎohái", "ㄒㄧㄠˇㄏㄞˊ", "svg:p-kid", "A young child, just like you!", "A kid waved and ran over to play."],
+    ["老人", "elderly person", "lǎorén", "ㄌㄠˇㄖㄣˊ", "svg:p-elder", "An older person with gray hair!", "An elderly person told stories on the bench."]
    ]},
  { id:"colors", en:"Colors", zh:"顏色", icon:"🌈", color:"#f15bb5",
    opening:"Panda found a box of rainbow paints! Let's splash, mix, and meet the colors.",
    tuples:[
-    ["白", "white", "bái", "ㄅㄞˊ", "⚪", "Like fresh snow!", "Panda painted a white cloud."],
-    ["黑", "black", "hēi", "ㄏㄟ", "⚫", "Like the night sky!", "Panda drew a black night sky."],
-    ["紅", "red", "hóng", "ㄏㄨㄥˊ", "🔴", "Like a shiny apple!", "Panda splashed bright red on the paper."],
-    ["黃", "yellow", "huáng", "ㄏㄨㄤˊ", "🟡", "Like the sunny sun!", "A yellow sun smiled from the corner."],
-    ["藍", "blue", "lán", "ㄌㄢˊ", "🔵", "Like the deep sea!", "Panda painted blue waves below."],
-    ["綠", "green", "lǜ", "ㄌㄩˋ", "🟢", "Like fresh grass!", "Green grass grew along the bottom."],
-    ["紫", "purple", "zǐ", "ㄗˇ", "🟣", "Like juicy grapes!", "Panda dotted purple grapes on a vine."],
-    ["灰", "gray", "huī", "ㄏㄨㄟ", "🩶", "Like a soft rain cloud!", "A gray cloud drifted across the top."],
-    ["橘色", "orange", "júsè", "ㄐㄩˊㄙㄜˋ", "🍊", "Like a juicy orange!", "Panda squeezed orange paint onto a pumpkin."],
-    ["棕", "brown", "zōng", "ㄗㄨㄥ", "🟤", "Like a tree trunk!", "Panda painted a brown tree trunk."],
-    ["金", "gold", "jīn", "ㄐㄧㄣ", "🥇", "Shiny like a winner's medal!", "Gold sparkles twinkled around the sun."],
-    ["銀", "silver", "yín", "ㄧㄣˊ", "🥈", "Shiny like the moon!", "Silver stars shimmered in the sky."],
-    ["粉紅", "pink", "fěnhóng", "ㄈㄣˇㄏㄨㄥˊ", "🩷", "Soft like cherry blossoms!", "Pink blossoms floated over the garden."],
+    ["白", "white", "bái", "ㄅㄞˊ", "sw:#ffffff", "Like fresh snow!", "Panda painted a white cloud."],
+    ["黑", "black", "hēi", "ㄏㄟ", "sw:#212121", "Like the night sky!", "Panda drew a black night sky."],
+    ["紅", "red", "hóng", "ㄏㄨㄥˊ", "sw:#e53935", "Like a shiny apple!", "Panda splashed bright red on the paper."],
+    ["黃", "yellow", "huáng", "ㄏㄨㄤˊ", "sw:#fdd835", "Like the sunny sun!", "A yellow sun smiled from the corner."],
+    ["藍", "blue", "lán", "ㄌㄢˊ", "sw:#1e88e5", "Like the deep sea!", "Panda painted blue waves below."],
+    ["綠", "green", "lǜ", "ㄌㄩˋ", "sw:#43a047", "Like fresh grass!", "Green grass grew along the bottom."],
+    ["紫", "purple", "zǐ", "ㄗˇ", "sw:#8e24aa", "Like juicy grapes!", "Panda dotted purple grapes on a vine."],
+    ["灰", "gray", "huī", "ㄏㄨㄟ", "sw:#9e9e9e", "Like a soft rain cloud!", "A gray cloud drifted across the top."],
+    ["橘色", "orange", "júsè", "ㄐㄩˊㄙㄜˋ", "sw:#fb8c00", "Like a juicy orange!", "Panda squeezed orange paint onto a pumpkin."],
+    ["棕", "brown", "zōng", "ㄗㄨㄥ", "sw:#6d4c41", "Like a tree trunk!", "Panda painted a brown tree trunk."],
+    ["金", "gold", "jīn", "ㄐㄧㄣ", "sw:gold", "Shiny like a winner's medal!", "Gold sparkles twinkled around the sun."],
+    ["銀", "silver", "yín", "ㄧㄣˊ", "sw:silver", "Shiny like the moon!", "Silver stars shimmered in the sky."],
+    ["粉紅", "pink", "fěnhóng", "ㄈㄣˇㄏㄨㄥˊ", "sw:#f48fb1", "Soft like cherry blossoms!", "Pink blossoms floated over the garden."],
     ["彩虹", "rainbow", "cǎihóng", "ㄘㄞˇㄏㄨㄥˊ", "🌈", "Colors arch across the sky after rain!", "A rainbow arched over Panda's painting."],
     ["顏色", "color", "yánsè", "ㄧㄢˊㄙㄜˋ", "🎨", "Red, blue, and green are each one!", "Panda mixed every color on the palette."]
    ]},
@@ -1872,17 +1876,17 @@ var LEVEL2_DEFS = [
    opening:"Panda is full of energy today! Let's move, play, and meet the action words.",
    tuples:[
     ["走", "walk", "zǒu", "ㄗㄡˇ", "🚶", "Move step by step!", "Panda decided to walk to the park."],
-    ["坐", "sit", "zuò", "ㄗㄨㄛˋ", "🪑", "Rest on a chair!", "Panda can sit on the bench."],
+    ["坐", "sit", "zuò", "ㄗㄨㄛˋ", "svg:act-sit", "Rest on a chair!", "Panda can sit on the bench."],
     ["站", "stand", "zhàn", "ㄓㄢˋ", "🧍", "Up on your feet!", "Panda can stand tall like a tree."],
-    ["吃", "eat", "chī", "ㄔ", "🍽️", "Yummy food goes in your mouth!", "Panda can eat a crunchy apple."],
-    ["喝", "drink", "hē", "ㄏㄜ", "🥤", "Sip some water!", "Panda can drink cool water."],
-    ["看", "look", "kàn", "ㄎㄢˋ", "👀", "Use your eyes!", "Panda can look at the rainbow."],
-    ["聽", "listen", "tīng", "ㄊㄧㄥ", "🎧", "Use your ears!", "Panda can listen to the birds sing."],
+    ["吃", "eat", "chī", "ㄔ", "svg:act-eat", "Yummy food goes in your mouth!", "Panda can eat a crunchy apple."],
+    ["喝", "drink", "hē", "ㄏㄜ", "svg:act-drink", "Sip some water!", "Panda can drink cool water."],
+    ["看", "look", "kàn", "ㄎㄢˋ", "svg:act-look", "Use your eyes!", "Panda can look at the rainbow."],
+    ["聽", "listen", "tīng", "ㄊㄧㄥ", "svg:act-listen", "Use your ears!", "Panda can listen to the birds sing."],
     ["說", "speak", "shuō", "ㄕㄨㄛ", "🗣️", "Words come out of your mouth!", "Panda can speak in a friendly voice."],
     ["笑", "laugh", "xiào", "ㄒㄧㄠˋ", "😄", "Ha ha ha!", "Panda can laugh at a funny joke."],
     ["哭", "cry", "kū", "ㄎㄨ", "😢", "Tears roll down!", "Panda might cry when it feels sad."],
     ["跑", "run", "pǎo", "ㄆㄠˇ", "🏃", "Fast, fast, fast!", "Panda can run around the track."],
-    ["跳", "jump", "tiào", "ㄊㄧㄠˋ", "🤸", "Up into the air!", "Panda can jump over a puddle."],
+    ["跳", "jump", "tiào", "ㄊㄧㄠˋ", "svg:act-jump", "Up into the air!", "Panda can jump over a puddle."],
     ["睡", "sleep", "shuì", "ㄕㄨㄟˋ", "😴", "Close your eyes and rest!", "Panda can sleep under a cozy blanket."],
     ["拍手", "clap", "pāishǒu", "ㄆㄞㄕㄡˇ", "👏", "Put your hands together — clap clap!", "Panda can clap to the music."],
     ["揮手", "wave", "huīshǒu", "ㄏㄨㄟㄕㄡˇ", "👋", "Move your hand to say hello!", "Panda can wave hello to friends."]
@@ -1894,24 +1898,24 @@ var LEVEL3_DEFS = [
    tuples:[
     ["十", "ten", "shí", "ㄕˊ", "10", "Ten ones make one of these!", "Panda counted ten ones and bundled them into one ten."],
     ["百", "hundred", "bǎi", "ㄅㄞˇ", "100", "Ten tens make one of these!", "Ten bundles of ten became one big hundred."],
-    ["千", "thousand", "qiān", "ㄑㄧㄢ", "1K", "Ten hundreds make one of these!", "Panda stacked ten hundreds into a tall thousand."],
-    ["萬", "ten thousand", "wàn", "ㄨㄢˋ", "10K", "Ten thousands make one of these!", "Stars filled the sky — ten thousand twinkles!"],
+    ["千", "thousand", "qiān", "ㄑㄧㄢ", "1000", "Ten hundreds make one of these!", "Panda stacked ten hundreds into a tall thousand."],
+    ["萬", "ten thousand", "wàn", "ㄨㄢˋ", "10000", "Ten thousands make one of these!", "Stars filled the sky — ten thousand twinkles!"],
     ["億", "hundred million", "yì", "ㄧˋ", "100M", "A huge number — one hundred million!", "Panda imagined a hundred million grains of sand."],
     ["兆", "trillion", "zhào", "ㄓㄠˋ", "1T", "An enormous number — one trillion!", "A trillion stars sparkled beyond counting."],
     ["零", "zero", "líng", "ㄌㄧㄥˊ", "0", "Nothing at all — zero cookies left!", "Panda ate the last cookie. Zero were left!"],
-    ["個", "counter word", "gè", "ㄍㄜˋ", "🍎", "We say one of these for an apple!", "Panda picked one apple — one counter word!"],
-    ["位", "place", "wèi", "ㄨㄟˋ", "💺", "Every digit sits in its own spot!", "Each number found its own place to sit."],
+    ["個", "counter word", "gè", "ㄍㄜˋ", "duo:1🍎", "We say one of these for an apple!", "Panda picked one apple — one counter word!"],
+    ["位", "place", "wèi", "ㄨㄟˋ", "svg:place", "Every digit sits in its own spot!", "Each number found its own place to sit."],
     ["數", "number", "shù", "ㄕㄨˋ", "🔢", "One, two, three — each one is this!", "Panda wrote every number on a big chart."],
     ["加", "plus", "jiā", "ㄐㄧㄚ", "➕", "Put together and count more!", "Two apples plus one apple made three."],
     ["減", "minus", "jiǎn", "ㄐㄧㄢˇ", "➖", "Take some away and count fewer!", "Three cookies minus one left two."],
     ["乘", "times", "chéng", "ㄔㄥˊ", "✖️", "Groups of the same number, counted fast!", "Two groups of three stars made six."],
     ["除", "divided by", "chú", "ㄔㄨˊ", "➗", "Share equally into groups!", "Six berries divided by two gave three each."],
     ["半", "half", "bàn", "ㄅㄢˋ", "½", "One of two equal pieces!", "Panda shared half the watermelon with a friend."],
-    ["雙", "pair", "shuāng", "ㄕㄨㄤ", "👟", "Two that go together, like shoes!", "Panda put on a pair of red shoes."],
-    ["對", "pair of", "duì", "ㄉㄨㄟˋ", "🧦", "Two matching ones, like socks!", "A pair of socks kept Panda's feet warm."],
-    ["倍", "times as many", "bèi", "ㄅㄟˋ", "✌️", "Twice as many is two of these!", "Panda's tower grew twice as tall!"],
+    ["雙", "pair", "shuāng", "ㄕㄨㄤ", "duo:👟👟", "Two that go together, like shoes!", "Panda put on a pair of red shoes."],
+    ["對", "pair of", "duì", "ㄉㄨㄟˋ", "duo:🧦🧦", "Two matching ones, like socks!", "A pair of socks kept Panda's feet warm."],
+    ["倍", "times as many", "bèi", "ㄅㄟˋ", "svg:double", "Twice as many is two of these!", "Panda's tower grew twice as tall!"],
     ["共", "together", "gòng", "ㄍㄨㄥˋ", "🤝", "Everyone and everything together!", "Altogether, Panda and friends had ten balloons."],
-    ["總", "total", "zǒng", "ㄗㄨㄥˇ", "🧾", "Add it all up — this is the whole amount!", "Panda counted the total: twenty stars!"]
+    ["總", "total", "zǒng", "ㄗㄨㄥˇ", "svg:total", "Add it all up — this is the whole amount!", "Panda counted the total: twenty stars!"]
    ]},
  { id:"animals", en:"Animals", zh:"動物", icon:"🐼", color:"#2fbf71",
    opening:"Panda traveled to the jungle, the ocean, and the ice to meet twenty amazing animals!",
@@ -1923,7 +1927,7 @@ var LEVEL3_DEFS = [
     ["鯊", "shark", "shā", "ㄕㄚ", "🦈", "It has sharp teeth and a fin!", "A shark fin glided through the waves."],
     ["鷹", "eagle", "yīng", "ㄧㄥ", "🦅", "It soars high with strong wings!", "An eagle soared high above the mountains."],
     ["鴿", "pigeon", "gē", "ㄍㄜ", "🕊️", "It coos and pecks in the park!", "A pigeon cooed and pecked at crumbs."],
-    ["燕", "swallow", "yàn", "ㄧㄢˋ", "🐦", "A small bird with a forked tail!", "A swallow swooped under the roof eaves."],
+    ["燕", "swallow", "yàn", "ㄧㄢˋ", "svg:swallow", "A small bird with a forked tail!", "A swallow swooped under the roof eaves."],
     ["蜂", "bee", "fēng", "ㄈㄥ", "🐝", "It buzzes and makes honey!", "A bee buzzed from flower to flower."],
     ["蟻", "ant", "yǐ", "ㄧˇ", "🐜", "Tiny but very strong!", "A tiny ant carried a big crumb home."],
     ["鼠", "mouse", "shǔ", "ㄕㄨˇ", "🐭", "Small, gray, and squeaky!", "A mouse squeaked and nibbled cheese."],
@@ -1935,41 +1939,41 @@ var LEVEL3_DEFS = [
     ["企鵝", "penguin", "qì'é", "ㄑㄧˋㄜˊ", "🐧", "It waddles on ice and swims!", "A penguin waddled across the ice."],
     ["海豚", "dolphin", "hǎitún", "ㄏㄞˇㄊㄨㄣˊ", "🐬", "It jumps and splashes in the sea!", "A dolphin leaped and splashed with joy."],
     ["蝸牛", "snail", "wōniú", "ㄨㄛㄋㄧㄡˊ", "🐌", "Slow, slow, with a spiral shell!", "A snail inched along, slow and steady."],
-    ["螢火蟲", "firefly", "yínghuǒchóng", "ㄧㄥˊㄏㄨㄛˇㄔㄨㄥˊ", "🪲", "It glows like a tiny lantern at night!", "A firefly glowed like a tiny lantern."]
+    ["螢火蟲", "firefly", "yínghuǒchóng", "ㄧㄥˊㄏㄨㄛˇㄔㄨㄥˊ", "svg:firefly", "It glows like a tiny lantern at night!", "A firefly glowed like a tiny lantern."]
    ]},
  { id:"body", en:"My Body", zh:"身體", icon:"✋", color:"#4a90e2",
    opening:"Panda is a body explorer now! Let's discover twenty more parts of us, head to toe.",
    tuples:[
-    ["手臂", "arm", "shǒubì", "ㄕㄡˇㄅㄧˋ", "💪", "You lift and hug with it!", "Panda flexed its arm like a strong hero."],
-    ["肚子", "tummy", "dùzi", "ㄉㄨˋ˙ㄗ", "👕", "It rumbles when you are hungry!", "Panda's tummy rumbled. Time for a snack!"],
-    ["脖子", "neck", "bózi", "ㄅㄛˊ˙ㄗ", "🧣", "A scarf wraps around it!", "Panda wrapped a scarf around its neck."],
-    ["頭髮", "hair", "tóufa", "ㄊㄡˊ˙ㄈㄚ", "👩‍🦰", "It grows on your head — brush it!", "Panda brushed the hair on its head until it shone."],
-    ["腳趾", "toes", "jiǎozhǐ", "ㄐㄧㄠˇㄓˇ", "🦶", "Ten little wigglers on your feet!", "Panda wiggled all its toes in the sand."],
+    ["手臂", "arm", "shǒubì", "ㄕㄡˇㄅㄧˋ", "svg:body-arm", "You lift and hug with it!", "Panda flexed its arm like a strong hero."],
+    ["肚子", "tummy", "dùzi", "ㄉㄨˋ˙ㄗ", "svg:body-tummy", "It rumbles when you are hungry!", "Panda's tummy rumbled. Time for a snack!"],
+    ["脖子", "neck", "bózi", "ㄅㄛˊ˙ㄗ", "svg:neck", "A scarf wraps around it!", "Panda wrapped a scarf around its neck."],
+    ["頭髮", "hair", "tóufa", "ㄊㄡˊ˙ㄈㄚ", "svg:face-hair", "It grows on your head — brush it!", "Panda brushed the hair on its head until it shone."],
+    ["腳趾", "toes", "jiǎozhǐ", "ㄐㄧㄠˇㄓˇ", "svg:toes", "Ten little wigglers on your feet!", "Panda wiggled all its toes in the sand."],
     ["手掌", "palm", "shǒuzhǎng", "ㄕㄡˇㄓㄤˇ", "🖐️", "The flat part of your hand!", "Panda pressed its palm against a friend's palm."],
-    ["指甲", "nail", "zhǐjia", "ㄓˇ˙ㄐㄧㄚ", "💅", "It grows at the end of your finger!", "Panda painted each nail a bright color."],
-    ["皮膚", "skin", "pífū", "ㄆㄧˊㄈㄨ", "🧴", "It covers your whole body!", "Panda put lotion on its skin."],
+    ["指甲", "nail", "zhǐjia", "ㄓˇ˙ㄐㄧㄚ", "svg:nail", "It grows at the end of your finger!", "Panda painted each nail a bright color."],
+    ["皮膚", "skin", "pífū", "ㄆㄧˊㄈㄨ", "svg:skin", "It covers your whole body!", "Panda put lotion on its skin."],
     ["骨頭", "bone", "gǔtou", "ㄍㄨˇ˙ㄊㄡ", "🦴", "Hard parts inside your body!", "Panda learned every bone helps it stand tall."],
-    ["肌肉", "muscle", "jīròu", "ㄐㄧㄖㄡˋ", "🏋️", "It helps you lift heavy things!", "Panda's muscle grew strong from lifting."],
-    ["汗", "sweat", "hàn", "ㄏㄢˋ", "💦", "It drips when you run and play!", "Sweat dripped after Panda ran fast."],
-    ["眼淚", "tears", "yǎnlèi", "ㄧㄢˇㄌㄟˋ", "😢", "They roll down when you cry!", "Tears rolled down, then Panda felt better."],
-    ["鼻孔", "nostril", "bíkǒng", "ㄅㄧˊㄎㄨㄥˇ", "👃", "Air goes in and out of it!", "Panda sniffed a flower through each nostril."],
+    ["肌肉", "muscle", "jīròu", "ㄐㄧㄖㄡˋ", "💪", "It helps you lift heavy things!", "Panda's muscle grew strong from lifting."],
+    ["汗", "sweat", "hàn", "ㄏㄢˋ", "svg:face-sweat", "It drips when you run and play!", "Sweat dripped after Panda ran fast."],
+    ["眼淚", "tears", "yǎnlèi", "ㄧㄢˇㄌㄟˋ", "svg:face-tears", "They roll down when you cry!", "Tears rolled down, then Panda felt better."],
+    ["鼻孔", "nostril", "bíkǒng", "ㄅㄧˊㄎㄨㄥˇ", "svg:nostril", "Air goes in and out of it!", "Panda sniffed a flower through each nostril."],
     ["耳朵", "ear", "ěrduo", "ㄦˇ˙ㄉㄨㄛ", "👂", "You hear music with it!", "Panda listened to music with each ear."],
     ["眼睛", "eyes", "yǎnjing", "ㄧㄢˇ˙ㄐㄧㄥ", "👀", "You see the world with them!", "Panda opened its eyes wide with wonder."],
-    ["眉毛", "eyebrows", "méimao", "ㄇㄟˊ˙ㄇㄠ", "🤨", "They sit above your eyes!", "Panda raised its eyebrows in surprise."],
+    ["眉毛", "eyebrows", "méimao", "ㄇㄟˊ˙ㄇㄠ", "svg:face-brows", "They sit above your eyes!", "Panda raised its eyebrows in surprise."],
     ["嘴巴", "mouth", "zuǐba", "ㄗㄨㄟˇ˙ㄅㄚ", "👄", "You eat and talk with it!", "Panda opened its mouth for a big bite."],
-    ["下巴", "chin", "xiàba", "ㄒㄧㄚˋ˙ㄅㄚ", "😀", "It is below your mouth!", "Panda rested its chin on its paws."],
-    ["屁股", "bottom", "pìgu", "ㄆㄧˋ˙ㄍㄨ", "🍑", "You sit on it!", "Panda plopped its bottom onto a cushion."],
-    ["肚臍", "belly button", "dùqí", "ㄉㄨˋㄑㄧˊ", "⭕", "A tiny circle on your tummy!", "Panda giggled when its belly button was tickled."]
+    ["下巴", "chin", "xiàba", "ㄒㄧㄚˋ˙ㄅㄚ", "svg:face-chin", "It is below your mouth!", "Panda rested its chin on its paws."],
+    ["屁股", "bottom", "pìgu", "ㄆㄧˋ˙ㄍㄨ", "svg:body-bottom", "You sit on it!", "Panda plopped its bottom onto a cushion."],
+    ["肚臍", "belly button", "dùqí", "ㄉㄨˋㄑㄧˊ", "svg:body-bellybutton", "A tiny circle on your tummy!", "Panda giggled when its belly button was tickled."]
    ]},
  { id:"plants", en:"Plants & Nature", zh:"植物", icon:"🌸", color:"#e85a9e",
    opening:"Panda wandered through gardens, beaches, and under the sea. Nature has twenty new surprises!",
    tuples:[
-    ["種子", "seed", "zhǒngzi", "ㄓㄨㄥˇ˙ㄗ", "🌱", "Plant it and a sprout will grow!", "Panda planted a seed and waited."],
-    ["根", "root", "gēn", "ㄍㄣ", "🫚", "It drinks water under the ground!", "Roots drank water deep under the ground."],
-    ["枝", "branch", "zhī", "ㄓ", "🌿", "Leaves grow on it!", "A branch held green leaves and a nest."],
+    ["種子", "seed", "zhǒngzi", "ㄓㄨㄥˇ˙ㄗ", "svg:seeds", "Plant it and a sprout will grow!", "Panda planted a seed and waited."],
+    ["根", "root", "gēn", "ㄍㄣ", "svg:root", "It drinks water under the ground!", "Roots drank water deep under the ground."],
+    ["枝", "branch", "zhī", "ㄓ", "svg:branch", "Leaves grow on it!", "A branch held green leaves and a nest."],
     ["芽", "sprout", "yá", "ㄧㄚˊ", "🌱", "A baby plant popping up!", "A green sprout popped out of the soil."],
     ["松樹", "pine tree", "sōngshù", "ㄙㄨㄥㄕㄨˋ", "🌲", "It stays green all winter!", "A pine tree stayed green in the snow."],
-    ["柳樹", "willow", "liǔshù", "ㄌㄧㄡˇㄕㄨˋ", "🌳", "Its long branches sway by the river!", "A willow swayed its long branches by the river."],
+    ["柳樹", "willow", "liǔshù", "ㄌㄧㄡˇㄕㄨˋ", "svg:willow", "Its long branches sway by the river!", "A willow swayed its long branches by the river."],
     ["荷花", "lotus", "héhuā", "ㄏㄜˊㄏㄨㄚ", "🪷", "A pink flower floating on a pond!", "A lotus bloomed pink on the pond."],
     ["菊花", "chrysanthemum", "júhuā", "ㄐㄩˊㄏㄨㄚ", "🌼", "A round autumn flower!", "Chrysanthemums bloomed round and golden."],
     ["梅花", "plum blossom", "méihuā", "ㄇㄟˊㄏㄨㄚ", "🌸", "It blooms in cold winter!", "Plum blossoms opened in the winter cold."],
@@ -1978,11 +1982,11 @@ var LEVEL3_DEFS = [
     ["蘑菇", "mushroom", "mógu", "ㄇㄛˊㄍㄨ", "🍄", "It pops up after rain with a cap!", "A mushroom popped up after the rain."],
     ["貝殼", "shell", "bèiké", "ㄅㄟˋㄎㄜˊ", "🐚", "You find it on the beach!", "Panda found a spiral shell on the beach."],
     ["珊瑚", "coral", "shānhú", "ㄕㄢㄏㄨˊ", "🪸", "Colorful branches under the sea!", "Coral branches waved under the sea."],
-    ["珍珠", "pearl", "zhēnzhū", "ㄓㄣㄓㄨ", "🦪", "A shiny white ball from an oyster!", "A pearl shone white inside the shell."],
-    ["沙灘", "beach", "shātān", "ㄕㄚㄊㄢ", "🏝️", "Sand beside the sea!", "Panda ran across the warm beach."],
+    ["珍珠", "pearl", "zhēnzhū", "ㄓㄣㄓㄨ", "svg:pearl", "A shiny white ball from an oyster!", "A pearl shone white inside the shell."],
+    ["沙灘", "beach", "shātān", "ㄕㄚㄊㄢ", "svg:beach", "Sand beside the sea!", "Panda ran across the warm beach."],
     ["岩石", "rock", "yánshí", "ㄧㄢˊㄕˊ", "🪨", "A big, hard stone!", "Panda climbed a big, smooth rock."],
-    ["泥土", "soil", "nítǔ", "ㄋㄧˊㄊㄨˇ", "🪴", "Plants grow in it!", "Panda patted the soil around a sprout."],
-    ["天空", "sky", "tiānkōng", "ㄊㄧㄢㄎㄨㄥ", "🌤️", "Blue above us, where clouds float!", "The sky turned pink at sunset."],
+    ["泥土", "soil", "nítǔ", "ㄋㄧˊㄊㄨˇ", "svg:soil-layers", "Plants grow in it!", "Panda patted the soil around a sprout."],
+    ["天空", "sky", "tiānkōng", "ㄊㄧㄢㄎㄨㄥ", "svg:sky", "Blue above us, where clouds float!", "The sky turned pink at sunset."],
     ["太陽", "sun", "tàiyáng", "ㄊㄞˋㄧㄤˊ", "☀️", "It shines bright every day!", "The sun smiled down on Panda."]
    ]},
  { id:"food", en:"Yummy Food", zh:"食物", icon:"🍚", color:"#f39c2c",
@@ -2005,81 +2009,81 @@ var LEVEL3_DEFS = [
     ["辣椒", "chili pepper", "làjiāo", "ㄌㄚˋㄐㄧㄠ", "🌶️", "Red and spicy hot!", "A chili pepper was spicy, spicy, hot!"],
     ["蜂蜜", "honey", "fēngmì", "ㄈㄥㄇㄧˋ", "🍯", "Golden and sweet, made by bees!", "Honey dripped golden from the spoon."],
     ["起司", "cheese", "qǐsī", "ㄑㄧˇㄙ", "🧀", "Yellow with holes, yummy on pizza!", "Cheese stretched in long, gooey strings."],
-    ["優格", "yogurt", "yōugé", "ㄧㄡㄍㄜˊ", "🥣", "Creamy and tangy in a cup!", "Panda spooned creamy yogurt with berries."],
+    ["優格", "yogurt", "yōugé", "ㄧㄡㄍㄜˊ", "svg:yogurt", "Creamy and tangy in a cup!", "Panda spooned creamy yogurt with berries."],
     ["果汁", "juice", "guǒzhī", "ㄍㄨㄛˇㄓ", "🧃", "Squeezed from fruit, sip it up!", "Panda sipped sweet juice through a straw."],
     ["汽水", "soda", "qìshuǐ", "ㄑㄧˋㄕㄨㄟˇ", "🥤", "Bubbly and fizzy to drink!", "Soda bubbles tickled Panda's nose."]
    ]},
  { id:"family", en:"My Family", zh:"家人", icon:"🏠", color:"#8e6fd8",
    opening:"Panda's whole neighborhood came to visit — cousins, grandparents, and helpful grown-ups!",
    tuples:[
-    ["表弟", "little boy cousin", "biǎodì", "ㄅㄧㄠˇㄉㄧˋ", "👦🏻", "Your younger boy cousin!", "Little boy cousin hid behind the curtain."],
-    ["表妹", "little girl cousin", "biǎomèi", "ㄅㄧㄠˇㄇㄟˋ", "👧🏻", "Your younger girl cousin!", "Little girl cousin clapped with joy."],
-    ["堂哥", "older boy cousin", "tánggē", "ㄊㄤˊㄍㄜ", "🧑🏻", "Dad's brother's older son!", "Older boy cousin taught Panda to ride a bike."],
-    ["堂姐", "older girl cousin", "tángjiě", "ㄊㄤˊㄐㄧㄝˇ", "👩🏻", "Dad's brother's older daughter!", "Older girl cousin read Panda a story."],
-    ["堂弟", "little boy cousin", "tángdì", "ㄊㄤˊㄉㄧˋ", "👦🏽", "Dad's brother's younger son!", "Little boy cousin giggled and chased bubbles."],
-    ["堂妹", "little girl cousin", "tángmèi", "ㄊㄤˊㄇㄟˋ", "👧🏽", "Dad's brother's younger daughter!", "Little girl cousin drew a rainbow."],
-    ["外公", "Mom's dad", "wàigōng", "ㄨㄞˋㄍㄨㄥ", "👴🏻", "Mom's father — grandpa!", "Mom's dad planted tomatoes in the garden."],
-    ["外婆", "Mom's mom", "wàipó", "ㄨㄞˋㄆㄛˊ", "👵🏻", "Mom's mother — grandma!", "Mom's mom baked warm buns."],
-    ["祖父", "grandfather", "zǔfù", "ㄗㄨˇㄈㄨˋ", "👴🏽", "Dad's father, formally!", "Grandfather showed Panda old photos."],
-    ["祖母", "grandmother", "zǔmǔ", "ㄗㄨˇㄇㄨˇ", "👵🏽", "Dad's mother, formally!", "Grandmother knitted a cozy scarf."],
-    ["兒子", "son", "érzi", "ㄦˊ˙ㄗ", "👦🏾", "A boy child of his parents!", "The son helped carry the groceries."],
-    ["女兒", "daughter", "nǚ'ér", "ㄋㄩˇㄦˊ", "👧🏾", "A girl child of her parents!", "The daughter planted flowers with Mom."],
-    ["孫子", "grandson", "sūnzi", "ㄙㄨㄣ˙ㄗ", "🧒🏻", "A son of your son or daughter!", "The grandson waved from the school gate."],
-    ["孫女", "granddaughter", "sūnnǚ", "ㄙㄨㄣㄋㄩˇ", "👧🏿", "A daughter of your son or daughter!", "The granddaughter sang for Grandma."],
-    ["丈夫", "husband", "zhàngfu", "ㄓㄤˋ˙ㄈㄨ", "👨🏻", "A married man!", "The husband cooked dinner for the family."],
-    ["妻子", "wife", "qīzi", "ㄑㄧ˙ㄗ", "👩🏻‍🦱", "A married woman!", "The wife planted herbs by the window."],
+    ["表弟", "little boy cousin", "biǎodì", "ㄅㄧㄠˇㄉㄧˋ", "svg:p-cousin-boy-little", "Your younger boy cousin!", "Little boy cousin hid behind the curtain."],
+    ["表妹", "little girl cousin", "biǎomèi", "ㄅㄧㄠˇㄇㄟˋ", "svg:p-cousin-girl-little", "Your younger girl cousin!", "Little girl cousin clapped with joy."],
+    ["堂哥", "older boy cousin", "tánggē", "ㄊㄤˊㄍㄜ", "svg:p-cousin-boy-older2", "Dad's brother's older son!", "Older boy cousin taught Panda to ride a bike."],
+    ["堂姐", "older girl cousin", "tángjiě", "ㄊㄤˊㄐㄧㄝˇ", "svg:p-cousin-girl-older2", "Dad's brother's older daughter!", "Older girl cousin read Panda a story."],
+    ["堂弟", "little boy cousin", "tángdì", "ㄊㄤˊㄉㄧˋ", "svg:p-cousin-boy-little2", "Dad's brother's younger son!", "Little boy cousin giggled and chased bubbles."],
+    ["堂妹", "little girl cousin", "tángmèi", "ㄊㄤˊㄇㄟˋ", "svg:p-cousin-girl-little2", "Dad's brother's younger daughter!", "Little girl cousin drew a rainbow."],
+    ["外公", "Mom's dad", "wàigōng", "ㄨㄞˋㄍㄨㄥ", "svg:p-grandpa-mom", "Mom's father — grandpa!", "Mom's dad planted tomatoes in the garden."],
+    ["外婆", "Mom's mom", "wàipó", "ㄨㄞˋㄆㄛˊ", "svg:p-grandma-mom", "Mom's mother — grandma!", "Mom's mom baked warm buns."],
+    ["祖父", "grandfather", "zǔfù", "ㄗㄨˇㄈㄨˋ", "svg:p-grandfather", "Dad's father, formally!", "Grandfather showed Panda old photos."],
+    ["祖母", "grandmother", "zǔmǔ", "ㄗㄨˇㄇㄨˇ", "svg:p-grandmother", "Dad's mother, formally!", "Grandmother knitted a cozy scarf."],
+    ["兒子", "son", "érzi", "ㄦˊ˙ㄗ", "svg:p-son", "A boy child of his parents!", "The son helped carry the groceries."],
+    ["女兒", "daughter", "nǚ'ér", "ㄋㄩˇㄦˊ", "svg:p-daughter", "A girl child of her parents!", "The daughter planted flowers with Mom."],
+    ["孫子", "grandson", "sūnzi", "ㄙㄨㄣ˙ㄗ", "svg:p-grandson", "A son of your son or daughter!", "The grandson waved from the school gate."],
+    ["孫女", "granddaughter", "sūnnǚ", "ㄙㄨㄣㄋㄩˇ", "svg:p-granddaughter", "A daughter of your son or daughter!", "The granddaughter sang for Grandma."],
+    ["丈夫", "husband", "zhàngfu", "ㄓㄤˋ˙ㄈㄨ", "svg:p-husband", "A married man!", "The husband cooked dinner for the family."],
+    ["妻子", "wife", "qīzi", "ㄑㄧ˙ㄗ", "svg:p-wife", "A married woman!", "The wife planted herbs by the window."],
     ["醫生", "doctor", "yīshēng", "ㄧㄕㄥ", "👨‍⚕️", "She helps you feel better when sick!", "The doctor listened to Panda's heartbeat."],
-    ["護士", "nurse", "hùshì", "ㄏㄨˋㄕˋ", "👩‍⚕️", "He cares for sick people in hospital!", "The nurse gave Panda a sticker."],
+    ["護士", "nurse", "hùshì", "ㄏㄨˋㄕˋ", "svg:p-nurse", "She cares for sick people in hospital!", "The nurse gave Panda a sticker."],
     ["警察", "police officer", "jǐngchá", "ㄐㄧㄥˇㄔㄚˊ", "👮", "She keeps everyone safe!", "A police officer helped Panda cross the street."],
     ["廚師", "chef", "chúshī", "ㄔㄨˊㄕ", "👨‍🍳", "He cooks yummy food in a restaurant!", "The chef flipped pancakes high in the air."]
    ]},
  { id:"colors", en:"Colors", zh:"顏色", icon:"🌈", color:"#f15bb5",
    opening:"Panda mixed paints like a real artist. Let's discover twenty beautiful new colors!",
    tuples:[
-    ["青色", "teal", "qīngsè", "ㄑㄧㄥㄙㄜˋ", "🩵", "Blue and green together!", "Panda brushed teal water into the pond."],
-    ["草綠", "grass green", "cǎolǜ", "ㄘㄠˇㄌㄩˋ", "🌿", "The green of fresh grass!", "Grass-green leaves rustled in the breeze."],
-    ["桃色", "peach pink", "táosè", "ㄊㄠˊㄙㄜˋ", "🍑", "Soft pink like a peach!", "A peach-pink sunset glowed behind the hills."],
-    ["米色", "beige", "mǐsè", "ㄇㄧˇㄙㄜˋ", "🍞", "Pale like warm bread!", "Panda painted a beige sandy path."],
-    ["透明", "clear", "tòumíng", "ㄊㄡˋㄇㄧㄥˊ", "🫧", "You can see right through it!", "Clear, transparent bubbles floated upward."],
-    ["天藍", "sky blue", "tiānlán", "ㄊㄧㄢㄌㄢˊ", "🟦", "The blue of a clear sky!", "Panda painted the sky a bright sky blue."],
-    ["深藍", "dark blue", "shēnlán", "ㄕㄣㄌㄢˊ", "🔵", "Deep like the ocean at night!", "Dark blue waves rolled across the page."],
-    ["淺藍", "light blue", "qiǎnlán", "ㄑㄧㄢˇㄌㄢˊ", "🩵", "Pale like a baby blanket!", "Light blue clouds floated softly."],
-    ["深綠", "dark green", "shēnlǜ", "ㄕㄣㄌㄩˋ", "🟩", "Deep like a forest!", "Dark green pine trees filled the hill."],
-    ["淺綠", "light green", "qiǎnlǜ", "ㄑㄧㄢˇㄌㄩˋ", "💚", "Pale like new spring leaves!", "Light green sprouts peeked from the soil."],
-    ["桃紅", "peach red", "táohóng", "ㄊㄠˊㄏㄨㄥˊ", "🌸", "Pink-red like peach blossoms!", "Peach-red blossoms covered the tree."],
-    ["米白", "cream white", "mǐbái", "ㄇㄧˇㄅㄞˊ", "🤍", "Warm white like rice!", "Panda painted a cream-white sandy beach."],
-    ["咖啡色", "coffee brown", "kāfēisè", "ㄎㄚㄈㄟㄙㄜˋ", "🤎", "Brown like a cup of coffee!", "Coffee-brown soil filled the flowerpot."],
-    ["檸檬黃", "lemon yellow", "níngménghuáng", "ㄋㄧㄥˊㄇㄥˊㄏㄨㄤˊ", "🍋", "Bright yellow like a lemon!", "Lemon-yellow sunshine splashed everywhere."],
-    ["玫瑰紅", "rose red", "méiguihóng", "ㄇㄟˊ˙ㄍㄨㄟㄏㄨㄥˊ", "🌹", "Deep red like a rose!", "A rose-red rose bloomed in the garden."],
-    ["酒紅", "wine red", "jiǔhóng", "ㄐㄧㄡˇㄏㄨㄥˊ", "🍷", "Dark red like grape juice!", "Wine-red grapes hung in heavy bunches."],
-    ["墨綠", "ink green", "mòlǜ", "ㄇㄛˋㄌㄩˋ", "🌲", "Very dark green, almost black!", "Ink-green shadows hid under the trees."],
-    ["湖藍", "lake blue", "húlán", "ㄏㄨˊㄌㄢˊ", "💧", "Blue-green like lake water!", "Lake-blue water sparkled in the sun."],
-    ["奶油色", "cream", "nǎiyóusè", "ㄋㄞˇㄧㄡˊㄙㄜˋ", "🧈", "Pale yellow like butter!", "Panda frosted the cake a soft cream."],
-    ["珍珠白", "pearl white", "zhēnzhūbái", "ㄓㄣㄓㄨㄅㄞˊ", "🦪", "Shiny white like a pearl!", "Pearl-white shells lined the shore."]
+    ["青色", "teal", "qīngsè", "ㄑㄧㄥㄙㄜˋ", "sw:#00897b", "Blue and green together!", "Panda brushed teal water into the pond."],
+    ["草綠", "grass green", "cǎolǜ", "ㄘㄠˇㄌㄩˋ", "sw:#7cb342", "The green of fresh grass!", "Grass-green leaves rustled in the breeze."],
+    ["桃色", "peach pink", "táosè", "ㄊㄠˊㄙㄜˋ", "sw:#ffb59e", "Soft pink like a peach!", "A peach-pink sunset glowed behind the hills."],
+    ["米色", "beige", "mǐsè", "ㄇㄧˇㄙㄜˋ", "sw:#dcc7a0", "Pale like warm bread!", "Panda painted a beige sandy path."],
+    ["透明", "clear", "tòumíng", "ㄊㄡˋㄇㄧㄥˊ", "sw:clear", "You can see right through it!", "Clear, transparent bubbles floated upward."],
+    ["天藍", "sky blue", "tiānlán", "ㄊㄧㄢㄌㄢˊ", "sw:#4fc3f7", "The blue of a clear sky!", "Panda painted the sky a bright sky blue."],
+    ["深藍", "dark blue", "shēnlán", "ㄕㄣㄌㄢˊ", "sw:#0d47a1", "Deep like the ocean at night!", "Dark blue waves rolled across the page."],
+    ["淺藍", "light blue", "qiǎnlán", "ㄑㄧㄢˇㄌㄢˊ", "sw:#bbdefb", "Pale like a baby blanket!", "Light blue clouds floated softly."],
+    ["深綠", "dark green", "shēnlǜ", "ㄕㄣㄌㄩˋ", "sw:#1b5e20", "Deep like a forest!", "Dark green pine trees filled the hill."],
+    ["淺綠", "light green", "qiǎnlǜ", "ㄑㄧㄢˇㄌㄩˋ", "sw:#c5e1a5", "Pale like new spring leaves!", "Light green sprouts peeked from the soil."],
+    ["桃紅", "peach red", "táohóng", "ㄊㄠˊㄏㄨㄥˊ", "sw:#ef5b7f", "Pink-red like peach blossoms!", "Peach-red blossoms covered the tree."],
+    ["米白", "cream white", "mǐbái", "ㄇㄧˇㄅㄞˊ", "sw:#f7f0dd", "Warm white like rice!", "Panda painted a cream-white sandy beach."],
+    ["咖啡色", "coffee brown", "kāfēisè", "ㄎㄚㄈㄟㄙㄜˋ", "sw:#6f4e37", "Brown like a cup of coffee!", "Coffee-brown soil filled the flowerpot."],
+    ["檸檬黃", "lemon yellow", "níngménghuáng", "ㄋㄧㄥˊㄇㄥˊㄏㄨㄤˊ", "sw:#ffee58", "Bright yellow like a lemon!", "Lemon-yellow sunshine splashed everywhere."],
+    ["玫瑰紅", "rose red", "méiguihóng", "ㄇㄟˊ˙ㄍㄨㄟㄏㄨㄥˊ", "sw:#c2185b", "Deep red like a rose!", "A rose-red rose bloomed in the garden."],
+    ["酒紅", "wine red", "jiǔhóng", "ㄐㄧㄡˇㄏㄨㄥˊ", "sw:#6d1220", "Dark red like grape juice!", "Wine-red grapes hung in heavy bunches."],
+    ["墨綠", "ink green", "mòlǜ", "ㄇㄛˋㄌㄩˋ", "sw:#0a3527", "Very dark green, almost black!", "Ink-green shadows hid under the trees."],
+    ["湖藍", "lake blue", "húlán", "ㄏㄨˊㄌㄢˊ", "sw:#1ca9c9", "Blue-green like lake water!", "Lake-blue water sparkled in the sun."],
+    ["奶油色", "cream", "nǎiyóusè", "ㄋㄞˇㄧㄡˊㄙㄜˋ", "sw:#ffedb0", "Pale yellow like butter!", "Panda frosted the cake a soft cream."],
+    ["珍珠白", "pearl white", "zhēnzhūbái", "ㄓㄣㄓㄨㄅㄞˊ", "sw:pearl", "Shiny white like a pearl!", "Pearl-white shells lined the shore."]
    ]},
  { id:"actions", en:"Actions", zh:"動作", icon:"🏃", color:"#00a896",
    opening:"Panda can do so many things now! Let's swim, sing, climb, and fly with twenty action words.",
    tuples:[
     ["游泳", "swim", "yóuyǒng", "ㄧㄡˊㄩㄥˇ", "🏊", "Splash and paddle in water!", "Panda can swim across the pool."],
-    ["唱歌", "sing", "chànggē", "ㄔㄤˋㄍㄜ", "🎤", "Make music with your voice!", "Panda can sing a happy song."],
+    ["唱歌", "sing", "chànggē", "ㄔㄤˋㄍㄜ", "svg:act-sing", "Make music with your voice!", "Panda can sing a happy song."],
     ["跳舞", "dance", "tiàowǔ", "ㄊㄧㄠˋㄨˇ", "💃", "Move your body to music!", "Panda can dance and twirl."],
-    ["畫畫", "draw", "huàhuà", "ㄏㄨㄚˋㄏㄨㄚˋ", "🎨", "Make a picture with crayons!", "Panda can draw a sunny house."],
-    ["讀書", "read", "dúshū", "ㄉㄨˊㄕㄨ", "📖", "Look at words in a book!", "Panda can read a bedtime story."],
+    ["畫畫", "draw", "huàhuà", "ㄏㄨㄚˋㄏㄨㄚˋ", "svg:act-draw", "Make a picture with crayons!", "Panda can draw a sunny house."],
+    ["讀書", "read", "dúshū", "ㄉㄨˊㄕㄨ", "svg:act-read", "Look at words in a book!", "Panda can read a bedtime story."],
     ["寫字", "write", "xiězì", "ㄒㄧㄝˇㄗˋ", "✍️", "Make words with a pencil!", "Panda can write its name neatly."],
-    ["刷牙", "brush teeth", "shuāyá", "ㄕㄨㄚㄧㄚˊ", "🪥", "Scrub your teeth clean!", "Panda can brush its teeth until they sparkle."],
-    ["洗澡", "take a bath", "xǐzǎo", "ㄒㄧˇㄗㄠˇ", "🛁", "Splash in warm, soapy water!", "Panda can take a bath with bubbles."],
-    ["穿衣", "get dressed", "chuānyī", "ㄔㄨㄢㄧ", "👕", "Put on your clothes!", "Panda can get dressed all by itself."],
-    ["拿", "take", "ná", "ㄋㄚˊ", "🤲", "Pick it up with your hand!", "Panda can take a book from the shelf."],
-    ["放", "put down", "fàng", "ㄈㄤˋ", "👇", "Set it down gently!", "Panda can put the cup down carefully."],
-    ["推", "push", "tuī", "ㄊㄨㄟ", "🫸", "Move it away from you!", "Panda can push the cart forward."],
-    ["拉", "pull", "lā", "ㄌㄚ", "🪢", "Move it toward you!", "Panda can pull the wagon behind it."],
-    ["抱", "hug", "bào", "ㄅㄠˋ", "🤗", "Wrap your arms around someone!", "Panda can hug its best friend."],
-    ["踢", "kick", "tī", "ㄊㄧ", "⚽", "Hit a ball with your foot!", "Panda can kick the ball into the goal."],
-    ["扔", "throw", "rēng", "ㄖㄥ", "🎾", "Toss it through the air!", "Panda can throw a ball high."],
-    ["接", "catch", "jiē", "ㄐㄧㄝ", "🧤", "Grab it as it flies to you!", "Panda can catch the ball with both hands."],
+    ["刷牙", "brush teeth", "shuāyá", "ㄕㄨㄚㄧㄚˊ", "svg:act-brush", "Scrub your teeth clean!", "Panda can brush its teeth until they sparkle."],
+    ["洗澡", "take a bath", "xǐzǎo", "ㄒㄧˇㄗㄠˇ", "svg:act-bath", "Splash in warm, soapy water!", "Panda can take a bath with bubbles."],
+    ["穿衣", "get dressed", "chuānyī", "ㄔㄨㄢㄧ", "svg:act-dress", "Put on your clothes!", "Panda can get dressed all by itself."],
+    ["拿", "take", "ná", "ㄋㄚˊ", "svg:act-take", "Pick it up with your hand!", "Panda can take a book from the shelf."],
+    ["放", "put down", "fàng", "ㄈㄤˋ", "svg:act-put", "Set it down gently!", "Panda can put the cup down carefully."],
+    ["推", "push", "tuī", "ㄊㄨㄟ", "svg:act-push", "Move it away from you!", "Panda can push the cart forward."],
+    ["拉", "pull", "lā", "ㄌㄚ", "svg:act-pull", "Move it toward you!", "Panda can pull the wagon behind it."],
+    ["抱", "hug", "bào", "ㄅㄠˋ", "svg:act-hug", "Wrap your arms around someone!", "Panda can hug its best friend."],
+    ["踢", "kick", "tī", "ㄊㄧ", "svg:act-kick", "Hit a ball with your foot!", "Panda can kick the ball into the goal."],
+    ["扔", "throw", "rēng", "ㄖㄥ", "svg:act-throw", "Toss it through the air!", "Panda can throw a ball high."],
+    ["接", "catch", "jiē", "ㄐㄧㄝ", "svg:act-catch", "Grab it as it flies to you!", "Panda can catch the ball with both hands."],
     ["爬", "climb", "pá", "ㄆㄚˊ", "🧗", "Go up, up, up!", "Panda can climb to the top of the slide."],
-    ["飛", "fly", "fēi", "ㄈㄟ", "🪽", "Move through the air with wings!", "Panda watched a kite fly in the sky."],
-    ["騎車", "ride a bike", "qíchē", "ㄑㄧˊㄔㄜ", "🚲", "Pedal, pedal, ring the bell!", "Panda can ride a bike around the park."]
+    ["飛", "fly", "fēi", "ㄈㄟ", "svg:act-fly", "Move through the air with wings!", "Panda watched a kite fly in the sky."],
+    ["騎車", "ride a bike", "qíchē", "ㄑㄧˊㄔㄜ", "🚴", "Pedal, pedal, ring the bell!", "Panda can ride a bike around the park."]
    ]},
  { id:"weather", en:"Weather", zh:"天氣", icon:"⛈️", color:"#3a86ff",
    opening:"Panda looked out the window all year long. Let's watch the sky and meet the weather words!",
@@ -2096,11 +2100,11 @@ var LEVEL3_DEFS = [
     ["陰", "cloudy", "yīn", "ㄧㄣ", "🌥️", "Clouds cover the sun!", "It turned cloudy, and the sun hid away."],
     ["雷", "thunder", "léi", "ㄌㄟˊ", "⛈️", "Boom! A loud storm sound!", "Thunder boomed. Boom, boom!"],
     ["霧", "fog", "wù", "ㄨˋ", "🌫️", "Misty air you can hardly see through!", "Fog wrapped the hills in soft mist."],
-    ["涼", "cool", "liáng", "ㄌㄧㄤˊ", "🍃", "A little cold, just right!", "A cool breeze tickled Panda's ears."],
-    ["暖", "warm", "nuǎn", "ㄋㄨㄢˇ", "🌤️", "Cozy like sunshine on your face!", "Warm sunshine hugged Panda's cheeks."],
-    ["乾", "dry", "gān", "ㄍㄢ", "🏜️", "No water at all!", "The dry ground cracked under the sun."],
-    ["濕", "wet", "shī", "ㄕ", "💦", "Covered in water!", "Panda's feet got wet in the puddle."],
-    ["春天", "spring", "chūntiān", "ㄔㄨㄣㄊㄧㄢ", "🌸", "Flowers bloom and birds sing!", "In spring, flowers bloomed everywhere."],
+    ["涼", "cool", "liáng", "ㄌㄧㄤˊ", "svg:wx-cool", "A little cold, just right!", "A cool breeze tickled Panda's ears."],
+    ["暖", "warm", "nuǎn", "ㄋㄨㄢˇ", "svg:wx-warm", "Cozy like sunshine on your face!", "Warm sunshine hugged Panda's cheeks."],
+    ["乾", "dry", "gān", "ㄍㄢ", "svg:wx-dry", "No water at all!", "The dry ground cracked under the sun."],
+    ["濕", "wet", "shī", "ㄕ", "svg:wx-wet", "Covered in water!", "Panda's feet got wet in the puddle."],
+    ["春天", "spring", "chūntiān", "ㄔㄨㄣㄊㄧㄢ", "svg:wx-spring", "Flowers bloom and birds sing!", "In spring, flowers bloomed everywhere."],
     ["夏天", "summer", "xiàtiān", "ㄒㄧㄚˋㄊㄧㄢ", "🏖️", "Hot days for swimming!", "In summer, Panda splashed at the beach."],
     ["秋天", "autumn", "qiūtiān", "ㄑㄧㄡㄊㄧㄢ", "🍂", "Leaves turn orange and fall!", "In autumn, leaves floated down."],
     ["冬天", "winter", "dōngtiān", "ㄉㄨㄥㄊㄧㄢ", "⛄", "Cold days with snow!", "In winter, Panda built a snowman."]
@@ -2114,18 +2118,18 @@ var LEVEL3_DEFS = [
     ["筆", "pen", "bǐ", "ㄅㄧˇ", "🖊️", "You write with it!", "Panda wrote its name with a pen."],
     ["紙", "paper", "zhǐ", "ㄓˇ", "📄", "You draw and write on it!", "Panda folded a sheet of paper."],
     ["窗", "window", "chuāng", "ㄔㄨㄤ", "🪟", "You look outside through it!", "Sunlight streamed through the window."],
-    ["桌子", "desk", "zhuōzi", "ㄗㄨㄛ˙ㄗ", "🍽️", "You put your book on it!", "Panda put a book on the desk."],
+    ["桌子", "desk", "zhuōzi", "ㄗㄨㄛ˙ㄗ", "svg:desk", "You put your book on it!", "Panda put a book on the desk."],
     ["椅子", "chair", "yǐzi", "ㄧˇ˙ㄗ", "🪑", "You sit on it!", "Panda pulled out a chair and sat down."],
     ["書包", "schoolbag", "shūbāo", "ㄕㄨㄅㄠ", "🎒", "Carry your books on your back!", "Panda packed its schoolbag for class."],
     ["鉛筆", "pencil", "qiānbǐ", "ㄑㄧㄢㄅㄧˇ", "✏️", "You draw and write with it — sharpen it!", "Panda sharpened a yellow pencil."],
-    ["橡皮", "eraser", "xiàngpí", "ㄒㄧㄤˋㄆㄧˊ", "🧽", "It rubs out pencil marks!", "An eraser rubbed out the wobbly line."],
+    ["橡皮", "eraser", "xiàngpí", "ㄒㄧㄤˋㄆㄧˊ", "svg:eraser", "It rubs out pencil marks!", "An eraser rubbed out the wobbly line."],
     ["剪刀", "scissors", "jiǎndāo", "ㄐㄧㄢˇㄉㄠ", "✂️", "Snip, snip — they cut paper!", "Scissors snipped the paper. Snip, snip!"],
     ["老師", "teacher", "lǎoshī", "ㄌㄠˇㄕ", "👩‍🏫", "She helps you learn at school!", "The teacher smiled and said good morning."],
     ["學生", "student", "xuéshēng", "ㄒㄩㄝˊㄕㄥ", "🧑‍🎓", "A kid who learns at school!", "Every student raised a hand."],
     ["同學", "classmate", "tóngxué", "ㄊㄨㄥˊㄒㄩㄝˊ", "🧑‍🤝‍🧑", "A friend in your class!", "Panda shared crayons with a classmate."],
     ["學校", "school", "xuéxiào", "ㄒㄩㄝˊㄒㄧㄠˋ", "🏫", "The place where you learn!", "Panda walked into school with a smile."],
-    ["教室", "classroom", "jiàoshì", "ㄐㄧㄠˋㄕˋ", "🧑‍🏫", "The room where your class learns!", "The classroom buzzed with happy voices."],
-    ["黑板", "blackboard", "hēibǎn", "ㄏㄟㄅㄢˇ", "⬛", "The teacher writes on it!", "Words appeared on the blackboard."],
+    ["教室", "classroom", "jiàoshì", "ㄐㄧㄠˋㄕˋ", "svg:classroom", "The room where your class learns!", "The classroom buzzed with happy voices."],
+    ["黑板", "blackboard", "hēibǎn", "ㄏㄟㄅㄢˇ", "svg:blackboard", "The teacher writes on it!", "Words appeared on the blackboard."],
     ["作業", "homework", "zuòyè", "ㄗㄨㄛˋㄧㄝˋ", "📝", "Schoolwork you do at home!", "Panda finished its homework before dinner."],
     ["玩具", "toy", "wánjù", "ㄨㄢˊㄐㄩˋ", "🧸", "Something fun to play with!", "Panda shared a toy at playtime."]
    ]}
@@ -2199,13 +2203,614 @@ function longEnClass(en){
 function charClass(zh){
   return zh.length >= 3 ? " three-char" : (zh.length > 1 ? " two-char" : "");
 }
+/* ================= picture icons (L2/L3 audit) =================
+   Pictures must show the word itself so a child can guess the meaning
+   from the picture. Where no emoji depicts the word directly (body
+   parts, relatives, shades of colour, many actions), the picture is a
+   simple inline SVG: face/body outline with the part highlighted in
+   red, a person with distinguishing hair/clothes, a real colour
+   swatch, or a figure doing the action. Pic values: "svg:<key>",
+   "sw:<hex|clear|gold|silver|pearl>", "duo:<two emoji>". */
+var SK = "#ffcf9f", OL = "#7a4a21", RD = "#e53935", HAIR = "#5d4037";
+function svgWrap(inner){
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + inner + '</svg>';
+}
+function drop(x, y, s, color){
+  return '<path d="M' + x + ',' + (y - s) + ' Q' + (x + s * .75) + ',' + (y + s * .25) + ' ' + x + ',' + (y + s * .8)
+    + ' Q' + (x - s * .75) + ',' + (y + s * .25) + ' ' + x + ',' + (y - s) + ' Z" fill="' + color + '"/>';
+}
+function starShape(cx, cy, r, fill){
+  var pts = "", i, a, rr;
+  for(i = 0; i < 10; i++){
+    a = -Math.PI / 2 + i * Math.PI / 5; rr = (i % 2 === 0) ? r : r * .45;
+    pts += (cx + rr * Math.cos(a)).toFixed(1) + "," + (cy + rr * Math.sin(a)).toFixed(1) + " ";
+  }
+  return '<polygon points="' + pts + '" fill="' + fill + '" stroke="#e65100" stroke-width="2" stroke-linejoin="round"/>';
+}
+/* face close-up; hl names the highlighted part */
+function faceSVG(hl){
+  var s = '<circle cx="15" cy="54" r="8" fill="' + SK + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<circle cx="85" cy="54" r="8" fill="' + SK + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<circle cx="50" cy="52" r="37" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>';
+  if(hl === "cheek") s += '<circle cx="27" cy="68" r="10" fill="#ff8a80" stroke="' + RD + '" stroke-width="3.5"/>';
+  if(hl === "chin") s += '<ellipse cx="50" cy="84" rx="14" ry="7.5" fill="' + RD + '"/>';
+  var hairFill = (hl === "hair") ? "#ff7043" : HAIR;
+  s += '<path d="M13,52 Q14,13 50,13 Q86,13 87,52 Q74,29 50,29 Q26,29 13,52 Z" fill="' + hairFill + '"/>';
+  if(hl === "hair") s += '<path d="M28,24 Q40,16 54,17 M24,34 Q34,25 48,24" fill="none" stroke="#ffe0b2" stroke-width="4" stroke-linecap="round"/>';
+  var browL = (hl === "brow1" || hl === "brows"), browR = (hl === "brows");
+  s += '<path d="M27,47 Q36,42 45,47" fill="none" stroke="' + (browL ? RD : HAIR) + '" stroke-width="' + (browL ? 7 : 4) + '" stroke-linecap="round"/>'
+    + '<path d="M55,47 Q64,42 73,47" fill="none" stroke="' + (browR ? RD : HAIR) + '" stroke-width="' + (browR ? 7 : 4) + '" stroke-linecap="round"/>'
+    + '<circle cx="36" cy="57" r="4" fill="#263238"/><circle cx="64" cy="57" r="4" fill="#263238"/>'
+    + '<path d="M50,59 Q55,67 50,69" fill="none" stroke="' + OL + '" stroke-width="3" stroke-linecap="round"/>';
+  if(hl === "lips"){
+    s += '<ellipse cx="50" cy="77" rx="15" ry="8.5" fill="' + RD + '"/>'
+      + '<path d="M36,77 Q50,81 64,77" fill="none" stroke="#8e1414" stroke-width="3" stroke-linecap="round"/>';
+  } else {
+    s += '<path d="M38,75 Q50,84 62,75" fill="none" stroke="' + OL + '" stroke-width="3.5" stroke-linecap="round"/>';
+  }
+  if(hl === "tears") s += drop(29, 72, 9, "#42a5f5") + drop(71, 72, 9, "#42a5f5")
+    + '<path d="M33,62 Q30,68 29,71 M67,62 Q70,68 71,71" fill="none" stroke="#42a5f5" stroke-width="3.5" stroke-linecap="round"/>';
+  if(hl === "sweat") s += drop(18, 34, 8, "#42a5f5") + drop(82, 34, 8, "#42a5f5") + drop(50, 8, 7, "#64b5f6");
+  return s;
+}
+/* head + neck + shoulders; hl = "neck" | "throat" */
+function neckSVG(hl){
+  var s = '<rect x="42" y="52" width="16" height="20" fill="' + SK + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<path d="M14,98 Q18,72 42,68 L58,68 Q82,72 86,98 Z" fill="#42a5f5" stroke="' + OL + '" stroke-width="3"/>'
+    + '<circle cx="50" cy="36" r="28" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<path d="M22,38 Q23,7 50,7 Q77,7 78,38 Q66,20 50,20 Q34,20 22,38 Z" fill="' + HAIR + '"/>'
+    + '<circle cx="40" cy="40" r="3.4" fill="#263238"/><circle cx="60" cy="40" r="3.4" fill="#263238"/>'
+    + '<path d="M42,52 Q50,58 58,52" fill="none" stroke="' + OL + '" stroke-width="3" stroke-linecap="round"/>';
+  if(hl === "neck") s += '<rect x="42" y="62" width="16" height="9" fill="' + RD + '"/>';
+  if(hl === "throat") s += '<circle cx="50" cy="66" r="7" fill="' + RD + '" stroke="#fff" stroke-width="2.5"/>';
+  return s;
+}
+/* whole body, front view; hl names the highlighted part */
+function bodySVG(hl){
+  var armR = (hl === "arm") ? RD : SK, legR = (hl === "leg") ? RD : "#5c6bc0";
+  var s = '<rect x="21" y="36" width="11" height="31" rx="5.5" fill="' + SK + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<rect x="68" y="36" width="11" height="31" rx="5.5" fill="' + armR + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<rect x="37" y="67" width="11" height="25" fill="#5c6bc0" stroke="' + OL + '" stroke-width="3"/>'
+    + '<rect x="52" y="67" width="11" height="25" fill="' + legR + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<ellipse cx="41" cy="94" rx="9" ry="4.5" fill="#37474f"/><ellipse cx="59" cy="94" rx="9" ry="4.5" fill="#37474f"/>'
+    + '<rect x="34" y="31" width="32" height="38" rx="11" fill="#42a5f5" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<circle cx="50" cy="18" r="14" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<path d="M36,19 Q37,3 50,3 Q63,3 64,19 Q57,10 50,10 Q43,10 36,19 Z" fill="' + HAIR + '"/>'
+    + '<circle cx="45" cy="20" r="2" fill="#263238"/><circle cx="55" cy="20" r="2" fill="#263238"/>'
+    + '<path d="M45,26 Q50,30 55,26" fill="none" stroke="' + OL + '" stroke-width="2.5" stroke-linecap="round"/>';
+  if(hl === "shoulder") s += '<circle cx="35" cy="37" r="9" fill="' + RD + '" stroke="#fff" stroke-width="3"/>';
+  if(hl === "chest") s += '<ellipse cx="50" cy="45" rx="12" ry="8.5" fill="' + RD + '"/>';
+  if(hl === "waist") s += '<rect x="34" y="57" width="32" height="10" fill="' + RD + '"/>';
+  if(hl === "tummy" || hl === "bellybutton"){
+    s += '<ellipse cx="50" cy="53" rx="14" ry="13" fill="' + SK + '" stroke="' + RD + '" stroke-width="3.5"/>';
+    if(hl === "bellybutton") s += '<circle cx="50" cy="53" r="5" fill="none" stroke="' + RD + '" stroke-width="3.5"/><circle cx="50" cy="53" r="1.8" fill="' + RD + '"/>';
+  }
+  if(hl === "knee") s += '<circle cx="57.5" cy="80" r="7.5" fill="' + RD + '" stroke="#fff" stroke-width="3"/>';
+  if(hl === "elbow") s += '<circle cx="73.5" cy="52" r="7.5" fill="' + RD + '" stroke="#fff" stroke-width="3"/>';
+  return s;
+}
+/* whole body, back view; hl = "back" | "bottom" */
+function bodyBackSVG(hl){
+  var s = '<rect x="21" y="36" width="11" height="31" rx="5.5" fill="' + SK + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<rect x="68" y="36" width="11" height="31" rx="5.5" fill="' + SK + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<rect x="37" y="72" width="11" height="20" fill="#5c6bc0" stroke="' + OL + '" stroke-width="3"/>'
+    + '<rect x="52" y="72" width="11" height="20" fill="#5c6bc0" stroke="' + OL + '" stroke-width="3"/>'
+    + '<ellipse cx="41" cy="94" rx="9" ry="4.5" fill="#37474f"/><ellipse cx="59" cy="94" rx="9" ry="4.5" fill="#37474f"/>'
+    + '<rect x="34" y="31" width="32" height="30" rx="11" fill="#42a5f5" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<circle cx="35" cy="19" r="4.5" fill="' + SK + '" stroke="' + OL + '" stroke-width="2.5"/>'
+    + '<circle cx="65" cy="19" r="4.5" fill="' + SK + '" stroke="' + OL + '" stroke-width="2.5"/>'
+    + '<circle cx="50" cy="18" r="14" fill="' + HAIR + '" stroke="' + OL + '" stroke-width="3.5"/>';
+  if(hl === "back") s += '<rect x="40" y="36" width="20" height="21" rx="8" fill="' + RD + '"/>';
+  if(hl === "bottom") s += '<circle cx="42" cy="67" r="11.5" fill="#5c6bc0" stroke="' + RD + '" stroke-width="4"/>'
+    + '<circle cx="58" cy="67" r="11.5" fill="#5c6bc0" stroke="' + RD + '" stroke-width="4"/>';
+  return s;
+}
+/* person with distinguishing hair / clothes, for family words */
+function personSVG(o){
+  var hairC = o.hairColor || HAIR, s = "";
+  var scale = o.scale || 1;
+  s += '<g transform="translate(50,97) scale(' + scale + ') translate(-50,-97)">';
+  if(o.cane) s += '<path d="M74,62 Q82,60 81,68 L80,96" fill="none" stroke="#8d6e63" stroke-width="4.5" stroke-linecap="round"/>';
+  if(o.hair === "long") s += '<rect x="28" y="14" width="44" height="52" rx="20" fill="' + hairC + '"/>';
+  /* arms */
+  s += '<path d="M36,60 L24,80 M64,60 L76,80" stroke="' + SK + '" stroke-width="8" stroke-linecap="round" fill="none"/>';
+  /* body */
+  if(o.dress){
+    s += '<path d="M50,50 L28,94 L72,94 Z" fill="' + o.dress + '" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"/>';
+  } else {
+    s += '<path d="M33,94 L35,58 Q50,50 65,58 L67,94 Z" fill="' + (o.shirt || "#42a5f5") + '" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"/>';
+  }
+  if(o.suit) s += '<path d="M43,53 L57,53 L50,74 Z" fill="#fff"/><path d="M50,55 L46,61 L50,74 L54,61 Z" fill="' + (o.tie || RD) + '"/>';
+  if(o.nurse) s += '<path d="M50,66 v14 M43,73 h14" stroke="' + RD + '" stroke-width="5" stroke-linecap="round"/>';
+  if(o.necklace) s += '<path d="M41,54 Q50,63 59,54" fill="none" stroke="#f9a825" stroke-width="3"/><circle cx="50" cy="62" r="3.5" fill="#fdd835" stroke="#f9a825" stroke-width="1.5"/>';
+  s += '<ellipse cx="40" cy="96" rx="8" ry="3.6" fill="#37474f"/><ellipse cx="60" cy="96" rx="8" ry="3.6" fill="#37474f"/>';
+  /* head */
+  var hr = o.baby ? 23 : 19, hcy = o.baby ? 36 : 33;
+  s += '<circle cx="' + (50 - hr) + '" cy="' + hcy + '" r="5" fill="' + SK + '" stroke="' + OL + '" stroke-width="2.5"/>'
+    + '<circle cx="' + (50 + hr) + '" cy="' + hcy + '" r="5" fill="' + SK + '" stroke="' + OL + '" stroke-width="2.5"/>'
+    + '<circle cx="50" cy="' + hcy + '" r="' + hr + '" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>';
+  if(o.beard) s += '<path d="M33,40 Q35,60 50,60 Q65,60 67,40 Q61,51 50,51 Q39,51 33,40 Z" fill="' + o.beard + '"/>';
+  if(o.hair === "bun" || o.hair === "graybun") s += '<circle cx="50" cy="12" r="8.5" fill="' + hairC + '" stroke="' + OL + '" stroke-width="2.5"/>';
+  if(o.baby){
+    s += '<path d="M50,13 q7,-7 11,0 q-6,2 -6,7" fill="none" stroke="' + HAIR + '" stroke-width="4" stroke-linecap="round"/>';
+  } else if(o.cap){
+    s += '<path d="M30,32 Q31,13 50,13 Q69,13 70,32 Z" fill="' + o.cap + '" stroke="' + OL + '" stroke-width="3"/>'
+      + '<rect x="26" y="30" width="48" height="7" rx="3.5" fill="' + o.cap + '" stroke="' + OL + '" stroke-width="3"/>';
+  } else if(o.nurse){
+    s += '<path d="M31,30 Q33,10 50,10 Q67,10 69,30 Q50,21 31,30 Z" fill="#fff" stroke="' + OL + '" stroke-width="3"/>'
+      + '<path d="M50,14 v10 M45,19 h10" stroke="' + RD + '" stroke-width="4" stroke-linecap="round"/>';
+  } else {
+    s += '<path d="M31,34 Q32,13 50,13 Q68,13 69,34 Q60,21 50,21 Q40,21 31,34 Z" fill="' + hairC + '"/>';
+  }
+  if(o.bow) s += '<path d="M63,16 L52,9 L53,23 Z M63,16 L74,9 L73,23 Z" fill="' + o.bow + '" stroke="' + OL + '" stroke-width="2" stroke-linejoin="round"/><circle cx="63" cy="16" r="3.6" fill="' + o.bow + '" stroke="' + OL + '" stroke-width="2"/>';
+  /* face */
+  var ey = hcy + 2;
+  s += '<circle cx="42" cy="' + ey + '" r="2.8" fill="#263238"/><circle cx="58" cy="' + ey + '" r="2.8" fill="#263238"/>'
+    + '<circle cx="37" cy="' + (ey + 8) + '" r="4" fill="#ffab91" opacity=".75"/><circle cx="63" cy="' + (ey + 8) + '" r="4" fill="#ffab91" opacity=".75"/>';
+  if(o.mustache) s += '<ellipse cx="50" cy="' + (ey + 10) + '" rx="9" ry="3.6" fill="' + o.mustache + '"/>';
+  if(o.baby){
+    s += '<circle cx="50" cy="' + (ey + 11) + '" r="6" fill="#f48fb1" stroke="' + OL + '" stroke-width="2.5"/><circle cx="50" cy="' + (ey + 11) + '" r="2.4" fill="#ec407a"/>';
+  } else if(!o.beard){
+    s += '<path d="M43,' + (ey + 9) + ' Q50,' + (ey + 15) + ' 57,' + (ey + 9) + '" fill="none" stroke="' + OL + '" stroke-width="3" stroke-linecap="round"/>';
+  }
+  if(o.glasses) s += '<circle cx="42" cy="' + ey + '" r="7.5" fill="none" stroke="#37474f" stroke-width="2.8"/>'
+    + '<circle cx="58" cy="' + ey + '" r="7.5" fill="none" stroke="#37474f" stroke-width="2.8"/>'
+    + '<path d="M49.5,' + ey + ' h1 M34.5,' + ey + ' L31,' + (ey - 2) + ' M65.5,' + ey + ' L69,' + (ey - 2) + '" stroke="#37474f" stroke-width="2.8"/>';
+  s += '</g>';
+  return s;
+}
+/* simple figure limbs for action pictures */
+function limb(x1, y1, x2, y2, color, w){
+  return '<path d="M' + x1 + ',' + y1 + ' L' + x2 + ',' + y2 + '" stroke="' + color + '" stroke-width="' + (w || 8) + '" stroke-linecap="round" fill="none"/>';
+}
+function headAt(cx, cy, r){
+  return '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r || 13) + '" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<path d="M' + (cx - (r || 13)) + ',' + cy + ' Q' + cx + ',' + (cy - (r || 13) * 1.7) + ' ' + (cx + (r || 13)) + ',' + cy
+    + ' Q' + cx + ',' + (cy - (r || 13) * .75) + ' ' + (cx - (r || 13)) + ',' + cy + ' Z" fill="' + HAIR + '"/>'
+    + '<circle cx="' + (cx - 4.5) + '" cy="' + (cy + 2) + '" r="2" fill="#263238"/><circle cx="' + (cx + 4.5) + '" cy="' + (cy + 2) + '" r="2" fill="#263238"/>'
+    + '<path d="M' + (cx - 4) + ',' + (cy + 7) + ' Q' + cx + ',' + (cy + 11) + ' ' + (cx + 4) + ',' + (cy + 7) + '" fill="none" stroke="' + OL + '" stroke-width="2.5" stroke-linecap="round"/>';
+}
+var SHIRT = "#42a5f5", PANTS = "#5c6bc0";
+var PIC_SVG = {
+  /* body */
+  "face-brow1": faceSVG("brow1"), "face-brows": faceSVG("brows"),
+  "face-cheek": faceSVG("cheek"), "face-lips": faceSVG("lips"),
+  "face-chin": faceSVG("chin"), "face-hair": faceSVG("hair"),
+  "face-tears": faceSVG("tears"), "face-sweat": faceSVG("sweat"),
+  "neck": neckSVG("neck"), "throat": neckSVG("throat"),
+  "body-shoulder": bodySVG("shoulder"), "body-chest": bodySVG("chest"),
+  "body-waist": bodySVG("waist"), "body-tummy": bodySVG("tummy"),
+  "body-bellybutton": bodySVG("bellybutton"), "body-arm": bodySVG("arm"),
+  "body-leg": bodySVG("leg"), "body-knee": bodySVG("knee"),
+  "body-elbow": bodySVG("elbow"),
+  "body-back": bodyBackSVG("back"), "body-bottom": bodyBackSVG("bottom"),
+  "nostril": '<path d="M50,8 Q72,30 74,58 Q75,80 58,84 L42,84 Q25,80 26,58 Q28,30 50,8 Z" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<ellipse cx="38" cy="72" rx="7" ry="9" fill="#4e342e"/><ellipse cx="62" cy="72" rx="7" ry="9" fill="#4e342e"/>'
+    + '<circle cx="38" cy="72" r="13" fill="none" stroke="' + RD + '" stroke-width="3.5"/>'
+    + '<circle cx="62" cy="72" r="13" fill="none" stroke="' + RD + '" stroke-width="3.5"/>',
+  "wrist": '<rect x="35" y="10" width="9" height="26" rx="4.5" fill="' + SK + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<rect x="46" y="6" width="9" height="30" rx="4.5" fill="' + SK + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<rect x="57" y="10" width="9" height="26" rx="4.5" fill="' + SK + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<rect x="33" y="28" width="35" height="36" rx="14" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<ellipse cx="30" cy="48" rx="7" ry="12" fill="' + SK + '" stroke="' + OL + '" stroke-width="3" transform="rotate(25 30 48)"/>'
+    + '<rect x="39" y="62" width="24" height="34" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<rect x="39" y="66" width="24" height="10" fill="' + RD + '"/>',
+  "toes": '<ellipse cx="50" cy="60" rx="25" ry="35" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<circle cx="29" cy="30" r="8" fill="' + RD + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<circle cx="42" cy="23" r="9" fill="' + RD + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<circle cx="56" cy="22" r="9" fill="' + RD + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<circle cx="68" cy="26" r="8" fill="' + RD + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<circle cx="77" cy="34" r="6.5" fill="' + RD + '" stroke="' + OL + '" stroke-width="3"/>',
+  "nail": '<rect x="33" y="12" width="34" height="82" rx="17" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<ellipse cx="50" cy="35" rx="12" ry="15" fill="#f48fb1" stroke="' + RD + '" stroke-width="4"/>'
+    + '<ellipse cx="45" cy="29" rx="3.5" ry="6" fill="#fff" opacity=".8"/>'
+    + '<path d="M38,66 Q50,71 62,66" fill="none" stroke="' + OL + '" stroke-width="3" stroke-linecap="round"/>',
+  "skin": '<g transform="rotate(-32 50 50)"><rect x="37" y="20" width="26" height="68" rx="13" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<circle cx="50" cy="15" r="14" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<rect x="37" y="74" width="26" height="16" fill="' + SHIRT + '" stroke="' + OL + '" stroke-width="3"/></g>'
+    + '<circle cx="44" cy="56" r="13" fill="none" stroke="' + RD + '" stroke-width="4"/>'
+    + '<circle cx="40" cy="52" r="1.8" fill="' + OL + '"/><circle cx="47" cy="58" r="1.8" fill="' + OL + '"/><circle cx="43" cy="62" r="1.8" fill="' + OL + '"/>',
+  /* family / people */
+  "p-uncle-older": personSVG({shirt:"#283593", hairColor:"#cfd8dc", glasses:true}),
+  "p-aunt-dad": personSVG({dress:"#ec407a", hair:"graybun", hairColor:"#cfd8dc", glasses:true}),
+  "p-uncle-mom": personSVG({shirt:"#2e7d32", beard:HAIR}),
+  "p-cousin-boy-older": personSVG({shirt:"#fb8c00"}),
+  "p-cousin-girl-older": personSVG({dress:"#8e24aa", hair:"long", bow:"#fdd835"}),
+  "p-baby": personSVG({shirt:"#81d4fa", baby:true, scale:.92}),
+  "p-boy": personSVG({shirt:"#00897b", cap:"#1e88e5", scale:.88}),
+  "p-girl": personSVG({dress:"#fdd835", hair:"long", bow:"#ec407a", scale:.88}),
+  "p-grownup": personSVG({shirt:"#37474f", suit:true, tie:"#1e88e5"}),
+  "p-kid": personSVG({shirt:"#fdd835", scale:.72}),
+  "p-elder": personSVG({shirt:"#8d6e63", hairColor:"#eceff1", glasses:true, cane:true}),
+  "p-cousin-boy-little": personSVG({shirt:"#26a69a", cap:"#00897b", scale:.74}),
+  "p-cousin-girl-little": personSVG({dress:"#f48fb1", hair:"long", bow:"#e53935", scale:.74}),
+  "p-cousin-boy-older2": personSVG({shirt:"#43a047"}),
+  "p-cousin-girl-older2": personSVG({dress:"#00897b", hair:"long", bow:"#fff"}),
+  "p-cousin-boy-little2": personSVG({shirt:"#fb8c00", cap:"#e65100", scale:.74}),
+  "p-cousin-girl-little2": personSVG({dress:"#5c6bc0", hair:"long", bow:"#ab47bc", scale:.74}),
+  "p-grandpa-mom": personSVG({shirt:"#6d4c41", hairColor:"#eceff1", beard:"#eceff1", glasses:true}),
+  "p-grandma-mom": personSVG({dress:"#ec407a", hair:"graybun", hairColor:"#eceff1", glasses:true}),
+  "p-grandfather": personSVG({shirt:"#283593", hairColor:"#b0bec5", mustache:"#eceff1"}),
+  "p-grandmother": personSVG({dress:"#9575cd", hair:"graybun", hairColor:"#b0bec5"}),
+  "p-son": personSVG({shirt:"#e53935", scale:.85}),
+  "p-daughter": personSVG({dress:"#fdd835", hair:"long", bow:"#fb8c00", scale:.85}),
+  "p-grandson": personSVG({shirt:"#66bb6a", cap:"#2e7d32", scale:.7}),
+  "p-granddaughter": personSVG({dress:"#80cbc4", hair:"long", bow:"#d81b60", scale:.7}),
+  "p-husband": personSVG({shirt:"#263238", suit:true, tie:"#e53935"}),
+  "p-wife": personSVG({dress:"#c62828", hair:"long", necklace:true}),
+  "p-nurse": personSVG({shirt:"#ffffff", nurse:true, hair:"long", hairColor:"#4e342e"}),
+  "family-group": '<g transform="translate(-25,0) scale(.92)">' + personSVG({shirt:"#1e88e5"}) + '</g>'
+    + '<g transform="translate(25,0) scale(.92)">' + personSVG({dress:"#ec407a", hair:"long"}) + '</g>'
+    + '<g transform="translate(0,30) scale(.66)">' + personSVG({shirt:"#fdd835"}) + '</g>',
+  "neighbor": '<path d="M8,52 L38,26 L68,52 Z" fill="#e57373" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"/>'
+    + '<rect x="15" y="52" width="46" height="40" fill="#fff3e0" stroke="' + OL + '" stroke-width="3"/>'
+    + '<rect x="31" y="68" width="14" height="24" fill="#8d6e63" stroke="' + OL + '" stroke-width="2.5"/>'
+    + '<rect x="19" y="58" width="10" height="10" fill="#81d4fa" stroke="' + OL + '" stroke-width="2.5"/>'
+    + '<rect x="47" y="58" width="10" height="10" fill="#81d4fa" stroke="' + OL + '" stroke-width="2.5"/>'
+    + limb(78, 66, 90, 48, SK, 7) + limb(78, 66, 70, 80, SK, 7)
+    + '<path d="M70,92 L72,64 Q78,59 84,64 L86,92 Z" fill="#43a047" stroke="' + OL + '" stroke-width="3"/>'
+    + headAt(78, 50, 12),
+  /* numbers */
+  "place": '<rect x="6" y="30" width="27" height="42" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="3.5"/>'
+    + '<rect x="36.5" y="30" width="27" height="42" rx="6" fill="#ffebee" stroke="' + RD + '" stroke-width="4.5"/>'
+    + '<rect x="67" y="30" width="27" height="42" rx="6" fill="#e3f2fd" stroke="#1565c0" stroke-width="3.5"/>'
+    + '<text x="19.5" y="60" font-size="26" font-weight="800" text-anchor="middle" fill="#1565c0" font-family="sans-serif">3</text>'
+    + '<text x="50" y="60" font-size="26" font-weight="800" text-anchor="middle" fill="' + RD + '" font-family="sans-serif">2</text>'
+    + '<text x="80.5" y="60" font-size="26" font-weight="800" text-anchor="middle" fill="#1565c0" font-family="sans-serif">1</text>'
+    + '<path d="M50,12 L50,24 M43,18 L50,26 L57,18" fill="none" stroke="' + RD + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  "double": starShape(20, 50, 16, "#fdd835")
+    + '<path d="M40,50 L56,50 M50,41 L58,50 L50,59" fill="none" stroke="#1565c0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+    + starShape(74, 34, 14, "#fdd835") + starShape(80, 66, 14, "#fdd835"),
+  "total": '<text x="8" y="62" font-size="30" font-weight="800" fill="#263238" font-family="sans-serif">2+3=</text>'
+    + '<circle cx="82" cy="50" r="17" fill="#fff8e1" stroke="' + RD + '" stroke-width="4"/>'
+    + '<text x="82" y="61" font-size="30" font-weight="800" text-anchor="middle" fill="' + RD + '" font-family="sans-serif">5</text>',
+  /* animals */
+  "swallow": '<path d="M18,64 Q6,44 14,26 Q30,44 42,50 Q34,62 18,64 Z" fill="#283593"/>'
+    + '<ellipse cx="52" cy="56" rx="26" ry="15" fill="#3949ab" transform="rotate(-14 52 56)"/>'
+    + '<ellipse cx="56" cy="62" rx="19" ry="9" fill="#fff" transform="rotate(-14 56 62)"/>'
+    + '<path d="M30,62 L10,84 L26,80 L22,92 L40,70 Z" fill="#283593"/>'
+    + '<circle cx="76" cy="42" r="11" fill="#3949ab"/>'
+    + '<circle cx="72" cy="50" r="5.5" fill="#e53935"/>'
+    + '<path d="M86,40 L97,44 L86,48 Z" fill="#fb8c00"/>'
+    + '<circle cx="79" cy="40" r="2.4" fill="#fff"/>',
+  "firefly": '<circle cx="50" cy="54" r="34" fill="#fff9c4" opacity=".85"/>'
+    + '<path d="M50,38 Q22,22 14,40 Q28,54 46,50 Z" fill="#b0bec5" opacity=".9"/>'
+    + '<path d="M50,38 Q78,22 86,40 Q72,54 54,50 Z" fill="#b0bec5" opacity=".9"/>'
+    + '<ellipse cx="50" cy="56" rx="14" ry="21" fill="#4e342e"/>'
+    + '<ellipse cx="50" cy="68" rx="11" ry="10" fill="#ffee58" stroke="#f9a825" stroke-width="3"/>'
+    + '<circle cx="50" cy="33" r="9" fill="#37474f"/>'
+    + '<path d="M44,26 Q36,14 28,12 M56,26 Q64,14 72,12" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>'
+    + '<path d="M16,74 l-5,5 M84,74 l5,5 M50,90 v7" stroke="#f9a825" stroke-width="4" stroke-linecap="round"/>',
+  /* plants & nature */
+  "river": '<path d="M0,34 Q26,10 52,26 Q78,10 100,30 L100,100 L0,100 Z" fill="#66bb6a"/>'
+    + '<path d="M42,26 Q58,44 44,60 Q30,76 46,100 L72,100 Q54,78 68,60 Q82,42 64,24 Z" fill="#42a5f5"/>'
+    + '<path d="M52,38 q6,6 0,12 M48,72 q6,6 0,12" fill="none" stroke="#e3f2fd" stroke-width="4" stroke-linecap="round"/>'
+    + '<circle cx="18" cy="52" r="9" fill="#2e7d32"/><rect x="16" y="58" width="4" height="10" fill="#6d4c41"/>'
+    + '<circle cx="86" cy="56" r="8" fill="#2e7d32"/><rect x="84" y="62" width="4" height="9" fill="#6d4c41"/>',
+  "forest": '<rect x="0" y="84" width="100" height="16" fill="#66bb6a"/>'
+    + '<path d="M22,84 L38,34 L54,84 Z" fill="#2e7d32"/><rect x="35" y="82" width="6" height="12" fill="#6d4c41"/>'
+    + '<path d="M2,88 L16,48 L30,88 Z" fill="#43a047"/><rect x="13" y="86" width="5" height="10" fill="#6d4c41"/>'
+    + '<path d="M56,88 L72,42 L88,88 Z" fill="#388e3c"/><rect x="69" y="86" width="6" height="11" fill="#6d4c41"/>'
+    + '<path d="M78,90 L90,60 L100,90 Z" fill="#2e7d32"/>',
+  "soil-mound": '<path d="M8,88 Q14,52 50,48 Q86,52 92,88 Z" fill="#795548" stroke="#4e342e" stroke-width="3.5"/>'
+    + '<path d="M16,74 Q50,64 84,74" fill="none" stroke="#5d4037" stroke-width="5" stroke-linecap="round"/>'
+    + '<circle cx="34" cy="66" r="3" fill="#a1887f"/><circle cx="58" cy="60" r="3.4" fill="#a1887f"/><circle cx="70" cy="78" r="3" fill="#a1887f"/><circle cx="42" cy="82" r="2.6" fill="#a1887f"/>'
+    + '<path d="M50,48 Q50,34 40,28 M50,48 Q50,32 62,27" fill="none" stroke="#43a047" stroke-width="5" stroke-linecap="round"/>'
+    + '<ellipse cx="37" cy="27" rx="8" ry="5" fill="#66bb6a" transform="rotate(-28 37 27)"/>'
+    + '<ellipse cx="65" cy="26" rx="8" ry="5" fill="#66bb6a" transform="rotate(24 65 26)"/>',
+  "lake": '<path d="M0,58 L26,26 L44,48 L62,22 L100,58 Z" fill="#90a4ae"/>'
+    + '<path d="M56,30 L62,22 L69,31 L64,34 L60,31 Z" fill="#fff"/>'
+    + '<ellipse cx="50" cy="76" rx="48" ry="20" fill="#42a5f5"/>'
+    + '<path d="M18,74 q8,-6 16,0 M44,82 q8,-6 16,0 M66,72 q8,-6 16,0" fill="none" stroke="#e3f2fd" stroke-width="4" stroke-linecap="round"/>'
+    + '<path d="M8,92 v-16 M14,92 v-12" stroke="#2e7d32" stroke-width="4" stroke-linecap="round"/>',
+  "spring": '<ellipse cx="50" cy="84" rx="42" ry="13" fill="#42a5f5"/>'
+    + '<ellipse cx="22" cy="76" rx="16" ry="11" fill="#90a4ae" stroke="#607d8b" stroke-width="3"/>'
+    + '<ellipse cx="79" cy="77" rx="15" ry="10" fill="#90a4ae" stroke="#607d8b" stroke-width="3"/>'
+    + '<path d="M38,82 Q40,58 50,50 Q60,58 62,82 Q50,74 38,82 Z" fill="#64b5f6"/>'
+    + '<circle cx="42" cy="44" r="5" fill="#90caf9"/><circle cx="58" cy="38" r="6" fill="#90caf9"/><circle cx="50" cy="26" r="5" fill="#bbdefb"/>'
+    + '<path d="M28,84 q7,-5 14,0 M60,88 q7,-5 14,0" fill="none" stroke="#e3f2fd" stroke-width="4" stroke-linecap="round"/>',
+  "stream": '<path d="M0,0 L100,0 L100,100 L0,100 Z" fill="#a5d6a7"/>'
+    + '<path d="M38,0 Q62,24 44,46 Q26,68 48,100 L74,100 Q50,70 68,46 Q86,22 62,0 Z" fill="#4fc3f7"/>'
+    + '<path d="M50,16 q7,7 0,14 M52,62 q7,7 0,14" fill="none" stroke="#e1f5fe" stroke-width="4.5" stroke-linecap="round"/>'
+    + '<ellipse cx="20" cy="34" rx="10" ry="7" fill="#b0bec5"/><ellipse cx="84" cy="70" rx="11" ry="7" fill="#b0bec5"/>'
+    + '<circle cx="16" cy="76" r="7" fill="#66bb6a"/><circle cx="86" cy="22" r="7" fill="#66bb6a"/>',
+  "sand": '<path d="M6,90 Q22,44 50,42 Q78,44 94,90 Z" fill="#ffe082" stroke="#d4a017" stroke-width="3.5"/>'
+    + '<circle cx="36" cy="66" r="2.6" fill="#d4a017"/><circle cx="56" cy="56" r="2.6" fill="#d4a017"/><circle cx="66" cy="76" r="2.6" fill="#d4a017"/><circle cx="46" cy="80" r="2.2" fill="#d4a017"/>'
+    + '<path d="M62,40 L84,16" stroke="#e53935" stroke-width="7" stroke-linecap="round"/>'
+    + '<path d="M84,16 l10,-4 -2,11 Z" fill="#42a5f5" stroke="' + OL + '" stroke-width="2.5" stroke-linejoin="round"/>',
+  "seeds": '<path d="M4,86 Q50,76 96,86 L96,100 L4,100 Z" fill="#795548"/>'
+    + '<path d="M28,22 Q44,44 30,66 Q14,46 28,22 Z" fill="#8d6e63" stroke="#4e342e" stroke-width="3.5"/>'
+    + '<path d="M62,14 Q80,38 64,64 Q46,40 62,14 Z" fill="#a1887f" stroke="#4e342e" stroke-width="3.5"/>'
+    + '<path d="M84,40 Q96,56 86,74 Q72,58 84,40 Z" fill="#795548" stroke="#4e342e" stroke-width="3.5"/>'
+    + '<path d="M30,30 Q36,44 30,58 M63,24 Q70,40 63,54" fill="none" stroke="#d7ccc8" stroke-width="3.5" stroke-linecap="round"/>',
+  "root": '<rect x="0" y="42" width="100" height="58" fill="#795548"/>'
+    + '<rect x="0" y="42" width="100" height="8" fill="#66bb6a"/>'
+    + '<path d="M50,42 Q50,24 38,16 M50,42 Q50,22 64,15" fill="none" stroke="#43a047" stroke-width="5" stroke-linecap="round"/>'
+    + '<ellipse cx="34" cy="15" rx="9" ry="5.5" fill="#66bb6a" transform="rotate(-26 34 15)"/>'
+    + '<ellipse cx="68" cy="14" rx="9" ry="5.5" fill="#66bb6a" transform="rotate(22 68 14)"/>'
+    + '<path d="M50,50 Q48,68 34,80 M50,50 Q52,70 66,82 M50,50 L50,88 M42,64 Q30,68 22,78 M58,66 Q70,70 78,80" fill="none" stroke="#d7ccc8" stroke-width="5" stroke-linecap="round"/>',
+  "branch": '<path d="M8,92 Q34,58 58,38 Q78,22 94,12" fill="none" stroke="#6d4c41" stroke-width="9" stroke-linecap="round"/>'
+    + '<path d="M40,56 Q34,40 22,34 M62,34 Q64,18 76,10" fill="none" stroke="#6d4c41" stroke-width="6" stroke-linecap="round"/>'
+    + '<ellipse cx="18" cy="30" rx="11" ry="6.5" fill="#66bb6a" transform="rotate(-32 18 30)"/>'
+    + '<ellipse cx="80" cy="8" rx="11" ry="6.5" fill="#43a047" transform="rotate(18 80 8)"/>'
+    + '<ellipse cx="52" cy="30" rx="11" ry="6.5" fill="#81c784" transform="rotate(-14 52 30)"/>'
+    + '<ellipse cx="30" cy="66" rx="10" ry="6" fill="#43a047" transform="rotate(28 30 66)"/>'
+    + '<ellipse cx="84" cy="34" rx="10" ry="6" fill="#66bb6a" transform="rotate(40 84 34)"/>',
+  "willow": '<path d="M44,96 L47,52 L53,52 L56,96 Z" fill="#6d4c41"/>'
+    + '<path d="M50,54 Q18,50 12,86 M50,50 Q30,40 26,84 M50,48 Q50,38 50,82 M50,50 Q70,40 74,84 M50,54 Q82,50 88,86" fill="none" stroke="#66bb6a" stroke-width="7" stroke-linecap="round"/>'
+    + '<ellipse cx="50" cy="34" rx="34" ry="20" fill="#81c784"/>'
+    + '<path d="M24,30 Q40,18 58,24 M36,42 Q52,32 70,38" fill="none" stroke="#43a047" stroke-width="5" stroke-linecap="round"/>'
+    + '<rect x="0" y="94" width="100" height="6" fill="#a5d6a7"/>',
+  "pearl": '<path d="M14,66 Q10,34 50,30 Q90,34 86,66 Q68,54 50,54 Q32,54 14,66 Z" fill="#f8bbd0" stroke="#c2185b" stroke-width="3.5"/>'
+    + '<path d="M14,66 Q32,84 50,84 Q68,84 86,66 Q68,76 50,76 Q32,76 14,66 Z" fill="#fce4ec" stroke="#c2185b" stroke-width="3.5"/>'
+    + '<circle cx="50" cy="60" r="15" fill="#ffffff" stroke="#b0bec5" stroke-width="3"/>'
+    + '<circle cx="44" cy="54" r="4.5" fill="#e1f5fe"/><path d="M72,40 l3,7 7,3 -7,3 -3,7 -3,-7 -7,-3 7,-3 Z" fill="#fdd835"/>',
+  "beach": '<rect x="0" y="0" width="100" height="52" fill="#4fc3f7"/>'
+    + '<circle cx="84" cy="16" r="10" fill="#fdd835"/>'
+    + '<path d="M0,44 q10,-8 20,0 q10,8 20,0 q10,-8 20,0 q10,8 20,0 q10,-8 20,0 L100,100 L0,100 Z" fill="#ffe082"/>'
+    + '<path d="M14,62 Q40,34 66,62 Q53,52 40,62 Q27,52 14,62 Z" fill="#e53935" stroke="' + OL + '" stroke-width="3"/>'
+    + '<path d="M40,58 L46,90" stroke="#6d4c41" stroke-width="5" stroke-linecap="round"/>'
+    + '<path d="M6,84 q8,-6 16,0 M70,92 q8,-6 16,0" fill="none" stroke="#d4a017" stroke-width="4" stroke-linecap="round"/>',
+  "soil-layers": '<rect x="8" y="30" width="84" height="62" rx="8" fill="#8d6e63" stroke="#4e342e" stroke-width="3.5"/>'
+    + '<path d="M8,52 Q50,44 92,52 L92,92 L8,92 Z" fill="#6d4c41"/>'
+    + '<path d="M8,72 Q50,64 92,72 L92,92 L8,92 Z" fill="#4e342e"/>'
+    + '<circle cx="28" cy="62" r="3" fill="#bcaaa4"/><circle cx="64" cy="82" r="3.4" fill="#8d6e63"/><circle cx="76" cy="60" r="2.6" fill="#bcaaa4"/>'
+    + '<path d="M50,30 Q50,16 40,10 M50,30 Q50,14 62,9" fill="none" stroke="#43a047" stroke-width="5" stroke-linecap="round"/>'
+    + '<ellipse cx="36" cy="9" rx="8" ry="5" fill="#66bb6a" transform="rotate(-26 36 9)"/>'
+    + '<ellipse cx="66" cy="8" rx="8" ry="5" fill="#66bb6a" transform="rotate(22 66 8)"/>',
+  "sky": '<rect x="4" y="10" width="92" height="80" rx="16" fill="#81d4fa"/>'
+    + '<circle cx="80" cy="28" r="11" fill="#fdd835"/>'
+    + '<ellipse cx="34" cy="42" rx="20" ry="11" fill="#fff"/><ellipse cx="48" cy="36" rx="15" ry="10" fill="#fff"/>'
+    + '<ellipse cx="62" cy="68" rx="22" ry="12" fill="#fff"/><ellipse cx="76" cy="62" rx="14" ry="9" fill="#fff"/>'
+    + '<path d="M16,70 q5,-6 10,0 q5,-6 10,0" fill="none" stroke="#37474f" stroke-width="3.5" stroke-linecap="round"/>',
+  /* food */
+  "bun": '<path d="M34,26 q4,-8 0,-14 M52,24 q4,-8 0,-14 M68,26 q4,-8 0,-14" fill="none" stroke="#90caf9" stroke-width="5" stroke-linecap="round"/>'
+    + '<path d="M18,74 Q14,40 50,36 Q86,40 82,74 Q66,84 50,84 Q34,84 18,74 Z" fill="#fff8e1" stroke="#d7a86e" stroke-width="3.5"/>'
+    + '<path d="M50,40 q10,2 8,10 q-2,7 -10,6 q-7,-1 -6,-8 q1,-6 8,-8" fill="none" stroke="#d7a86e" stroke-width="4" stroke-linecap="round"/>'
+    + '<ellipse cx="50" cy="88" rx="42" ry="8" fill="#d7a86e"/><path d="M14,88 h72" stroke="#a9743f" stroke-width="3"/>',
+  "popsicle": '<rect x="44" y="66" width="12" height="28" rx="6" fill="#d7a86e" stroke="' + OL + '" stroke-width="3"/>'
+    + '<path d="M28,70 L28,28 Q28,8 50,8 Q72,8 72,28 L72,70 Q50,78 28,70 Z" fill="#ec407a" stroke="#ad1457" stroke-width="3.5"/>'
+    + '<path d="M28,44 Q50,36 72,44 L72,58 Q50,50 28,58 Z" fill="#f8bbd0"/>'
+    + '<path d="M38,18 Q34,34 37,50" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>'
+    + drop(82, 62, 7, "#ec407a"),
+  "yogurt": '<path d="M26,34 L32,90 Q50,96 68,90 L74,34 Z" fill="#fff" stroke="#90a4ae" stroke-width="3.5"/>'
+    + '<path d="M28,52 L72,52 L70,76 Q50,82 30,76 Z" fill="#81d4fa"/>'
+    + '<ellipse cx="50" cy="34" rx="25" ry="9" fill="#fce4ec" stroke="#90a4ae" stroke-width="3"/>'
+    + '<circle cx="40" cy="32" r="5" fill="#e53935"/><circle cx="58" cy="30" r="5" fill="#3949ab"/>'
+    + '<path d="M64,28 L82,8" stroke="#90a4ae" stroke-width="6" stroke-linecap="round"/>'
+    + '<ellipse cx="85" cy="7" rx="6" ry="8" fill="#cfd8dc" stroke="#90a4ae" stroke-width="2.5" transform="rotate(38 85 7)"/>',
+  /* actions */
+  "act-sit": '<rect x="24" y="30" width="9" height="44" rx="4" fill="#8d6e63"/>'
+    + '<rect x="24" y="66" width="46" height="9" rx="4" fill="#a1887f"/>'
+    + '<rect x="28" y="75" width="8" height="20" fill="#8d6e63"/><rect x="60" y="75" width="8" height="20" fill="#8d6e63"/>'
+    + limb(50, 44, 50, 66, SHIRT, 14) + limb(50, 66, 72, 68, PANTS, 10) + limb(72, 68, 72, 90, PANTS, 9)
+    + limb(50, 50, 66, 62, SK, 8) + headAt(50, 30, 14)
+    + '<ellipse cx="76" cy="93" rx="8" ry="4" fill="#37474f"/>',
+  "act-eat": faceSVG("")
+    + '<path d="M24,86 Q50,72 76,86 Q72,100 50,100 Q28,100 24,86 Z" fill="#42a5f5" stroke="' + OL + '" stroke-width="3"/>'
+    + '<path d="M66,74 L84,52" stroke="#90a4ae" stroke-width="6" stroke-linecap="round"/>'
+    + '<ellipse cx="87" cy="48" rx="6" ry="8" fill="#cfd8dc" stroke="#90a4ae" stroke-width="2.5" transform="rotate(38 87 48)"/>'
+    + '<circle cx="40" cy="84" r="4" fill="#fff"/><circle cx="54" cy="82" r="4" fill="#fff"/>',
+  "act-drink": faceSVG("")
+    + '<path d="M58,64 L84,52 L88,84 Q74,92 62,86 Z" fill="#4fc3f7" stroke="#0277bd" stroke-width="3.5"/>'
+    + '<path d="M72,56 L86,30" stroke="#e53935" stroke-width="6" stroke-linecap="round"/>'
+    + '<path d="M64,72 Q76,66 86,70" fill="none" stroke="#e1f5fe" stroke-width="4" stroke-linecap="round"/>',
+  "act-look": faceSVG("")
+    + '<rect x="18" y="42" width="28" height="26" rx="9" fill="#37474f"/>'
+    + '<rect x="54" y="42" width="28" height="26" rx="9" fill="#37474f"/>'
+    + '<circle cx="32" cy="55" r="8" fill="#81d4fa"/><circle cx="68" cy="55" r="8" fill="#81d4fa"/>'
+    + '<circle cx="29" cy="52" r="2.6" fill="#fff"/><circle cx="65" cy="52" r="2.6" fill="#fff"/>'
+    + '<rect x="44" y="48" width="12" height="8" fill="#37474f"/>',
+  "act-listen": '<path d="M52,10 Q84,14 82,48 Q80,76 58,88 Q40,96 32,82 Q26,70 38,62 Q52,54 50,40 Q48,26 62,24" fill="' + SK + '" stroke="' + OL + '" stroke-width="4" fill-rule="evenodd"/>'
+    + '<path d="M56,34 Q68,38 66,52 Q64,64 54,68" fill="none" stroke="' + OL + '" stroke-width="4" stroke-linecap="round"/>'
+    + '<path d="M88,34 Q96,50 88,66 M80,42 Q85,50 80,58" fill="none" stroke="#42a5f5" stroke-width="5" stroke-linecap="round"/>',
+  "act-jump": '<ellipse cx="50" cy="94" rx="24" ry="5" fill="#b0bec5"/>'
+    + limb(50, 40, 50, 62, SHIRT, 14)
+    + limb(50, 46, 30, 28, SK, 8) + limb(50, 46, 70, 28, SK, 8)
+    + limb(50, 62, 36, 74, PANTS, 10) + limb(36, 74, 38, 88, PANTS, 9)
+    + limb(50, 62, 64, 74, PANTS, 10) + limb(64, 74, 62, 88, PANTS, 9)
+    + headAt(50, 26, 14)
+    + '<path d="M14,60 q-6,10 0,20 M86,60 q6,10 0,20" fill="none" stroke="#90caf9" stroke-width="4.5" stroke-linecap="round"/>',
+  "act-sing": limb(44, 48, 44, 92, SHIRT, 16) + limb(46, 56, 64, 46, SK, 8)
+    + headAt(44, 32, 15)
+    + '<path d="M62,48 L74,66" stroke="#37474f" stroke-width="7" stroke-linecap="round"/>'
+    + '<circle cx="60" cy="44" r="9" fill="#546e7a" stroke="#263238" stroke-width="3"/>'
+    + '<path d="M84,20 v22 M84,20 q10,-4 12,6" fill="none" stroke="#8e24aa" stroke-width="4.5" stroke-linecap="round"/>'
+    + '<ellipse cx="79" cy="44" rx="6" ry="4.6" fill="#8e24aa" transform="rotate(-18 79 44)"/>'
+    + '<path d="M24,14 v18 M24,14 q8,-3 10,5" fill="none" stroke="#ec407a" stroke-width="4" stroke-linecap="round"/>'
+    + '<ellipse cx="20" cy="34" rx="5.4" ry="4.2" fill="#ec407a" transform="rotate(-18 20 34)"/>',
+  "act-draw": '<rect x="14" y="12" width="62" height="76" rx="6" fill="#fff" stroke="#90a4ae" stroke-width="3.5" transform="rotate(-4 45 50)"/>'
+    + '<path d="M28,52 L46,34 L64,52 M34,50 v22 h24 v-22 M42,72 v-12 h9 v12" fill="none" stroke="#42a5f5" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<circle cx="64" cy="28" r="6" fill="#fdd835"/>'
+    + '<path d="M66,84 L90,52 L98,60 L76,92 L62,94 Z" fill="#fb8c00" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"/>'
+    + '<path d="M90,52 L98,60 L92,64 L84,56 Z" fill="#ffe0b2"/>',
+  "act-read": headAt(50, 24, 14)
+    + '<path d="M50,52 Q32,42 12,48 L12,88 Q32,82 50,90 Q68,82 88,88 L88,48 Q68,42 50,52 Z" fill="#fff" stroke="#5c6bc0" stroke-width="4" stroke-linejoin="round"/>'
+    + '<path d="M50,52 L50,90" stroke="#5c6bc0" stroke-width="3.5"/>'
+    + '<path d="M20,58 Q33,54 43,58 M20,68 Q33,64 43,68 M57,58 Q67,54 80,58 M57,68 Q67,64 80,68" fill="none" stroke="#90a4ae" stroke-width="3.5" stroke-linecap="round"/>'
+    + '<circle cx="14" cy="86" r="7" fill="' + SK + '" stroke="' + OL + '" stroke-width="3"/>'
+    + '<circle cx="86" cy="86" r="7" fill="' + SK + '" stroke="' + OL + '" stroke-width="3"/>',
+  "act-brush": faceSVG("")
+    + '<rect x="34" y="70" width="32" height="13" rx="6" fill="#fff" stroke="#90a4ae" stroke-width="3"/>'
+    + '<path d="M42,70 v13 M50,70 v13 M58,70 v13" stroke="#cfd8dc" stroke-width="2.5"/>'
+    + '<path d="M60,80 L90,58" stroke="#42a5f5" stroke-width="8" stroke-linecap="round"/>'
+    + '<rect x="50" y="70" width="16" height="10" rx="4" fill="#90caf9" transform="rotate(-32 58 75)"/>'
+    + '<circle cx="36" cy="68" r="5" fill="#e1f5fe"/><circle cx="66" cy="66" r="4.4" fill="#e1f5fe"/><circle cx="50" cy="64" r="4" fill="#e1f5fe"/>',
+  "act-bath": headAt(42, 34, 15)
+    + '<path d="M12,62 L88,62 Q84,92 62,94 L34,94 Q16,92 12,62 Z" fill="#4fc3f7" stroke="#0277bd" stroke-width="3.5"/>'
+    + '<rect x="8" y="54" width="84" height="12" rx="6" fill="#81d4fa" stroke="#0277bd" stroke-width="3"/>'
+    + '<circle cx="24" cy="50" r="8" fill="#e1f5fe"/><circle cx="40" cy="46" r="7" fill="#e1f5fe"/><circle cx="56" cy="50" r="8" fill="#e1f5fe"/>'
+    + '<ellipse cx="74" cy="48" rx="10" ry="7" fill="#fdd835"/><circle cx="82" cy="42" r="5.5" fill="#fdd835"/>'
+    + '<path d="M87,42 l8,2 -8,3 Z" fill="#fb8c00"/><circle cx="83" cy="41" r="1.6" fill="#263238"/>',
+  "act-dress": limb(50, 44, 50, 66, SHIRT, 15)
+    + limb(50, 48, 32, 30, SK, 8) + limb(50, 48, 68, 30, SK, 8)
+    + limb(50, 66, 40, 92, PANTS, 10) + limb(50, 66, 60, 92, PANTS, 10)
+    + headAt(50, 28, 14)
+    + '<path d="M34,42 L42,36 Q50,42 58,36 L66,42 L60,52 L60,72 L40,72 L40,52 Z" fill="none" stroke="#fb8c00" stroke-width="4" stroke-dasharray="7 5" stroke-linejoin="round"/>'
+    + '<path d="M84,20 L84,44 M76,36 L84,46 L92,36" fill="none" stroke="' + RD + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+  "act-take": '<circle cx="50" cy="66" r="24" fill="#e53935" stroke="#b71c1c" stroke-width="3.5"/>'
+    + '<path d="M50,44 Q52,32 60,28" fill="none" stroke="#6d4c41" stroke-width="5" stroke-linecap="round"/>'
+    + '<ellipse cx="66" cy="30" rx="10" ry="6" fill="#66bb6a" transform="rotate(-24 66 30)"/>'
+    + '<ellipse cx="40" cy="56" rx="6" ry="10" fill="#fff" opacity=".55" transform="rotate(-18 40 56)"/>'
+    + '<path d="M22,6 Q26,34 38,46 M50,2 Q50,28 50,42 M78,6 Q74,34 62,46" fill="none" stroke="' + SK + '" stroke-width="11" stroke-linecap="round"/>'
+    + '<path d="M22,6 Q26,34 38,46 M50,2 Q50,28 50,42 M78,6 Q74,34 62,46" fill="none" stroke="' + OL + '" stroke-width="13.5" stroke-linecap="round" opacity="0"/>',
+  "act-put": '<rect x="8" y="82" width="84" height="8" rx="4" fill="#8d6e63"/>'
+    + '<path d="M34,52 L66,52 L62,80 Q50,84 38,80 Z" fill="#4fc3f7" stroke="#0277bd" stroke-width="3.5"/>'
+    + '<path d="M66,58 Q80,60 76,70 Q72,76 63,74" fill="none" stroke="#0277bd" stroke-width="4.5"/>'
+    + '<path d="M30,10 Q36,34 44,48 M58,8 Q58,30 56,48" fill="none" stroke="' + SK + '" stroke-width="11" stroke-linecap="round"/>'
+    + '<path d="M86,26 L86,52 M78,44 L86,54 L94,44" fill="none" stroke="' + RD + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+  "act-push": '<rect x="64" y="42" width="32" height="50" rx="4" fill="#d7a86e" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<path d="M64,58 h32 M80,42 v50" stroke="#a9743f" stroke-width="3.5"/>'
+    + limb(38, 44, 46, 66, SHIRT, 14)
+    + limb(40, 50, 63, 52, SK, 8) + limb(41, 56, 63, 62, SK, 8)
+    + limb(46, 66, 34, 90, PANTS, 10) + limb(46, 66, 54, 90, PANTS, 10)
+    + headAt(34, 32, 13),
+  "act-pull": '<path d="M42,52 L70,62" stroke="#8d6e63" stroke-width="4.5" stroke-linecap="round"/>'
+    + '<rect x="68" y="58" width="28" height="20" rx="4" fill="#e57373" stroke="' + OL + '" stroke-width="3"/>'
+    + '<circle cx="76" cy="84" r="7" fill="#37474f"/><circle cx="90" cy="84" r="7" fill="#37474f"/>'
+    + '<circle cx="76" cy="54" r="7" fill="#e53935"/><circle cx="88" cy="54" r="7" fill="#fb8c00"/>'
+    + limb(34, 46, 28, 68, SHIRT, 14)
+    + limb(33, 52, 44, 54, SK, 8)
+    + limb(28, 68, 16, 92, PANTS, 10) + limb(28, 68, 40, 92, PANTS, 10)
+    + headAt(36, 34, 13),
+  "act-hug": limb(36, 48, 36, 90, "#ec407a", 16) + limb(64, 48, 64, 90, SHIRT, 16)
+    + limb(38, 56, 60, 62, SK, 8) + limb(62, 56, 42, 68, SK, 8)
+    + headAt(36, 34, 14) + headAt(64, 34, 14)
+    + '<path d="M50,14 c-3,-6 -14,-4 -14,3 c0,6 8,9 14,14 c6,-5 14,-8 14,-14 c0,-7 -11,-9 -14,-3 Z" fill="#e53935"/>',
+  "act-kick": limb(36, 44, 36, 66, SHIRT, 14)
+    + limb(36, 50, 20, 62, SK, 8) + limb(36, 50, 50, 40, SK, 8)
+    + limb(36, 66, 34, 92, PANTS, 10) + limb(36, 66, 58, 76, PANTS, 10)
+    + headAt(36, 30, 13)
+    + '<circle cx="76" cy="72" r="16" fill="#fff" stroke="#37474f" stroke-width="3.5"/>'
+    + '<path d="M76,64 l6,5 -2,7 h-8 l-2,-7 Z" fill="#37474f"/>'
+    + '<path d="M62,56 q-6,-4 -12,-2 M66,88 q-7,3 -13,1" fill="none" stroke="#90caf9" stroke-width="4" stroke-linecap="round"/>',
+  "act-throw": limb(36, 46, 36, 68, SHIRT, 14)
+    + limb(36, 52, 20, 34, SK, 8) + limb(36, 52, 50, 62, SK, 8)
+    + limb(36, 68, 26, 92, PANTS, 10) + limb(36, 68, 48, 92, PANTS, 10)
+    + headAt(36, 32, 13)
+    + '<path d="M24,26 Q52,2 80,20" fill="none" stroke="#90a4ae" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>'
+    + '<circle cx="84" cy="24" r="11" fill="#e53935" stroke="#b71c1c" stroke-width="3"/>'
+    + '<path d="M77,16 q7,8 14,0 M77,32 q7,-8 14,0" fill="none" stroke="#fff" stroke-width="3"/>',
+  "act-catch": limb(50, 52, 50, 74, SHIRT, 14)
+    + limb(50, 58, 34, 38, SK, 8) + limb(50, 58, 66, 38, SK, 8)
+    + limb(50, 74, 40, 94, PANTS, 10) + limb(50, 74, 60, 94, PANTS, 10)
+    + headAt(50, 40, 13)
+    + '<circle cx="50" cy="16" r="12" fill="#fb8c00" stroke="#e65100" stroke-width="3"/>'
+    + '<path d="M39,10 q11,7 22,0 M50,4 v24" fill="none" stroke="#6d4c41" stroke-width="2.8"/>'
+    + '<path d="M26,22 q-4,8 0,16 M74,22 q4,8 0,16" fill="none" stroke="#90caf9" stroke-width="4" stroke-linecap="round"/>',
+  "act-fly": '<ellipse cx="24" cy="82" rx="18" ry="9" fill="#e3f2fd"/><ellipse cx="76" cy="88" rx="20" ry="9" fill="#e3f2fd"/>'
+    + '<path d="M44,52 Q30,24 8,16 Q22,44 38,58 Z" fill="#42a5f5"/>'
+    + '<ellipse cx="54" cy="58" rx="24" ry="14" fill="#64b5f6" transform="rotate(-12 54 58)"/>'
+    + '<ellipse cx="58" cy="64" rx="16" ry="8" fill="#fff" transform="rotate(-12 58 64)"/>'
+    + '<path d="M34,64 L14,80 L30,78 L26,88 L42,72 Z" fill="#42a5f5"/>'
+    + '<circle cx="76" cy="46" r="11" fill="#64b5f6"/>'
+    + '<path d="M86,44 L98,48 L86,52 Z" fill="#fb8c00"/><circle cx="79" cy="44" r="2.4" fill="#263238"/>'
+    + '<path d="M52,50 Q58,28 80,20 Q70,44 58,56 Z" fill="#1e88e5"/>',
+  /* weather */
+  "wx-cool": '<circle cx="42" cy="52" r="30" fill="' + SK + '" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<path d="M12,52 Q13,20 42,20 Q71,20 72,52 Q60,33 42,33 Q24,33 12,52 Z" fill="' + HAIR + '"/>'
+    + '<path d="M26,54 q5,5 10,0 M48,54 q5,5 10,0" fill="none" stroke="#263238" stroke-width="3.5" stroke-linecap="round"/>'
+    + '<path d="M34,68 Q42,74 50,68" fill="none" stroke="' + OL + '" stroke-width="3.5" stroke-linecap="round"/>'
+    + '<path d="M76,30 q14,-4 16,6 q1,9 -9,9 M72,52 q16,-4 18,7 q1,10 -10,10 M74,74 q12,-3 14,6" fill="none" stroke="#42a5f5" stroke-width="5" stroke-linecap="round"/>',
+  "wx-warm": '<g stroke="#fb8c00" stroke-width="6" stroke-linecap="round">'
+    + '<path d="M50,4 v12 M50,84 v12 M4,50 h12 M84,50 h12 M17,17 l9,9 M74,74 l9,9 M83,17 l-9,9 M26,74 l-9,9"/></g>'
+    + '<circle cx="50" cy="50" r="30" fill="#fdd835" stroke="#f9a825" stroke-width="3.5"/>'
+    + '<circle cx="40" cy="46" r="3.4" fill="#6d4c41"/><circle cx="60" cy="46" r="3.4" fill="#6d4c41"/>'
+    + '<circle cx="33" cy="56" r="5" fill="#ffab91"/><circle cx="67" cy="56" r="5" fill="#ffab91"/>'
+    + '<path d="M40,58 Q50,67 60,58" fill="none" stroke="#6d4c41" stroke-width="3.5" stroke-linecap="round"/>',
+  "wx-dry": '<circle cx="82" cy="18" r="11" fill="#fdd835" stroke="#f9a825" stroke-width="3"/>'
+    + '<path d="M0,58 L100,58 L100,100 L0,100 Z" fill="#d7a86e"/>'
+    + '<path d="M18,62 L30,76 L24,90 M30,76 L48,80 M62,64 L56,80 L70,92 M56,80 L40,88 M84,66 L76,82" fill="none" stroke="#8d5a2b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path d="M34,58 Q34,44 24,40 M34,58 Q36,46 46,44" fill="none" stroke="#a1887f" stroke-width="4.5" stroke-linecap="round"/>'
+    + '<ellipse cx="20" cy="42" rx="7" ry="4" fill="#bcaaa4" transform="rotate(38 20 42)"/>',
+  "wx-wet": drop(26, 24, 9, "#42a5f5") + drop(52, 16, 10, "#42a5f5") + drop(78, 26, 9, "#42a5f5")
+    + '<ellipse cx="50" cy="82" rx="44" ry="15" fill="#42a5f5"/>'
+    + '<ellipse cx="50" cy="80" rx="30" ry="9" fill="#64b5f6"/>'
+    + '<path d="M24,66 q3,-10 8,-12 M76,66 q-3,-10 -8,-12 M50,62 q0,-10 5,-14" fill="none" stroke="#90caf9" stroke-width="4.5" stroke-linecap="round"/>'
+    + '<circle cx="32" cy="52" r="3.4" fill="#90caf9"/><circle cx="72" cy="50" r="3.4" fill="#90caf9"/>',
+  "wx-spring": '<rect x="0" y="82" width="100" height="18" fill="#66bb6a"/>'
+    + '<path d="M46,84 L48,52 L52,52 L54,84 Z" fill="#6d4c41"/>'
+    + '<circle cx="50" cy="36" r="26" fill="#f8bbd0"/>'
+    + '<circle cx="30" cy="46" r="15" fill="#f48fb1"/><circle cx="70" cy="46" r="15" fill="#f48fb1"/>'
+    + '<circle cx="42" cy="28" r="4" fill="#ec407a"/><circle cx="60" cy="40" r="4" fill="#ec407a"/><circle cx="50" cy="50" r="3.6" fill="#fff"/>'
+    + '<circle cx="16" cy="88" r="4" fill="#e53935"/><circle cx="84" cy="90" r="4" fill="#fdd835"/><circle cx="68" cy="86" r="3.4" fill="#fff"/>'
+    + '<circle cx="88" cy="14" r="9" fill="#fdd835"/>',
+  /* school */
+  "desk": '<rect x="10" y="40" width="80" height="10" rx="4" fill="#d7a86e" stroke="' + OL + '" stroke-width="3.5"/>'
+    + '<rect x="16" y="50" width="68" height="16" fill="#bcaaa4" stroke="' + OL + '" stroke-width="3"/>'
+    + '<rect x="42" y="55" width="16" height="6" rx="3" fill="#6d4c41"/>'
+    + '<rect x="18" y="66" width="9" height="28" fill="#8d6e63"/><rect x="73" y="66" width="9" height="28" fill="#8d6e63"/>'
+    + '<path d="M28,40 L34,24 L52,28 L48,40 Z" fill="#42a5f5" stroke="#1565c0" stroke-width="3" stroke-linejoin="round"/>'
+    + '<path d="M58,38 L80,30" stroke="#fdd835" stroke-width="6" stroke-linecap="round"/>'
+    + '<path d="M80,30 l7,-2 -3,7 Z" fill="#ffe0b2" stroke="' + OL + '" stroke-width="2"/>',
+  "eraser": '<path d="M14,84 Q34,76 52,82" fill="none" stroke="#90a4ae" stroke-width="4" stroke-dasharray="2 7" stroke-linecap="round"/>'
+    + '<g transform="rotate(-18 50 48)"><rect x="18" y="30" width="64" height="36" rx="9" fill="#f48fb1" stroke="#ad1457" stroke-width="3.5"/>'
+    + '<rect x="18" y="30" width="26" height="36" rx="9" fill="#42a5f5" stroke="#1565c0" stroke-width="3.5"/></g>'
+    + '<circle cx="24" cy="90" r="3" fill="#f48fb1"/><circle cx="38" cy="93" r="2.4" fill="#f48fb1"/><circle cx="66" cy="90" r="2.8" fill="#90a4ae"/>',
+  "classroom": '<rect x="14" y="10" width="58" height="40" rx="5" fill="#2e5e4e" stroke="#6d4c41" stroke-width="5"/>'
+    + '<path d="M24,24 q8,-6 16,0 M24,36 q12,-6 24,0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>'
+    + '<circle cx="86" cy="20" r="11" fill="#fff" stroke="#37474f" stroke-width="3.5"/>'
+    + '<path d="M86,20 L86,12 M86,20 L92,23" stroke="#37474f" stroke-width="3" stroke-linecap="round"/>'
+    + '<path d="M8,72 L38,72 L34,86 L12,86 Z" fill="#d7a86e" stroke="' + OL + '" stroke-width="3"/>'
+    + '<path d="M48,72 L78,72 L74,86 L52,86 Z" fill="#d7a86e" stroke="' + OL + '" stroke-width="3"/>'
+    + '<rect x="14" y="86" width="6" height="10" fill="#8d6e63"/><rect x="28" y="86" width="6" height="10" fill="#8d6e63"/>'
+    + '<rect x="54" y="86" width="6" height="10" fill="#8d6e63"/><rect x="68" y="86" width="6" height="10" fill="#8d6e63"/>'
+    + '<circle cx="23" cy="64" r="7" fill="' + SK + '" stroke="' + OL + '" stroke-width="2.5"/>'
+    + '<circle cx="63" cy="64" r="7" fill="' + SK + '" stroke="' + OL + '" stroke-width="2.5"/>',
+  "blackboard": '<rect x="8" y="14" width="84" height="62" rx="6" fill="#263238" stroke="#6d4c41" stroke-width="6"/>'
+    + '<path d="M20,34 q10,-8 20,0 q10,8 20,0 M20,50 q14,-8 28,0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'
+    + '<circle cx="74" cy="52" r="9" fill="none" stroke="#fff" stroke-width="3.5"/>'
+    + '<path d="M74,43 q2,-6 8,-7" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>'
+    + '<rect x="18" y="80" width="64" height="7" rx="3.5" fill="#8d6e63"/>'
+    + '<rect x="30" y="74" width="16" height="6" rx="3" fill="#fff"/><rect x="56" y="74" width="12" height="6" rx="3" fill="#f48fb1"/>'
+};
+function swatchSVG(kind){
+  var fill, extra = "";
+  if(kind === "clear"){
+    var cells = "", i, j;
+    for(i = 0; i < 4; i++) for(j = 0; j < 4; j++){
+      if((i + j) % 2 === 0) cells += '<rect x="' + (14 + i * 18) + '" y="' + (14 + j * 18) + '" width="18" height="18" fill="#cfd8dc"/>';
+    }
+    return svgWrap('<rect x="14" y="14" width="72" height="72" rx="16" fill="#ffffff"/>' + cells
+      + '<rect x="14" y="14" width="72" height="72" rx="16" fill="none" stroke="#78909c" stroke-width="4"/>'
+      + '<path d="M30,78 L58,24 M48,80 L70,38" stroke="#b3e5fc" stroke-width="7" stroke-linecap="round" opacity=".8"/>');
+  }
+  if(kind === "gold" || kind === "silver" || kind === "pearl"){
+    var stops = kind === "gold" ? ["#fff59d", "#d4af37", "#aa8a2e"]
+      : kind === "silver" ? ["#ffffff", "#c0c8ce", "#8d9aa5"] : ["#ffffff", "#f3e9f5", "#d9c7e7"];
+    var gid = "swg-" + kind;
+    fill = "url(#" + gid + ")";
+    extra = '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">'
+      + '<stop offset="0" stop-color="' + stops[0] + '"/><stop offset=".55" stop-color="' + stops[1]
+      + '"/><stop offset="1" stop-color="' + stops[2] + '"/></linearGradient></defs>';
+  } else {
+    fill = kind;
+  }
+  return svgWrap(extra + '<rect x="14" y="14" width="72" height="72" rx="16" fill="' + fill + '" stroke="rgba(38,50,56,.35)" stroke-width="4"/>'
+    + '<ellipse cx="38" cy="32" rx="17" ry="9" fill="#ffffff" opacity=".38" transform="rotate(-18 38 32)"/>');
+}
+function picIconHTML(pic){
+  if(pic.indexOf("svg:") === 0){
+    var inner = PIC_SVG[pic.slice(4)];
+    if(inner) return '<span class="pic-svg" aria-hidden="true">' + svgWrap(inner) + '</span>';
+  }
+  if(pic.indexOf("sw:") === 0){
+    return '<span class="pic-svg" aria-hidden="true">' + swatchSVG(pic.slice(3)) + '</span>';
+  }
+  if(pic.indexOf("duo:") === 0){
+    return '<span class="pic-duo" aria-hidden="true">' + pic.slice(4) + '</span>';
+  }
+  return null;
+}
 function pictureHTML(word, size){
   if(word.num){
     return '<span class="num-pic '+(size||"")+'" aria-hidden="true">'+word.num+"</span>";
   }
-  /* place-value pictures like 100 / 1K / 100M / 1T / ½ shrink to fit */
+  var icon = picIconHTML(word.pic);
+  if(icon) return icon;
+  /* place-value pictures like 100 / 1000 / 100M / 1T / ½ shrink to fit */
   if(/^[0-9½]/.test(word.pic)){
-    var scale = word.pic.length >= 4 ? ".42em" : (word.pic.length === 3 ? ".55em" : ".78em");
+    var scale = word.pic.length >= 5 ? ".4em" : (word.pic.length === 4 ? ".5em" : (word.pic.length === 3 ? ".62em" : ".85em"));
     return '<span class="num-pic '+(size||"")+'" style="font-size:'+scale+'" aria-hidden="true">'+word.pic+"</span>";
   }
   return '<span aria-hidden="true">'+word.pic+"</span>";
