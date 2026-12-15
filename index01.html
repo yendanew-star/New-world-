@@ -1238,6 +1238,107 @@ button{min-height:40px}
 .review-item.three-char .ri-char{font-size:clamp(13.5px,calc(2.9*var(--u)),22px);white-space:nowrap}
 .review-grid.count-15 .three-char .ri-char{font-size:clamp(12.5px,calc(2.7*var(--u)),20px)}
 .review-grid.count-20 .three-char .ri-char{font-size:clamp(11.5px,calc(2.4*var(--u)),18px)}
+
+/* ---------- home cards: Page badge in flow, never over the stars ----------
+   The Page badge used to be absolutely positioned (top-right on L1,
+   bottom-right on the compact L2/L3 cards), so on L2/L3 it sat on top
+   of the star count ("☆ 0/15" / "☆ 0/20" hidden behind the badge),
+   and when a two-line title ("Plants & Nature", "Yummy Food") made
+   the card content taller than the card, the centred content was
+   clipped at the top. Every card on all three levels is now plain
+   flow layout with nothing absolutely positioned:
+     row 1: picture, then English title over Chinese (+ Done!)
+     row 2: stars / star count on the left, Page badge on the right
+   The two rows are pushed to the top and bottom of the card, so the
+   badge row lines up across cards and can never cover the stars.
+   Sizes scale with screen height and are budgeted so even a
+   two-line title fits the shortest screen (390x540, L3 = 10 cards)
+   with fonts rendered ~15% larger: no overlap, no clipped title. */
+.cat-grid{gap:9px}
+.cat-card{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;
+  gap:clamp(3px,calc(.9*var(--u)),8px);
+  padding:clamp(8px,calc(1.7*var(--u)),15px) 12px;overflow:hidden}
+.cat-card>*{flex:0 0 auto;align-self:stretch;max-width:none;min-width:0}
+.cat-top{display:flex;align-items:center;gap:9px;min-width:0}
+.cat-icon{flex:0 0 auto;width:1.26em;text-align:center;margin:0;
+  font-size:clamp(30px,min(calc(5.4*var(--u)),10vw),42px);line-height:1.1}
+.cat-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.cat-en{display:block;white-space:normal;overflow-wrap:break-word;letter-spacing:-.2px;
+  font-size:clamp(15.5px,min(4.8vw,calc(2.9*var(--u))),20px);line-height:1.12}
+.cat-en.long{font-size:clamp(14px,min(4.3vw,calc(2.55*var(--u))),17.5px)}
+.cat-grid.many .cat-en.long{font-size:clamp(11.2px,min(3.7vw,calc(2.1*var(--u))),15.8px)}
+.cat-zh-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;row-gap:1px;min-width:0}
+.cat-grid.many .cat-zh-row{flex-wrap:nowrap}
+.cat-zh{display:block;white-space:nowrap;
+  font-size:clamp(13px,calc(2.35*var(--u)),17px);line-height:1.18}
+.cat-done{position:static;flex:0 0 auto;margin:0;white-space:nowrap;
+  font-size:11.5px;line-height:1.2}
+.cat-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.cat-stars{display:flex;align-items:center;flex-wrap:wrap;gap:1px;row-gap:2px;min-width:0;margin:0;padding:0;
+  flex:0 1 calc(5*clamp(10.5px,calc(1.85*var(--u)),13.5px) + 4px)}
+.cat-stars svg{flex:0 0 auto;height:auto;aspect-ratio:1/1;
+  width:clamp(10.5px,calc(1.85*var(--u)),13.5px)}
+.cat-level{position:static;flex:0 0 auto;white-space:nowrap;line-height:1.25;
+  font-size:clamp(11px,calc(2*var(--u)),13.5px);padding:3px 10px}
+.cat-star-count{white-space:nowrap;font-size:clamp(12px,calc(2.1*var(--u)),15px)}
+.cat-star-count svg{flex:0 0 auto;width:15px;height:15px}
+
+/* L2 (8 pages) / L3 (10 pages): same two rows, compact sizes */
+.cat-grid.many{gap:8px}
+.cat-grid.many .cat-card{display:flex;border-bottom-width:5px;
+  gap:clamp(2.5px,calc(.6*var(--u)),6px);
+  padding:clamp(4.5px,calc(.95*var(--u)),10px) 10px}
+.cat-grid.many .cat-top{gap:8px}
+.cat-grid.many .cat-icon{grid-row:auto;
+  font-size:clamp(24px,min(calc(4.7*var(--u)),8.6vw),40px)}
+.cat-grid.many .cat-en{grid-column:auto;letter-spacing:-.2px;
+  font-size:clamp(11.6px,min(3.9vw,calc(2.2*var(--u))),16.8px);line-height:1.1}
+.cat-grid.many .cat-zh{grid-column:auto;
+  font-size:clamp(10.6px,calc(1.95*var(--u)),15px);line-height:1.16}
+.cat-grid.many .cat-done{position:static;font-size:10px}
+.cat-grid.many .cat-stars{grid-column:auto;margin:0;flex:0 1 auto}
+.cat-grid.many .cat-level{position:static;
+  font-size:clamp(9.8px,calc(1.8*var(--u)),12.5px);padding:2px 9px}
+.cat-grid.many .cat-star-count{font-size:clamp(10.8px,calc(1.95*var(--u)),14px)}
+.cat-grid.many .cat-star-count svg{width:14px;height:14px}
+
+/* smaller hero on the 8/10-page homes, so the cards get the height */
+#homeView.many-pages .hero{margin-bottom:6px}
+#homeView.many-pages .mascot{width:clamp(36px,calc(6.2*var(--u)),54px);
+  height:clamp(36px,calc(6.2*var(--u)),54px)}
+#homeView.many-pages .hero h1{font-size:clamp(18px,min(5.4vw,calc(3.4*var(--u))),24px)}
+#homeView.many-pages .hero p{font-size:clamp(11px,calc(1.6*var(--u)),12.5px)}
+@media (max-height:1100px){#homeView.many-pages .home-note{display:none}}
+/* short screens: one-line title (English + Chinese side by side),
+   no instruction line, slimmer top bar — the card grid keeps the
+   height it needs for 10 cards with two-line titles */
+@media (max-height:700px){
+  .hero p{display:none}
+  .hero h1{font-size:min(21px,5.6vw)}
+  .topbar{padding-bottom:3px}
+  .icon-btn{width:35px;height:35px}
+  .level-switch button{min-height:29px}
+  #homeView.many-pages .hero{gap:8px;margin-bottom:4px}
+  #homeView.many-pages .mascot{width:29px;height:29px}
+  #homeView.many-pages .hero h1{font-size:min(15.4px,4.5vw);line-height:1.15;white-space:nowrap}
+  #homeView.many-pages .hero h1 .zh{display:inline;font-size:.7em;margin:0 0 0 7px}
+}
+/* narrow phones: shrink the compact cards a step further */
+@media (max-width:360px){
+  .cat-grid.many .cat-card{padding:4.5px 8px}
+  .cat-grid.many .cat-top{gap:6px}
+  .cat-grid.many .cat-icon{font-size:23px}
+  .cat-grid.many .cat-en{font-size:11.4px}
+  .cat-grid.many .cat-zh{font-size:10.4px}
+  .cat-grid.many .cat-level{font-size:9.6px;padding:2px 7px}
+  .cat-grid.many .cat-star-count{font-size:10.6px}
+  .cat-card{padding:8px 10px}
+  .cat-icon{font-size:29px}
+  .cat-en{font-size:14.5px}
+  .cat-en.long{font-size:13px}
+  .cat-zh{font-size:12px}
+  .cat-done{font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -2293,12 +2394,13 @@ function renderHome(){
     var btn = document.createElement("button");
     btn.className = "cat-card"; btn.style.setProperty("--cat", cat.color);
     btn.setAttribute("aria-label","Play "+cat.en+", level "+state.level+", page "+(i+1));
-    btn.innerHTML = '<span class="cat-level">Page '+(i+1)+'</span>'
-      + '<span class="cat-icon" aria-hidden="true">'+cat.icon+'</span>'
-      + '<span class="cat-en">'+cat.en+'</span>'
-      + '<span class="cat-zh zh">'+cat.zh+'</span>'
-      + '<span class="cat-stars" aria-hidden="true">'+stars+'</span>'
-      + (state.completed[progressKey(cat)] ? '<span class="cat-done">★ Done!</span>' : '');
+    btn.innerHTML = '<span class="cat-top"><span class="cat-icon" aria-hidden="true">'+cat.icon+'</span>'
+      + '<span class="cat-body"><span class="cat-en'+(cat.en.length>11?' long':'')+'">'+cat.en+'</span>'
+      + '<span class="cat-zh-row"><span class="cat-zh zh">'+cat.zh+'</span>'
+      + (state.completed[progressKey(cat)] ? '<span class="cat-done">★ Done!</span>' : '')
+      + '</span></span></span>'
+      + '<span class="cat-foot"><span class="cat-stars" aria-hidden="true">'+stars+'</span>'
+      + '<span class="cat-level">Page '+(i+1)+'</span></span>';
     btn.addEventListener("click", function(){ ensureAudio(); sfxPop(); startCategory(i); });
     grid.appendChild(btn);
   });
