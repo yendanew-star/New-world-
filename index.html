@@ -633,6 +633,92 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
   .complete-card{padding:10px 12px}
   .complete-actions .big-btn{min-height:50px;padding:10px 12px}
 }
+
+/* ---------- story opening fit + karaoke caption + 3D review tiles ----------
+   Opening slide: the 8 preview pictures are a fixed 4x2 grid sized by
+   screen height, and the mascot/title shrink with it, so the whole
+   slide sits above the dark caption bar with no overlap or clipping
+   even in a shorter in-app browser. */
+.story-open{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:100%;min-width:0;min-height:0}
+.story-open-mascot{width:clamp(46px,9.5dvh,104px);height:clamp(46px,9.5dvh,104px);flex:0 0 auto}
+.story-open h2{flex:0 0 auto;font-size:clamp(24px,min(7.2vw,5dvh),40px);line-height:1.12}
+.story-preview{display:grid;grid-template-columns:repeat(4,clamp(36px,6.4dvh,52px));
+  gap:clamp(5px,1dvh,8px);justify-content:center;margin-top:clamp(7px,1.6dvh,14px);
+  max-width:100%;flex:0 0 auto}
+.story-preview span{width:auto;height:auto;aspect-ratio:1/1;border-radius:15px;
+  font-size:clamp(20px,3.9dvh,30px)}
+/* controls: a fixed grid, so Skip always stays inside the screen width
+   and can never slide over the replay button or off the right edge */
+.story-controls{display:grid;width:100%;max-width:560px;
+  grid-template-columns:42px 54px 42px 42px minmax(0,1fr);gap:6px;align-items:center}
+.story-ctl{width:42px;height:42px;justify-self:center}
+.story-ctl.play{width:54px;height:54px}
+.story-skip{min-width:0;width:100%;overflow:hidden;padding:11px 6px;gap:4px;
+  font-size:clamp(13px,4.1vw,17.5px)}
+.story-skip svg{width:18px;height:18px}
+@media (max-width:380px){
+  .story-controls{grid-template-columns:38px 50px 38px 38px minmax(0,1fr);gap:5px}
+  .story-ctl{width:38px;height:38px}
+  .story-ctl.play{width:50px;height:50px}
+  .story-skip{padding:10px 4px}
+}
+/* karaoke caption: each word lights up as the narrator says it */
+.story-caption{display:block}
+.cap-word{display:inline-block;padding:1px 5px;margin:1px 0;border-radius:9px;
+  opacity:.45;transition:opacity .18s ease,background-color .18s ease,color .18s ease,transform .18s ease}
+.cap-word.done{opacity:1}
+.cap-word.active{opacity:1;background:var(--gold);color:#26355c;
+  transform:translateY(-1px) scale(1.07);box-shadow:0 3px 0 rgba(0,0,0,.28)}
+@media (prefers-reduced-motion: reduce){.cap-word{transition:none}.cap-word.active{transform:none}}
+
+/* complete screen: text-only review tiles, raised 3D buttons.
+   Character, pinyin and English each get their own centred line with a
+   fixed height, so all 8 tiles line up neatly with nothing clipped. */
+.complete-tap-note{flex:0 0 auto;margin:8px 0 0;font-size:clamp(13.5px,2.2dvh,16px);
+  font-weight:700;color:var(--ink-soft);line-height:1.3;text-align:center}
+.review-grid{gap:9px;margin:12px 0 2px}
+.review-item{--review:var(--accent);position:relative;border-radius:19px;
+  background:linear-gradient(180deg,#ffffff 0%,#e3f6ec 58%,#c9eed9 100%);
+  background:linear-gradient(180deg,#ffffff 0%,
+    color-mix(in srgb,var(--review) 14%,#ffffff) 55%,
+    color-mix(in srgb,var(--review) 30%,#ffffff) 100%);
+  border:3px solid var(--card-edge);
+  border-color:color-mix(in srgb,var(--review) 45%,#ffffff);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.95),
+    inset 0 -4px 0 rgba(38,53,92,.10),
+    0 7px 0 color-mix(in srgb,var(--review) 62%,#26355c),
+    0 12px 16px rgba(38,53,92,.18);
+  padding:7px 3px 9px;justify-content:center;gap:1px;
+  transition:transform .1s ease,box-shadow .1s ease}
+@media (prefers-color-scheme: dark){
+  .review-item{background:linear-gradient(180deg,#35508a 0%,#24365f 100%);
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.22),
+      inset 0 -4px 0 rgba(0,0,0,.25),
+      0 7px 0 rgba(0,0,0,.55),0 12px 16px rgba(0,0,0,.35)}
+}
+.review-item:active{transform:translateY(5px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.9),
+    inset 0 -2px 0 rgba(38,53,92,.10),
+    0 2px 0 color-mix(in srgb,var(--review) 62%,#26355c),
+    0 5px 8px rgba(38,53,92,.16)}
+.review-item .ri-char{display:block;font-size:clamp(24px,4.6dvh,34px);line-height:1.18;
+  text-align:center}
+.review-item.two-char .ri-char{font-size:clamp(19px,3.7dvh,27px);white-space:nowrap}
+.review-item .ri-pinyin{display:block;font-size:clamp(12px,2.1dvh,14.5px);line-height:1.25;
+  font-weight:800;color:var(--accent-dark);text-align:center;padding:0 2px;white-space:nowrap}
+@media (prefers-color-scheme: dark){.review-item .ri-pinyin{color:var(--accent)}}
+.review-item .ri-en{display:block;font-size:clamp(12px,2.1dvh,14.5px);line-height:1.22;
+  font-weight:700;color:var(--ink-soft);text-align:center;padding:0 3px;
+  min-height:2.44em;overflow-wrap:break-word}
+@media (max-height:700px){
+  .review-grid{gap:8px;margin-top:9px}
+  .review-item{padding:5px 2px 7px;border-radius:16px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.95),inset 0 -3px 0 rgba(38,53,92,.10),
+      0 5px 0 color-mix(in srgb,var(--review) 62%,#26355c),0 9px 12px rgba(38,53,92,.16)}
+  .review-item:active{transform:translateY(3px)}
+  .complete-tap-note{margin-top:6px}
+}
 </style>
 </head>
 <body>
@@ -771,7 +857,7 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
       <h2 id="completeTitle">You did it!</h2>
       <p id="completeSub"></p>
       <div class="review-grid" id="reviewGrid"></div>
-      <p style="font-size:15px">Tap any word to hear it again. <span class="zh">點一點，再聽一次！</span></p>
+      <p class="complete-tap-note">Tap any word to hear it again.</p>
       <div class="complete-actions">
         <button class="big-btn secondary" id="playAgainBtn">Play again</button>
         <button class="big-btn" id="nextCatBtn">Next adventure
@@ -1068,14 +1154,22 @@ function speakSeq(parts, done){
       u.pitch = 1.12;
     }
     var advanced = false;
-    function advance(){ if(!advanced){ advanced = true; setTimeout(next, 90); } }
+    function advance(){
+      if(!advanced){
+        advanced = true;
+        if(part.onEnd) part.onEnd();
+        setTimeout(next, 90);
+      }
+    }
     u.onend = advance; u.onerror = advance;
+    if(part.onBoundary) u.onboundary = part.onBoundary;
+    if(part.onStart) part.onStart();
     window.speechSynthesis.speak(u);
     setTimeout(advance, 1000 + part.text.length * 180); /* safety if onend never fires */
   }
   next();
 }
-function stopSpeak(){ speakToken++; if("speechSynthesis" in window) window.speechSynthesis.cancel(); $("speakBtn").classList.remove("speaking"); }
+function stopSpeak(){ speakToken++; if("speechSynthesis" in window) window.speechSynthesis.cancel(); $("speakBtn").classList.remove("speaking"); if(typeof resetKaraoke==="function") resetKaraoke(); }
 
 /* ================= audio: sound effects ================= */
 var audioCtx = null;
@@ -1226,7 +1320,77 @@ function cancelStory(){
   clearTimeout(state.storyTimer);
   state.storyToken++;
   state.storyPlaying = false;
+  resetKaraoke();
   stopSpeak();
+}
+/* Karaoke caption: the English line in the dark bar is split into words
+   that light up one by one while the narrator reads it. Word timing is
+   estimated from the voice speed, corrected by speech boundary events
+   where the browser provides them, and completed when the utterance
+   ends. Pausing, replaying or changing slide resets it to the start. */
+var karaoke = { timer:null, words:[], index:-1, boundaryDriven:false };
+function setCaption(text){
+  resetKaraoke();
+  var caption = $("storyCaption");
+  caption.setAttribute("aria-label", text);
+  caption.innerHTML = text.split(/\s+/).map(function(word){
+    return '<span class="cap-word" aria-hidden="true">'+word+'</span>';
+  }).join(" ");
+  karaoke.words = Array.prototype.slice.call(caption.querySelectorAll(".cap-word"));
+}
+function resetKaraoke(){
+  clearTimeout(karaoke.timer); karaoke.timer = null;
+  karaoke.index = -1; karaoke.boundaryDriven = false;
+  karaoke.words.forEach(function(el){ el.classList.remove("active","done"); });
+}
+function karaokeShow(index){
+  karaoke.index = index;
+  karaoke.words.forEach(function(el, k){
+    el.classList.toggle("done", k < index);
+    el.classList.toggle("active", k === index);
+  });
+}
+function finishKaraoke(){
+  clearTimeout(karaoke.timer); karaoke.timer = null;
+  karaoke.index = karaoke.words.length;
+  karaoke.words.forEach(function(el){
+    el.classList.remove("active"); el.classList.add("done");
+  });
+}
+function startKaraoke(rateOverride){
+  resetKaraoke();
+  if(!karaoke.words.length) return;
+  var rate = rateOverride || (settings.slow ? 0.4992 : 0.6016); /* matches the English voice */
+  var index = 0;
+  function step(){
+    if(karaoke.boundaryDriven) return; /* real word timings took over */
+    if(index >= karaoke.words.length){ finishKaraoke(); return; }
+    karaokeShow(index);
+    var word = karaoke.words[index].textContent;
+    var ms = (185 + word.length * 38) / rate;
+    if(/[,;:]$/.test(word)) ms += 170;
+    if(/[.!?]$/.test(word)) ms += 260;
+    index++;
+    karaoke.timer = setTimeout(step, ms);
+  }
+  step();
+}
+function karaokeBoundary(event){
+  if(!event || typeof event.charIndex !== "number" || !karaoke.words.length) return;
+  var text = $("storyCaption").getAttribute("aria-label") || "";
+  /* charIndex points at the start of the word being spoken, so the
+     current word is the last one whose start is at or before it */
+  var index = 0, match, wordStarts = /\S+/g;
+  var seen = -1;
+  while((match = wordStarts.exec(text)) !== null){
+    seen++;
+    if(match.index <= event.charIndex) index = seen;
+    else break;
+  }
+  if(index >= karaoke.words.length) index = karaoke.words.length - 1;
+  karaoke.boundaryDriven = true;
+  clearTimeout(karaoke.timer); karaoke.timer = null;
+  karaokeShow(index);
 }
 function startStory(){
   state.storyIndex = 0;
@@ -1280,7 +1444,7 @@ function renderStory(autoplay){
       + '<div class="story-open-mascot" aria-hidden="true">'+pandaSVG()+'</div>'
       + '<h2>'+cat.en+'<span class="zh">'+cat.zh+'</span></h2>'
       + '<div class="story-preview" aria-hidden="true">'+preview+'</div></div>';
-    caption.textContent = STORY_OPENINGS[cat.id];
+    setCaption(STORY_OPENINGS[cat.id]);
   } else if(isRecap){
     var items = cat.words.map(function(w, k){
       return '<button class="story-recap-item" data-word="'+k+'" style="animation-delay:'+(k*0.08)+'s"'
@@ -1292,7 +1456,7 @@ function renderStory(autoplay){
     content.innerHTML = '<p class="story-recap-title">You met them all!</p>'
       + '<div class="story-recap">'+items+'</div>'
       + '<p class="story-tap-note">Tap a word to hear it again.</p>';
-    caption.textContent = "Great listening! Now let's play and find these words.";
+    setCaption("Great listening! You met all the " + cat.en + " words.");
   } else {
     var w = cat.words[i-1];
     content.innerHTML =
@@ -1304,7 +1468,7 @@ function renderStory(autoplay){
       + '<div class="story-word-label">'+w.en
       + '<span class="py">'+w.py+' · <span class="zh">'+w.zy+'</span></span></div>'
       + '<p class="story-tap-note">Tap the picture to hear it again.</p>';
-    caption.textContent = STORY_LINES[cat.id][i-1];
+    setCaption(STORY_LINES[cat.id][i-1]);
   }
   updateStoryPlayBtn();
   if(autoplay) narrateStory(token);
@@ -1323,8 +1487,15 @@ function narrateStory(token){
       }
     }, wait);
   }
+  /* the caption shows the first narration line, so its words light up
+     in time with that line and finish when the line ends */
+  if(n.parts.length){
+    n.parts[0].onStart = startKaraoke;
+    n.parts[0].onBoundary = karaokeBoundary;
+    n.parts[0].onEnd = finishKaraoke;
+  }
   if(settings.sound) speakSeq(n.parts, after);
-  else state.storyTimer = setTimeout(after, 60);
+  else { startKaraoke(1.15); state.storyTimer = setTimeout(after, 60); }
 }
 function updateStoryPlayBtn(){
   var btn = $("storyPlayBtn");
@@ -1339,6 +1510,7 @@ function storyHearWord(w){
   var token = ++state.storyToken;
   clearTimeout(state.storyTimer);
   state.storyPlaying = false; updateStoryPlayBtn();
+  resetKaraoke();
   ensureAudio(); sfxPop();
   speakSeq([{text:w.zh,lang:"zh"},{text:w.en,lang:"en"},{text:w.zh,lang:"zh"}], function(){
     if(token !== state.storyToken || !wasPlaying) return;
@@ -1531,11 +1703,13 @@ function completeCategory(){
   var grid = $("reviewGrid"); grid.innerHTML = "";
   state.cat.words.forEach(function(w){
     var b = document.createElement("button");
-    b.className = "review-item";
+    b.className = "review-item" + (w.zh.length>1 ? " two-char" : "");
+    b.style.setProperty("--review", state.cat.color);
     b.setAttribute("aria-label","Hear "+w.zh+", "+w.en);
-    b.innerHTML = '<span class="ri-pic">'+pictureHTML(w, w.num?"small":"")+'</span>'
-      + '<span class="ri-char">'+w.zh+'</span>'
-      + '<span class="ri-pinyin">'+w.py+" · "+w.en+'</span>';
+    /* text only, one centred line each: character, pinyin, English */
+    b.innerHTML = '<span class="ri-char">'+w.zh+'</span>'
+      + '<span class="ri-pinyin">'+w.py+'</span>'
+      + '<span class="ri-en">'+w.en+'</span>';
     b.addEventListener("click", function(){
       ensureAudio(); sfxPop();
       speakSeq([{text:w.zh,lang:"zh"},{text:w.en,lang:"en"}]);
@@ -1590,7 +1764,7 @@ function init(){
     ensureAudio();
     if(state.storyPlaying){
       state.storyPlaying = false; state.storyToken++;
-      clearTimeout(state.storyTimer); stopSpeak(); updateStoryPlayBtn();
+      clearTimeout(state.storyTimer); stopSpeak(); resetKaraoke(); updateStoryPlayBtn();
     } else {
       sfxPop(); renderStory(true);
     }
