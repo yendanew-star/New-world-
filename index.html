@@ -719,6 +719,147 @@ body{height:100dvh;overflow:hidden;padding-bottom:0}
   .review-item:active{transform:translateY(3px)}
   .complete-tap-note{margin-top:6px}
 }
+
+/* ---------- short-viewport layout: in-app browsers (~390x620) ----------
+   The game is opened inside a phone app's built-in browser, where the
+   top and bottom toolbars leave only about 620-680px of visible height.
+   Earlier sizing assumed a full 844px screen and reserved ~96px at the
+   bottom for a toolbar that, in that browser, sits outside the visible
+   area — so every screen was squeezed into too little height and flex
+   children shrank below their content, painting over each other.
+   This block re-budgets every screen for the short height first:
+   - the bottom reserve is just the safe area, so panels use the wave
+     area at the bottom instead of stopping above it;
+   - nothing that carries text or a picture is allowed to flex-shrink
+     below its content (that shrinking is what made icons paint over
+     titles and tiles stack into thin strips);
+   - the one flexible region per screen (card grid, story stage,
+     options, review grid) absorbs the height difference via
+     minmax(0,1fr) rows, and type/picture sizes scale with dvh so the
+     same layout fits 620, 680 and 844px tall with no overlap, no
+     clipping and no scrolling. */
+.wrap{padding:6px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (max-width:700px){
+  .wrap{padding-bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .reward-inner{padding-bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .sun{width:46px;height:46px;top:60px;right:6px}
+}
+.hills{height:min(150px,18dvh)}
+.topbar{padding:2px 2px 5px}
+.pill{padding:5px 12px;font-size:15px}
+.icon-btn{width:42px;height:42px}
+.icon-btn svg{width:22px;height:22px}
+
+/* home: icon, English, Chinese and stars stacked in flow, never shrunk */
+.hero{gap:10px;margin:2px 2px 8px}
+.mascot{width:clamp(48px,8.6dvh,82px);height:clamp(48px,8.6dvh,82px)}
+.hero h1{font-size:clamp(22px,min(6.6vw,4.3dvh),38px);line-height:1.1}
+.hero p{font-size:clamp(12.5px,2dvh,16px);margin-top:3px}
+.cat-grid{flex:1 1 auto;min-height:0;max-height:none;gap:10px}
+.cat-card{justify-content:center;padding:10px 12px;gap:2px}
+.cat-card>*{flex:0 0 auto;min-height:0;align-self:flex-start;max-width:100%}
+.cat-icon{display:block;font-size:clamp(30px,min(6dvh,11vw),50px);line-height:1.12;margin-bottom:1px}
+.cat-en{display:block;font-size:clamp(15px,min(4.7vw,2.95dvh),21px);line-height:1.15}
+.cat-zh{display:block;font-size:clamp(13px,2.3dvh,17px);line-height:1.2}
+.cat-stars{margin-top:5px;padding-top:0}
+.cat-stars svg{width:clamp(12px,2dvh,15px);height:clamp(12px,2dvh,15px)}
+.cat-done{position:static;display:block;margin-top:3px;font-size:12.5px;line-height:1.2}
+@media (max-height:700px){.home-note{display:none}}
+
+/* story: counter row, flexible content, caption bar below it in flow —
+   the dark caption can never cover the pictures because it is a normal
+   flex item after the content, sized to its text */
+.story-head{margin-bottom:7px}
+.back-btn{padding:6px 14px 6px 10px;font-size:15px}
+.game-title{padding:7px 15px;font-size:clamp(15.5px,4.6vw,20px)}
+.story-stage{flex:1 1 auto;min-height:0;padding:12px 12px 11px}
+.story-counter{margin:0 0 2px;font-size:12.5px;padding:3px 11px}
+.story-content{flex:1 1 auto;min-height:0;justify-content:center}
+.story-caption{flex:0 0 auto;margin-top:9px;padding:9px 14px;border-radius:16px;
+  font-size:clamp(15px,2.55dvh,20px);line-height:1.32;text-align:center}
+.cap-word{padding:0 4px}
+.story-controls{flex:0 0 auto;margin-top:9px}
+/* opening slide */
+.story-open{justify-content:center;gap:1px}
+.story-open-mascot{width:clamp(50px,10dvh,104px);height:clamp(50px,10dvh,104px)}
+.story-open h2{font-size:clamp(24px,min(7.2vw,5dvh),40px)}
+.story-preview{margin-top:clamp(7px,1.5dvh,14px);
+  grid-template-columns:repeat(4,clamp(38px,6.6dvh,54px));gap:clamp(5px,1dvh,8px)}
+.story-preview span{font-size:clamp(21px,4dvh,31px)}
+/* word slide: picture = character cards above the word label */
+.story-word{flex:0 0 auto}
+.story-pic,.story-char{width:min(32vw,23dvh,162px)}
+.story-pic{font-size:min(20vw,14.5dvh,102px)}
+.story-char{font-size:min(20vw,14.5dvh,100px)}
+.story-char.two-char{font-size:min(14vw,10.4dvh,72px)}
+.story-word-label{margin-top:9px;font-size:clamp(20px,min(6vw,4.1dvh),31px)}
+.story-tap-note{margin-top:3px;font-size:13.5px}
+/* recap slide: the 4x2 grid is the flexible part and fills the stage */
+.story-recap-title{flex:0 0 auto;margin:0 0 8px;font-size:clamp(21px,4.2dvh,34px);line-height:1.15}
+.story-recap{flex:1 1 auto;min-height:0;width:100%;max-width:520px;
+  grid-auto-rows:minmax(0,1fr);gap:8px}
+.story-recap-item{min-height:0;overflow:hidden;padding:6px 2px;justify-content:center;gap:0}
+.story-recap-item>*{flex:0 0 auto}
+.story-recap-item .sr-pic{font-size:clamp(22px,4.2dvh,32px);line-height:1.15}
+.story-recap-item .sr-char{font-size:clamp(19px,3.6dvh,26px);line-height:1.18}
+.story-recap-item .sr-en{font-size:clamp(11px,1.9dvh,13px);line-height:1.15;text-align:center}
+.story-content .story-tap-note{flex:0 0 auto;margin-top:7px}
+
+/* game: options absorb the spare height instead of overflowing */
+.game-head{margin-bottom:5px}
+.progress-stars{margin:1px 0 8px;padding:3px 13px;min-height:0}
+.progress-stars svg{width:clamp(19px,3.4dvh,29px);height:clamp(19px,3.4dvh,29px)}
+.prompt-row{margin-bottom:9px}
+.bubble{min-height:clamp(72px,11.5dvh,102px);padding:10px 12px}
+.hint-bar{height:clamp(78px,12dvh,98px);padding:8px 11px}
+.options{flex:1 1 auto;min-height:0;height:auto;max-height:min(34dvh,270px);
+  margin-top:auto;padding-top:11px;grid-auto-rows:minmax(0,1fr)}
+.options.four{height:auto;max-height:min(46dvh,370px)}
+@media (min-width:700px){.options.four{max-height:min(34dvh,270px)}}
+.opt{min-height:0;overflow:hidden;padding:8px 4px}
+.opt>*{flex:0 0 auto}
+.opt .opt-char{font-size:clamp(42px,min(15vw,11.5dvh),82px);line-height:1.12}
+.opt.two-char .opt-char{font-size:clamp(32px,min(10.5vw,8.4dvh),57px)}
+.feedback-line{flex:0 0 auto;min-height:25px;margin-top:6px;font-size:18px}
+
+/* complete: compact heading, the 4x2 review grid fills the rest of the
+   card, buttons pinned below it — tiles always show all three lines */
+.complete-card{flex:1 1 auto;min-height:0;justify-content:flex-start;
+  overflow:hidden;padding:12px 14px}
+.trophy{flex:0 0 auto;width:clamp(44px,8.6dvh,96px);height:clamp(44px,8.6dvh,96px)}
+.complete-card h2{flex:0 0 auto;margin:3px 0 0;font-size:clamp(21px,3.9dvh,35px);line-height:1.16}
+.complete-card p{flex:0 0 auto;margin:3px 0 0;font-size:clamp(13.5px,2.25dvh,17px);line-height:1.3}
+.review-grid{flex:1 1 auto;min-height:0;width:100%;grid-auto-rows:minmax(0,1fr);
+  gap:8px;margin:11px 0 2px}
+.review-item{min-height:0;overflow:hidden;padding:6px 2px 8px;justify-content:center}
+.review-item>*{flex:0 0 auto}
+.review-item .ri-char{font-size:clamp(22px,4.3dvh,33px);line-height:1.16}
+.review-item.two-char .ri-char{font-size:clamp(18px,3.5dvh,26px)}
+.review-item .ri-pinyin{font-size:clamp(11.5px,2dvh,14px);line-height:1.25}
+.review-item .ri-en{font-size:clamp(11.5px,2dvh,14px);line-height:1.2;min-height:2.4em}
+.complete-tap-note{flex:0 0 auto;margin-top:7px;font-size:clamp(13px,2.1dvh,16px)}
+.complete-actions{flex:0 0 auto;margin-top:9px;gap:9px}
+.complete-actions .big-btn{min-height:52px;padding:11px 14px;
+  font-size:clamp(16px,2.7dvh,20px)}
+
+/* reward overlay fits the short screen too */
+.reward-inner{max-height:100dvh;overflow:hidden}
+.reward-cheer{font-size:clamp(25px,min(8vw,5dvh),42px)}
+.stage{height:min(44vw,31dvh,245px);margin:6px auto 2px}
+.reward-actions{margin-top:14px}
+@media (min-width:900px){
+  .cat-grid{max-height:580px}
+  .story-preview{grid-template-columns:repeat(4,clamp(44px,7.4dvh,60px))}
+}
+@media (max-height:560px){
+  .hero p{display:none}
+  .story-open-mascot{width:44px;height:44px}
+  .trophy{width:40px;height:40px}
+  .complete-actions .big-btn{min-height:47px}
+  .story-ctl{width:40px;height:40px}
+  .story-ctl.play{width:50px;height:50px}
+  .story-skip{min-height:47px}
+}
 </style>
 </head>
 <body>
