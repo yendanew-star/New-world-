@@ -348,10 +348,11 @@ function startMusic(){
   if(musicIv||window.__soundOff)return;
   musicStep=0;
   musicIv=setInterval(function(){
-    if(window.__soundOff||G.finished)return;
-    var duck=G.paused?0.4:1;
-    note(MELODY[musicStep%MELODY.length],0.34,"triangle",0.1*duck);
-    if(musicStep%2===0)note(BASS[(musicStep/2)%BASS.length],0.5,"sine",0.1*duck);
+    /* music only while actually driving: silent during countdown,
+       obstacle wheel, Chinese questions and refuel questions */
+    if(window.__soundOff||G.finished||G.paused||G.countdown)return;
+    note(MELODY[musicStep%MELODY.length],0.34,"triangle",0.1);
+    if(musicStep%2===0)note(BASS[(musicStep/2)%BASS.length],0.5,"sine",0.1);
     musicStep++;
   },300);
 }
