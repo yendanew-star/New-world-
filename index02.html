@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>動物中文賽車 Animal Chinese Racing</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
+body{font-family:"Baloo 2","Comic Sans MS","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:linear-gradient(180deg,#7ed6ff 0%,#b8ecff 45%,#8ee08a 46%,#5cb85c 100%);color:#21304d;-webkit-text-size-adjust:100%}
+#app{max-width:480px;margin:0 auto;height:100dvh;height:100svh;display:flex;flex-direction:column;padding:8px 10px calc(8px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;gap:8px}
+.screen.active{display:flex}
+h1{margin:2px 0 0;font-size:clamp(26px,7.5vw,38px);line-height:1.1;text-align:center;color:#fff;text-shadow:0 3px 0 #e2543e,0 6px 14px rgba(0,0,0,.25);letter-spacing:1px}
+h1 .en{display:block;font-size:.52em;color:#fff7ae;text-shadow:0 2px 0 #d98a00}
+.sub{margin:0;font-size:15px;font-weight:700;color:#17456b;text-align:center}
+.card{background:rgba(255,255,255,.94);border-radius:20px;box-shadow:0 6px 0 rgba(33,48,77,.18);padding:10px 12px;width:100%}
+.row{display:flex;gap:8px;width:100%}
+.btn{flex:1;border:0;border-radius:16px;padding:12px 6px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;background:#fff;color:#21304d;box-shadow:0 5px 0 rgba(33,48,77,.25);transition:transform .08s;line-height:1.15}
+.btn small{display:block;font-size:12px;font-weight:700;color:#6b7a94}
+.btn.sel{background:#ffd93d;box-shadow:0 5px 0 #d9a400;outline:3px solid #fff}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(33,48,77,.25)}
+.btn.big{background:#ff5d47;color:#fff;font-size:22px;padding:14px;box-shadow:0 6px 0 #c23a28}
+.btn.big:disabled{background:#b9c4d4;box-shadow:0 6px 0 #8b98ab}
+.btn.green{background:#2fbf71;color:#fff;box-shadow:0 5px 0 #1e8a4f}
+.label{font-weight:800;font-size:15px;color:#17456b;margin:0 0 6px}
+.racers{display:flex;justify-content:space-between;width:100%;padding:0 2px}
+.racer{font-size:clamp(30px,9vw,44px);animation:bob 1s ease-in-out infinite alternate}
+.racer:nth-child(2){animation-delay:.15s}.racer:nth-child(3){animation-delay:.3s}.racer:nth-child(4){animation-delay:.45s}
+@keyframes bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-7px) rotate(3deg)}}
+.timer{font-size:30px;font-weight:900;color:#e2543e;background:#fff;border-radius:999px;padding:2px 18px;box-shadow:0 4px 0 rgba(33,48,77,.2);min-width:96px;text-align:center}
+.timer.urgent{color:#fff;background:#e2543e;animation:pulse .5s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:center;letter-spacing:6px;text-transform:uppercase;border:3px solid #ffd93d;border-radius:14px;padding:8px;color:#21304d}
+.bigcode{font-size:40px;font-weight:900;letter-spacing:8px;text-align:center;color:#e2543e}
+.plist{list-style:none;margin:0;padding:0;font-size:17px;font-weight:700}
+.plist li{padding:4px 2px;border-bottom:2px dashed #e3ebf5}
+.grid{display:grid;gap:8px;width:100%}
+.grid.animals{grid-template-columns:repeat(3,1fr)}
+.grid.cars{grid-template-columns:repeat(4,1fr)}
+.pick{border:0;border-radius:16px;background:#fff;padding:8px 2px;font:inherit;cursor:pointer;box-shadow:0 5px 0 rgba(33,48,77,.22);text-align:center;line-height:1.15}
+.pick .face{font-size:34px;display:block}
+.pick .nm{font-size:13px;font-weight:800;display:block}
+.pick.sel{background:#ffd93d;outline:3px solid #ff5d47}
+.pick .carart{font-size:30px;display:block}
+.fuelbar{width:100%;background:#fff;border-radius:999px;padding:4px;box-shadow:0 4px 0 rgba(33,48,77,.2)}
+.fuelfill{height:20px;border-radius:999px;background:linear-gradient(90deg,#ff5d47,#ffb03a,#2fbf71);width:0%;transition:width .3s}
+.fuellabel{text-align:center;font-weight:900;font-size:17px;color:#17456b}
+.prompt{width:100%;text-align:center;background:rgba(255,255,255,.95);border-radius:20px;padding:8px;box-shadow:0 6px 0 rgba(33,48,77,.18)}
+.prompt .pic{font-size:52px;line-height:1.1;min-height:58px}
+.prompt .en{font-size:24px;font-weight:900}
+.prompt .hint{font-size:15px;color:#6b7a94;font-weight:700;min-height:20px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.opt{border:0;border-radius:18px;background:#fff;font:inherit;font-size:34px;font-weight:900;padding:12px 4px;cursor:pointer;box-shadow:0 6px 0 rgba(33,48,77,.25);color:#21304d;line-height:1.2}
+.opt.right{background:#2fbf71;color:#fff}
+.opt.wrong{background:#e2543e;color:#fff;animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.feedback{min-height:28px;font-size:19px;font-weight:900;color:#17456b;text-align:center}
+/* race */
+#hud{width:100%;display:flex;gap:6px;align-items:stretch}
+.hudbox{flex:1;background:rgba(255,255,255,.94);border-radius:14px;text-align:center;padding:4px 2px;font-weight:900;font-size:15px;line-height:1.2;box-shadow:0 4px 0 rgba(33,48,77,.18)}
+.hudbox small{display:block;font-size:11px;color:#6b7a94}
+#roadwrap{flex:1;min-height:0;width:100%;position:relative;border-radius:20px;overflow:hidden;box-shadow:0 6px 0 rgba(33,48,77,.25);background:#79c25f}
+#road{position:absolute;inset:0 12%;background:#5a6472;background-image:repeating-linear-gradient(180deg,#fff 0 26px,transparent 26px 56px),repeating-linear-gradient(180deg,#fff 0 26px,transparent 26px 56px);background-size:6px 56px,6px 56px;background-position:33% 0,66% 0;background-repeat:repeat-y}
+#road.moving{animation:scroll .45s linear infinite}
+@keyframes scroll{from{background-position:33% 0,66% 0}to{background-position:33% 56px,66% 56px}}
+.curb{position:absolute;top:0;bottom:0;width:12%;background:repeating-linear-gradient(180deg,#e2543e 0 24px,#fff 24px 48px)}
+.curb.l{left:0}.curb.r{right:0}
+.kart{position:absolute;width:64px;margin-left:-32px;text-align:center;transition:left .25s,bottom .4s;z-index:3}
+.kart .head{font-size:34px;line-height:1;position:relative;z-index:2}
+.kart .body{font-size:40px;line-height:.9;margin-top:-12px}
+.kart .tag{font-size:11px;font-weight:900;background:rgba(255,255,255,.92);border-radius:999px;padding:0 6px;display:inline-block}
+.kart.me .tag{background:#ffd93d}
+.kart.crashed{animation:spin .5s linear infinite}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.kart.invincible{filter:drop-shadow(0 0 10px gold)}
+#gate{position:absolute;left:12%;right:12%;top:-60px;text-align:center;font-size:38px;z-index:2;transition:top .8s linear}
+#controls{width:100%;display:flex;gap:8px}
+.ctl{flex:1;border:0;border-radius:16px;padding:12px 4px;font:inherit;font-size:20px;font-weight:900;background:#fff;box-shadow:0 5px 0 rgba(33,48,77,.25);cursor:pointer}
+.ctl:disabled{opacity:.45}
+.ctl.banana{background:#fff3b0}
+/* overlay */
+#overlay{position:absolute;inset:0;background:rgba(23,40,70,.72);display:none;align-items:center;justify-content:center;padding:12px;z-index:10}
+#overlay.on{display:flex}
+.sheet{background:#fff;border-radius:24px;padding:14px;width:100%;max-width:440px;max-height:100%;display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden}
+.sheet h2{margin:0;font-size:24px;text-align:center}
+#wheel{width:190px;height:190px;border-radius:50%;position:relative;flex:none;background:conic-gradient(#ff5d47 0 120deg,#ffd93d 120deg 240deg,#4a90e2 240deg 360deg);border:8px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform 2.4s cubic-bezier(.15,.9,.25,1)}
+#wheel .seg{position:absolute;left:50%;top:50%;font-size:34px;font-weight:900;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+.pointer{font-size:30px;line-height:1;color:#e2543e;margin-bottom:-16px;z-index:2}
+.rank{width:100%;font-size:19px;font-weight:800}
+.rank div{display:flex;justify-content:space-between;padding:7px 10px;border-radius:12px;background:#f2f7fc;margin-bottom:6px}
+.rank div.me{background:#fff3b0;outline:2px solid #ffd93d}
+.note{font-size:13px;color:#6b7a94;font-weight:700;text-align:center;margin:0}
+@media (max-height:620px){
+ h1{font-size:26px}.racer{font-size:28px}.btn{padding:9px 4px;font-size:16px}.btn.big{padding:11px;font-size:19px}
+ .prompt .pic{font-size:40px;min-height:44px}.opt{font-size:28px;padding:9px 4px}
+ .pick .face{font-size:27px}.pick .carart{font-size:24px}#wheel{width:150px;height:150px}
+ .timer{font-size:24px}.card{padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOME -->
+<section class="screen active" id="scr-home">
+  <h1>動物中文賽車<span class="en">Animal Chinese Racing</span></h1>
+  <div class="racers"><span class="racer">🐼🏎️</span><span class="racer">🐰🚗</span><span class="racer">🦊🛻</span><span class="racer">🐱🚙</span></div>
+  <div class="card">
+    <p class="label">1. 選擇模式 Mode</p>
+    <div class="row">
+      <button class="btn sel" id="mode-single">單人遊戲<small>Single Player</small></button>
+      <button class="btn" id="mode-multi">多人連線<small>Online Multiplayer</small></button>
+    </div>
+  </div>
+  <div class="card">
+    <p class="label">2. 選擇難易度 Difficulty（中文字庫）</p>
+    <div class="row">
+      <button class="btn sel" data-diff="easy">Easy<small>L1 · 60字</small></button>
+      <button class="btn" data-diff="normal">Normal<small>L2 · 120字</small></button>
+      <button class="btn" data-diff="hard">Hard<small>L3 · 200字</small></button>
+    </div>
+  </div>
+  <button class="btn big" id="btn-start">開始遊戲 Start!</button>
+  <p class="note">答對中文題目集油料，開車比賽3分鐘！<br>Answer Chinese questions to earn fuel and race!</p>
+</section>
+
+<!-- LOBBY -->
+<section class="screen" id="scr-lobby">
+  <h1>多人連線<span class="en">Online Lobby</span></h1>
+  <div class="card" id="lobby-choice">
+    <p class="label">建立房間，或輸入房間碼加入</p>
+    <button class="btn green" id="btn-create" style="width:100%;margin-bottom:8px">建立房間 Create Room</button>
+    <input class="code" id="join-code" maxlength="6" placeholder="房間碼">
+    <button class="btn" id="btn-join" style="width:100%;margin-top:8px">加入房間 Join</button>
+  </div>
+  <div class="card" id="lobby-wait" style="display:none">
+    <p class="label" style="text-align:center">房間碼 Room Code</p>
+    <div class="bigcode" id="room-code">------</div>
+    <p class="sub" id="lobby-status">等待玩家加入…</p>
+    <ul class="plist" id="player-list"></ul>
+  </div>
+  <div class="timer" id="lobby-timer" style="display:none">30</div>
+  <p class="note" id="lobby-note">等待30秒，至少1位玩家加入後開始；時間到截止加入。</p>
+  <button class="btn" id="btn-lobby-back">返回 Back</button>
+</section>
+
+<!-- SELECT -->
+<section class="screen" id="scr-select">
+  <h1>選擇駕駛<span class="en">Choose Your Racer!</span></h1>
+  <div class="timer" id="select-timer">5</div>
+  <div class="card">
+    <p class="label">可愛動物 Animal</p>
+    <div class="grid animals" id="animal-grid"></div>
+  </div>
+  <div class="card">
+    <p class="label">車輛 Vehicle</p>
+    <div class="grid cars" id="car-grid"></div>
+  </div>
+  <p class="note">5秒內選擇，時間到自動選擇！</p>
+</section>
+
+<!-- QUIZ (fuel) -->
+<section class="screen" id="scr-quiz">
+  <h1 id="quiz-title">集油料！<span class="en">Earn Fuel!</span></h1>
+  <div class="timer" id="quiz-timer">30</div>
+  <div class="fuelbar"><div class="fuelfill" id="fuel-fill"></div></div>
+  <div class="fuellabel" id="fuel-label">⛽ 油料 Fuel: 0 秒</div>
+  <div class="prompt">
+    <div class="pic" id="q-pic">⭐</div>
+    <div class="en" id="q-en">Which one is…?</div>
+    <div class="hint" id="q-hint"></div>
+  </div>
+  <div class="opts" id="q-opts"></div>
+  <div class="feedback" id="q-feedback"></div>
+  <button class="btn" id="btn-hint" style="flex:none;padding:8px 22px">💡 提示 Hint（拼音）</button>
+</section>
+
+<!-- RACE -->
+<section class="screen" id="scr-race">
+  <div id="hud">
+    <div class="hudbox"><small>時間 Time</small><span id="hud-time">3:00</span></div>
+    <div class="hudbox"><small>油料 Fuel</small><span id="hud-fuel">0s</span></div>
+    <div class="hudbox"><small>名次 Rank</small><span id="hud-rank">-</span></div>
+    <div class="hudbox"><small>道具 Item</small><span id="hud-item">-</span></div>
+  </div>
+  <div id="roadwrap">
+    <div class="curb l"></div><div class="curb r"></div><div id="road"></div>
+    <div id="gate">🚧🚧🚧</div>
+    <div id="karts"></div>
+  </div>
+  <div class="feedback" id="race-msg">出發！Go!</div>
+  <div id="controls">
+    <button class="ctl" id="ctl-left">⬅️</button>
+    <button class="ctl banana" id="ctl-banana" disabled>🍌 丟香蕉皮</button>
+    <button class="ctl" id="ctl-right">➡️</button>
+  </div>
+</section>
+
+<!-- FINISH -->
+<section class="screen" id="scr-finish">
+  <h1>比賽結束！<span class="en">Finish!</span></h1>
+  <div class="racers"><span class="racer">🏆</span><span class="racer">🎉</span><span class="racer">⭐</span></div>
+  <div class="card"><div class="rank" id="rank-list"></div></div>
+  <div class="feedback" id="finish-msg"></div>
+  <button class="btn big" id="btn-again">再玩一次 Play Again</button>
+</section>
+
+<!-- OVERLAY -->
+<div id="overlay"><div class="sheet" id="sheet"></div></div>
+</div>
+<script>
+"use strict";
+var WORDS = {"1":[{"zh":"一","en":"one","py":"yī","pic":"1","cat":"Numbers"},{"zh":"二","en":"two","py":"èr","pic":"2","cat":"Numbers"},{"zh":"三","en":"three","py":"sān","pic":"3","cat":"Numbers"},{"zh":"四","en":"four","py":"sì","pic":"4","cat":"Numbers"},{"zh":"五","en":"five","py":"wǔ","pic":"5","cat":"Numbers"},{"zh":"六","en":"six","py":"liù","pic":"6","cat":"Numbers"},{"zh":"七","en":"seven","py":"qī","pic":"7","cat":"Numbers"},{"zh":"八","en":"eight","py":"bā","pic":"8","cat":"Numbers"},{"zh":"九","en":"nine","py":"jiǔ","pic":"9","cat":"Numbers"},{"zh":"十","en":"ten","py":"shí","pic":"10","cat":"Numbers"},{"zh":"牛","en":"cow","py":"niú","pic":"🐮","cat":"Animals"},{"zh":"羊","en":"sheep","py":"yáng","pic":"🐑","cat":"Animals"},{"zh":"狗","en":"dog","py":"gǒu","pic":"🐶","cat":"Animals"},{"zh":"馬","en":"horse","py":"mǎ","pic":"🐴","cat":"Animals"},{"zh":"鳥","en":"bird","py":"niǎo","pic":"🐦","cat":"Animals"},{"zh":"魚","en":"fish","py":"yú","pic":"🐟","cat":"Animals"},{"zh":"貓","en":"cat","py":"māo","pic":"🐱","cat":"Animals"},{"zh":"豬","en":"pig","py":"zhū","pic":"🐷","cat":"Animals"},{"zh":"兔","en":"rabbit","py":"tù","pic":"🐰","cat":"Animals"},{"zh":"鴨","en":"duck","py":"yā","pic":"🦆","cat":"Animals"},{"zh":"口","en":"mouth","py":"kǒu","pic":"👄","cat":"My Body"},{"zh":"手","en":"hand","py":"shǒu","pic":"✋","cat":"My Body"},{"zh":"心","en":"heart","py":"xīn","pic":"❤️","cat":"My Body"},{"zh":"牙","en":"tooth","py":"yá","pic":"🦷","cat":"My Body"},{"zh":"目","en":"eye","py":"mù","pic":"👁️","cat":"My Body"},{"zh":"耳","en":"ear","py":"ěr","pic":"👂","cat":"My Body"},{"zh":"腳","en":"foot","py":"jiǎo","pic":"🦶","cat":"My Body"},{"zh":"頭","en":"head","py":"tóu","pic":"🧑","cat":"My Body"},{"zh":"鼻","en":"nose","py":"bí","pic":"👃","cat":"My Body"},{"zh":"臉","en":"face","py":"liǎn","pic":"😊","cat":"My Body"},{"zh":"木","en":"tree","py":"mù","pic":"🌳","cat":"Plants & Nature"},{"zh":"瓜","en":"melon","py":"guā","pic":"🍈","cat":"Plants & Nature"},{"zh":"米","en":"rice grains","py":"mǐ","pic":"🌾","cat":"Plants & Nature"},{"zh":"竹","en":"bamboo","py":"zhú","pic":"🎋","cat":"Plants & Nature"},{"zh":"花","en":"flower","py":"huā","pic":"🌸","cat":"Plants & Nature"},{"zh":"草","en":"grass","py":"cǎo","pic":"🌿","cat":"Plants & Nature"},{"zh":"菜","en":"vegetable","py":"cài","pic":"🥬","cat":"Plants & Nature"},{"zh":"葉","en":"leaf","py":"yè","pic":"🍃","cat":"Plants & Nature"},{"zh":"山","en":"mountain","py":"shān","pic":"⛰️","cat":"Plants & Nature"},{"zh":"日","en":"sun","py":"rì","pic":"☀️","cat":"Plants & Nature"},{"zh":"水","en":"water","py":"shuǐ","pic":"💧","cat":"Yummy Food"},{"zh":"奶","en":"milk","py":"nǎi","pic":"🥛","cat":"Yummy Food"},{"zh":"果","en":"fruit","py":"guǒ","pic":"🍎","cat":"Yummy Food"},{"zh":"茶","en":"tea","py":"chá","pic":"🍵","cat":"Yummy Food"},{"zh":"蛋","en":"egg","py":"dàn","pic":"🥚","cat":"Yummy Food"},{"zh":"飯","en":"cooked rice","py":"fàn","pic":"🍚","cat":"Yummy Food"},{"zh":"糖","en":"candy","py":"táng","pic":"🍬","cat":"Yummy Food"},{"zh":"麵","en":"noodles","py":"miàn","pic":"🍜","cat":"Yummy Food"},{"zh":"豆","en":"bean","py":"dòu","pic":"🫘","cat":"Yummy Food"},{"zh":"肉","en":"meat","py":"ròu","pic":"🍖","cat":"Yummy Food"},{"zh":"爸爸","en":"dad","py":"bàba","pic":"👨","cat":"My Family"},{"zh":"媽媽","en":"mom","py":"māma","pic":"👩","cat":"My Family"},{"zh":"哥哥","en":"older brother","py":"gēge","pic":"👦","cat":"My Family"},{"zh":"姐姐","en":"older sister","py":"jiějie","pic":"👧","cat":"My Family"},{"zh":"弟弟","en":"younger brother","py":"dìdi","pic":"🧒","cat":"My Family"},{"zh":"妹妹","en":"younger sister","py":"mèimei","pic":"👶","cat":"My Family"},{"zh":"爺爺","en":"grandpa","py":"yéye","pic":"👴","cat":"My Family"},{"zh":"奶奶","en":"grandma","py":"nǎinai","pic":"👵","cat":"My Family"},{"zh":"叔叔","en":"uncle","py":"shūshu","pic":"🧔","cat":"My Family"},{"zh":"阿姨","en":"auntie","py":"āyí","pic":"⭐","cat":"My Family"}],"2":[{"zh":"十一","en":"eleven","py":"shíyī","pic":"11","cat":"Numbers"},{"zh":"十八","en":"eighteen","py":"shíbā","pic":"18","cat":"Numbers"},{"zh":"二十四","en":"twenty-four","py":"èrshísì","pic":"24","cat":"Numbers"},{"zh":"三十一","en":"thirty-one","py":"sānshíyī","pic":"31","cat":"Numbers"},{"zh":"三十七","en":"thirty-seven","py":"sānshíqī","pic":"37","cat":"Numbers"},{"zh":"四十四","en":"forty-four","py":"sìshísì","pic":"44","cat":"Numbers"},{"zh":"五十","en":"fifty","py":"wǔshí","pic":"50","cat":"Numbers"},{"zh":"五十七","en":"fifty-seven","py":"wǔshíqī","pic":"57","cat":"Numbers"},{"zh":"六十三","en":"sixty-three","py":"liùshísān","pic":"63","cat":"Numbers"},{"zh":"七十","en":"seventy","py":"qīshí","pic":"70","cat":"Numbers"},{"zh":"七十六","en":"seventy-six","py":"qīshíliù","pic":"76","cat":"Numbers"},{"zh":"八十三","en":"eighty-three","py":"bāshísān","pic":"83","cat":"Numbers"},{"zh":"八十九","en":"eighty-nine","py":"bāshíjiǔ","pic":"89","cat":"Numbers"},{"zh":"九十六","en":"ninety-six","py":"jiǔshíliù","pic":"96","cat":"Numbers"},{"zh":"一百","en":"one hundred","py":"yìbǎi","pic":"100","cat":"Numbers"},{"zh":"虎","en":"tiger","py":"hǔ","pic":"🐯","cat":"Animals"},{"zh":"鹿","en":"deer","py":"lù","pic":"🦌","cat":"Animals"},{"zh":"蛙","en":"frog","py":"wā","pic":"🐸","cat":"Animals"},{"zh":"熊","en":"bear","py":"xióng","pic":"🐻","cat":"Animals"},{"zh":"蟲","en":"bug","py":"chóng","pic":"🐛","cat":"Animals"},{"zh":"猴","en":"monkey","py":"hóu","pic":"🐵","cat":"Animals"},{"zh":"象","en":"elephant","py":"xiàng","pic":"🐘","cat":"Animals"},{"zh":"獅","en":"lion","py":"shī","pic":"🦁","cat":"Animals"},{"zh":"蝶","en":"butterfly","py":"dié","pic":"🦋","cat":"Animals"},{"zh":"雞","en":"chicken","py":"jī","pic":"🐔","cat":"Animals"},{"zh":"鵝","en":"goose","py":"é","pic":"🪿","cat":"Animals"},{"zh":"蛇","en":"snake","py":"shé","pic":"🐍","cat":"Animals"},{"zh":"龜","en":"turtle","py":"guī","pic":"🐢","cat":"Animals"},{"zh":"蝦","en":"shrimp","py":"xiā","pic":"🦐","cat":"Animals"},{"zh":"蟹","en":"crab","py":"xiè","pic":"🦀","cat":"Animals"},{"zh":"眉","en":"eyebrow","py":"méi","pic":"⭐","cat":"My Body"},{"zh":"舌","en":"tongue","py":"shé","pic":"👅","cat":"My Body"},{"zh":"指","en":"finger","py":"zhǐ","pic":"👆","cat":"My Body"},{"zh":"肩","en":"shoulder","py":"jiān","pic":"⭐","cat":"My Body"},{"zh":"腿","en":"leg","py":"tuǐ","pic":"⭐","cat":"My Body"},{"zh":"背","en":"back","py":"bèi","pic":"⭐","cat":"My Body"},{"zh":"胸","en":"chest","py":"xiōng","pic":"⭐","cat":"My Body"},{"zh":"腰","en":"waist","py":"yāo","pic":"⭐","cat":"My Body"},{"zh":"膝","en":"knee","py":"xī","pic":"⭐","cat":"My Body"},{"zh":"肘","en":"elbow","py":"zhǒu","pic":"⭐","cat":"My Body"},{"zh":"腕","en":"wrist","py":"wàn","pic":"⭐","cat":"My Body"},{"zh":"頸","en":"neck","py":"jǐng","pic":"⭐","cat":"My Body"},{"zh":"喉","en":"throat","py":"hóu","pic":"⭐","cat":"My Body"},{"zh":"唇","en":"lips","py":"chún","pic":"⭐","cat":"My Body"},{"zh":"頰","en":"cheek","py":"jiá","pic":"⭐","cat":"My Body"},{"zh":"月","en":"moon","py":"yuè","pic":"🌙","cat":"Plants & Nature"},{"zh":"河","en":"river","py":"hé","pic":"⭐","cat":"Plants & Nature"},{"zh":"海","en":"sea","py":"hǎi","pic":"🌊","cat":"Plants & Nature"},{"zh":"星","en":"star","py":"xīng","pic":"⭐","cat":"Plants & Nature"},{"zh":"林","en":"forest","py":"lín","pic":"⭐","cat":"Plants & Nature"},{"zh":"土","en":"soil","py":"tǔ","pic":"⭐","cat":"Plants & Nature"},{"zh":"石","en":"stone","py":"shí","pic":"🪨","cat":"Plants & Nature"},{"zh":"田","en":"field","py":"tián","pic":"🌾","cat":"Plants & Nature"},{"zh":"湖","en":"lake","py":"hú","pic":"⭐","cat":"Plants & Nature"},{"zh":"島","en":"island","py":"dǎo","pic":"🏝️","cat":"Plants & Nature"},{"zh":"樹","en":"tree","py":"shù","pic":"🌳","cat":"Plants & Nature"},{"zh":"泉","en":"spring","py":"quán","pic":"⭐","cat":"Plants & Nature"},{"zh":"溪","en":"stream","py":"xī","pic":"⭐","cat":"Plants & Nature"},{"zh":"沙","en":"sand","py":"shā","pic":"⭐","cat":"Plants & Nature"},{"zh":"火","en":"fire","py":"huǒ","pic":"🔥","cat":"Plants & Nature"},{"zh":"湯","en":"soup","py":"tāng","pic":"🍲","cat":"Yummy Food"},{"zh":"包子","en":"bun","py":"bāozi","pic":"⭐","cat":"Yummy Food"},{"zh":"餅乾","en":"cookie","py":"bǐnggān","pic":"🍪","cat":"Yummy Food"},{"zh":"香蕉","en":"banana","py":"xiāngjiāo","pic":"🍌","cat":"Yummy Food"},{"zh":"鹽","en":"salt","py":"yán","pic":"🧂","cat":"Yummy Food"},{"zh":"葡萄","en":"grapes","py":"pútao","pic":"🍇","cat":"Yummy Food"},{"zh":"西瓜","en":"watermelon","py":"xīguā","pic":"🍉","cat":"Yummy Food"},{"zh":"漢堡","en":"hamburger","py":"hànbǎo","pic":"🍔","cat":"Yummy Food"},{"zh":"披薩","en":"pizza","py":"pīsà","pic":"🍕","cat":"Yummy Food"},{"zh":"冰棒","en":"popsicle","py":"bīngbàng","pic":"⭐","cat":"Yummy Food"},{"zh":"蘋果","en":"apple","py":"píngguǒ","pic":"🍎","cat":"Yummy Food"},{"zh":"草莓","en":"strawberry","py":"cǎoméi","pic":"🍓","cat":"Yummy Food"},{"zh":"麵包","en":"bread","py":"miànbāo","pic":"🍞","cat":"Yummy Food"},{"zh":"巧克力","en":"chocolate","py":"qiǎokèlì","pic":"🍫","cat":"Yummy Food"},{"zh":"冰淇淋","en":"ice cream","py":"bīngqílín","pic":"🍨","cat":"Yummy Food"},{"zh":"伯伯","en":"Dad's older brother","py":"bóbo","pic":"⭐","cat":"My Family"},{"zh":"姑姑","en":"Dad's sister","py":"gūgu","pic":"⭐","cat":"My Family"},{"zh":"舅舅","en":"Mom's brother","py":"jiùjiu","pic":"⭐","cat":"My Family"},{"zh":"表哥","en":"older boy cousin","py":"biǎogē","pic":"⭐","cat":"My Family"},{"zh":"表姐","en":"older girl cousin","py":"biǎojiě","pic":"⭐","cat":"My Family"},{"zh":"寶寶","en":"baby","py":"bǎobao","pic":"⭐","cat":"My Family"},{"zh":"兒童","en":"child","py":"értóng","pic":"⭐","cat":"My Family"},{"zh":"家人","en":"family","py":"jiārén","pic":"⭐","cat":"My Family"},{"zh":"朋友","en":"friend","py":"péngyou","pic":"⭐","cat":"My Family"},{"zh":"鄰居","en":"neighbor","py":"línjū","pic":"⭐","cat":"My Family"},{"zh":"男生","en":"boy","py":"nánshēng","pic":"⭐","cat":"My Family"},{"zh":"女生","en":"girl","py":"nǚshēng","pic":"⭐","cat":"My Family"},{"zh":"大人","en":"grown-up","py":"dàrén","pic":"⭐","cat":"My Family"},{"zh":"小孩","en":"kid","py":"xiǎohái","pic":"⭐","cat":"My Family"},{"zh":"老人","en":"elderly person","py":"lǎorén","pic":"⭐","cat":"My Family"},{"zh":"白","en":"white","py":"bái","pic":"⭐","cat":"Colors"},{"zh":"黑","en":"black","py":"hēi","pic":"⭐","cat":"Colors"},{"zh":"紅","en":"red","py":"hóng","pic":"⭐","cat":"Colors"},{"zh":"黃","en":"yellow","py":"huáng","pic":"⭐","cat":"Colors"},{"zh":"藍","en":"blue","py":"lán","pic":"⭐","cat":"Colors"},{"zh":"綠","en":"green","py":"lǜ","pic":"⭐","cat":"Colors"},{"zh":"紫","en":"purple","py":"zǐ","pic":"⭐","cat":"Colors"},{"zh":"灰","en":"gray","py":"huī","pic":"⭐","cat":"Colors"},{"zh":"橘色","en":"orange","py":"júsè","pic":"⭐","cat":"Colors"},{"zh":"棕","en":"brown","py":"zōng","pic":"⭐","cat":"Colors"},{"zh":"金","en":"gold","py":"jīn","pic":"⭐","cat":"Colors"},{"zh":"銀","en":"silver","py":"yín","pic":"⭐","cat":"Colors"},{"zh":"粉紅","en":"pink","py":"fěnhóng","pic":"⭐","cat":"Colors"},{"zh":"彩虹","en":"rainbow","py":"cǎihóng","pic":"🌈","cat":"Colors"},{"zh":"顏色","en":"color","py":"yánsè","pic":"🎨","cat":"Colors"},{"zh":"走","en":"walk","py":"zǒu","pic":"🚶","cat":"Actions"},{"zh":"坐","en":"sit","py":"zuò","pic":"⭐","cat":"Actions"},{"zh":"站","en":"stand","py":"zhàn","pic":"🧍","cat":"Actions"},{"zh":"吃","en":"eat","py":"chī","pic":"⭐","cat":"Actions"},{"zh":"喝","en":"drink","py":"hē","pic":"⭐","cat":"Actions"},{"zh":"看","en":"look","py":"kàn","pic":"⭐","cat":"Actions"},{"zh":"聽","en":"listen","py":"tīng","pic":"⭐","cat":"Actions"},{"zh":"說","en":"speak","py":"shuō","pic":"🗣️","cat":"Actions"},{"zh":"笑","en":"laugh","py":"xiào","pic":"😄","cat":"Actions"},{"zh":"哭","en":"cry","py":"kū","pic":"😢","cat":"Actions"},{"zh":"跑","en":"run","py":"pǎo","pic":"🏃","cat":"Actions"},{"zh":"跳","en":"jump","py":"tiào","pic":"⭐","cat":"Actions"},{"zh":"睡","en":"sleep","py":"shuì","pic":"😴","cat":"Actions"},{"zh":"拍手","en":"clap","py":"pāishǒu","pic":"👏","cat":"Actions"},{"zh":"揮手","en":"wave","py":"huīshǒu","pic":"👋","cat":"Actions"}],"3":[{"zh":"十","en":"ten","py":"shí","pic":"10","cat":"Numbers"},{"zh":"百","en":"hundred","py":"bǎi","pic":"100","cat":"Numbers"},{"zh":"千","en":"thousand","py":"qiān","pic":"1000","cat":"Numbers"},{"zh":"萬","en":"ten thousand","py":"wàn","pic":"⭐","cat":"Numbers"},{"zh":"億","en":"hundred million","py":"yì","pic":"100M","cat":"Numbers"},{"zh":"兆","en":"trillion","py":"zhào","pic":"1T","cat":"Numbers"},{"zh":"零","en":"zero","py":"líng","pic":"0","cat":"Numbers"},{"zh":"個","en":"counter word","py":"gè","pic":"⭐","cat":"Numbers"},{"zh":"位","en":"place","py":"wèi","pic":"⭐","cat":"Numbers"},{"zh":"數","en":"number","py":"shù","pic":"🔢","cat":"Numbers"},{"zh":"加","en":"plus","py":"jiā","pic":"➕","cat":"Numbers"},{"zh":"減","en":"minus","py":"jiǎn","pic":"➖","cat":"Numbers"},{"zh":"乘","en":"times","py":"chéng","pic":"✖️","cat":"Numbers"},{"zh":"除","en":"divided by","py":"chú","pic":"➗","cat":"Numbers"},{"zh":"半","en":"half","py":"bàn","pic":"½","cat":"Numbers"},{"zh":"雙","en":"pair","py":"shuāng","pic":"⭐","cat":"Numbers"},{"zh":"對","en":"pair of","py":"duì","pic":"⭐","cat":"Numbers"},{"zh":"倍","en":"times as many","py":"bèi","pic":"⭐","cat":"Numbers"},{"zh":"共","en":"together","py":"gòng","pic":"🤝","cat":"Numbers"},{"zh":"總","en":"total","py":"zǒng","pic":"⭐","cat":"Numbers"},{"zh":"狼","en":"wolf","py":"láng","pic":"🐺","cat":"Animals"},{"zh":"狐","en":"fox","py":"hú","pic":"🦊","cat":"Animals"},{"zh":"豹","en":"leopard","py":"bào","pic":"🐆","cat":"Animals"},{"zh":"鯨","en":"whale","py":"jīng","pic":"🐳","cat":"Animals"},{"zh":"鯊","en":"shark","py":"shā","pic":"🦈","cat":"Animals"},{"zh":"鷹","en":"eagle","py":"yīng","pic":"🦅","cat":"Animals"},{"zh":"鴿","en":"pigeon","py":"gē","pic":"🕊️","cat":"Animals"},{"zh":"燕","en":"swallow","py":"yàn","pic":"⭐","cat":"Animals"},{"zh":"蜂","en":"bee","py":"fēng","pic":"🐝","cat":"Animals"},{"zh":"蟻","en":"ant","py":"yǐ","pic":"🐜","cat":"Animals"},{"zh":"鼠","en":"mouse","py":"shǔ","pic":"🐭","cat":"Animals"},{"zh":"驢","en":"donkey","py":"lǘ","pic":"🫏","cat":"Animals"},{"zh":"斑馬","en":"zebra","py":"bānmǎ","pic":"🦓","cat":"Animals"},{"zh":"長頸鹿","en":"giraffe","py":"chángjǐnglù","pic":"🦒","cat":"Animals"},{"zh":"駱駝","en":"camel","py":"luòtuo","pic":"🐫","cat":"Animals"},{"zh":"袋鼠","en":"kangaroo","py":"dàishǔ","pic":"🦘","cat":"Animals"},{"zh":"企鵝","en":"penguin","py":"qì'é","pic":"🐧","cat":"Animals"},{"zh":"海豚","en":"dolphin","py":"hǎitún","pic":"🐬","cat":"Animals"},{"zh":"蝸牛","en":"snail","py":"wōniú","pic":"🐌","cat":"Animals"},{"zh":"螢火蟲","en":"firefly","py":"yínghuǒchóng","pic":"⭐","cat":"Animals"},{"zh":"手臂","en":"arm","py":"shǒubì","pic":"⭐","cat":"My Body"},{"zh":"肚子","en":"tummy","py":"dùzi","pic":"⭐","cat":"My Body"},{"zh":"脖子","en":"neck","py":"bózi","pic":"⭐","cat":"My Body"},{"zh":"頭髮","en":"hair","py":"tóufa","pic":"⭐","cat":"My Body"},{"zh":"腳趾","en":"toes","py":"jiǎozhǐ","pic":"⭐","cat":"My Body"},{"zh":"手掌","en":"palm","py":"shǒuzhǎng","pic":"🖐️","cat":"My Body"},{"zh":"指甲","en":"nail","py":"zhǐjia","pic":"⭐","cat":"My Body"},{"zh":"皮膚","en":"skin","py":"pífū","pic":"⭐","cat":"My Body"},{"zh":"骨頭","en":"bone","py":"gǔtou","pic":"🦴","cat":"My Body"},{"zh":"肌肉","en":"muscle","py":"jīròu","pic":"💪","cat":"My Body"},{"zh":"汗","en":"sweat","py":"hàn","pic":"⭐","cat":"My Body"},{"zh":"眼淚","en":"tears","py":"yǎnlèi","pic":"⭐","cat":"My Body"},{"zh":"鼻孔","en":"nostril","py":"bíkǒng","pic":"⭐","cat":"My Body"},{"zh":"耳朵","en":"ear","py":"ěrduo","pic":"👂","cat":"My Body"},{"zh":"眼睛","en":"eyes","py":"yǎnjing","pic":"👀","cat":"My Body"},{"zh":"眉毛","en":"eyebrows","py":"méimao","pic":"⭐","cat":"My Body"},{"zh":"嘴巴","en":"mouth","py":"zuǐba","pic":"👄","cat":"My Body"},{"zh":"下巴","en":"chin","py":"xiàba","pic":"⭐","cat":"My Body"},{"zh":"屁股","en":"bottom","py":"pìgu","pic":"⭐","cat":"My Body"},{"zh":"肚臍","en":"belly button","py":"dùqí","pic":"⭐","cat":"My Body"},{"zh":"種子","en":"seed","py":"zhǒngzi","pic":"⭐","cat":"Plants & Nature"},{"zh":"根","en":"root","py":"gēn","pic":"⭐","cat":"Plants & Nature"},{"zh":"枝","en":"branch","py":"zhī","pic":"⭐","cat":"Plants & Nature"},{"zh":"芽","en":"sprout","py":"yá","pic":"🌱","cat":"Plants & Nature"},{"zh":"松樹","en":"pine tree","py":"sōngshù","pic":"🌲","cat":"Plants & Nature"},{"zh":"柳樹","en":"willow","py":"liǔshù","pic":"⭐","cat":"Plants & Nature"},{"zh":"荷花","en":"lotus","py":"héhuā","pic":"🪷","cat":"Plants & Nature"},{"zh":"菊花","en":"chrysanthemum","py":"júhuā","pic":"🌼","cat":"Plants & Nature"},{"zh":"梅花","en":"plum blossom","py":"méihuā","pic":"🌸","cat":"Plants & Nature"},{"zh":"向日葵","en":"sunflower","py":"xiàngrìkuí","pic":"🌻","cat":"Plants & Nature"},{"zh":"仙人掌","en":"cactus","py":"xiānrénzhǎng","pic":"🌵","cat":"Plants & Nature"},{"zh":"蘑菇","en":"mushroom","py":"mógu","pic":"🍄","cat":"Plants & Nature"},{"zh":"貝殼","en":"shell","py":"bèiké","pic":"🐚","cat":"Plants & Nature"},{"zh":"珊瑚","en":"coral","py":"shānhú","pic":"🪸","cat":"Plants & Nature"},{"zh":"珍珠","en":"pearl","py":"zhēnzhū","pic":"⭐","cat":"Plants & Nature"},{"zh":"沙灘","en":"beach","py":"shātān","pic":"⭐","cat":"Plants & Nature"},{"zh":"岩石","en":"rock","py":"yánshí","pic":"🪨","cat":"Plants & Nature"},{"zh":"泥土","en":"soil","py":"nítǔ","pic":"⭐","cat":"Plants & Nature"},{"zh":"天空","en":"sky","py":"tiānkōng","pic":"⭐","cat":"Plants & Nature"},{"zh":"太陽","en":"sun","py":"tàiyáng","pic":"☀️","cat":"Plants & Nature"},{"zh":"梨","en":"pear","py":"lí","pic":"🍐","cat":"Yummy Food"},{"zh":"桃","en":"peach","py":"táo","pic":"🍑","cat":"Yummy Food"},{"zh":"芒果","en":"mango","py":"mángguǒ","pic":"🥭","cat":"Yummy Food"},{"zh":"鳳梨","en":"pineapple","py":"fènglí","pic":"🍍","cat":"Yummy Food"},{"zh":"檸檬","en":"lemon","py":"níngméng","pic":"🍋","cat":"Yummy Food"},{"zh":"櫻桃","en":"cherry","py":"yīngtáo","pic":"🍒","cat":"Yummy Food"},{"zh":"藍莓","en":"blueberry","py":"lánméi","pic":"🫐","cat":"Yummy Food"},{"zh":"胡蘿蔔","en":"carrot","py":"húluóbo","pic":"🥕","cat":"Yummy Food"},{"zh":"馬鈴薯","en":"potato","py":"mǎlíngshǔ","pic":"🥔","cat":"Yummy Food"},{"zh":"玉米","en":"corn","py":"yùmǐ","pic":"🌽","cat":"Yummy Food"},{"zh":"番茄","en":"tomato","py":"fānqié","pic":"🍅","cat":"Yummy Food"},{"zh":"黃瓜","en":"cucumber","py":"huángguā","pic":"🥒","cat":"Yummy Food"},{"zh":"南瓜","en":"pumpkin","py":"nánguā","pic":"🎃","cat":"Yummy Food"},{"zh":"洋蔥","en":"onion","py":"yángcōng","pic":"🧅","cat":"Yummy Food"},{"zh":"辣椒","en":"chili pepper","py":"làjiāo","pic":"🌶️","cat":"Yummy Food"},{"zh":"蜂蜜","en":"honey","py":"fēngmì","pic":"🍯","cat":"Yummy Food"},{"zh":"起司","en":"cheese","py":"qǐsī","pic":"🧀","cat":"Yummy Food"},{"zh":"優格","en":"yogurt","py":"yōugé","pic":"⭐","cat":"Yummy Food"},{"zh":"果汁","en":"juice","py":"guǒzhī","pic":"🧃","cat":"Yummy Food"},{"zh":"汽水","en":"soda","py":"qìshuǐ","pic":"🥤","cat":"Yummy Food"},{"zh":"表弟","en":"little boy cousin","py":"biǎodì","pic":"⭐","cat":"My Family"},{"zh":"表妹","en":"little girl cousin","py":"biǎomèi","pic":"⭐","cat":"My Family"},{"zh":"堂哥","en":"older boy cousin","py":"tánggē","pic":"⭐","cat":"My Family"},{"zh":"堂姐","en":"older girl cousin","py":"tángjiě","pic":"⭐","cat":"My Family"},{"zh":"堂弟","en":"little boy cousin","py":"tángdì","pic":"⭐","cat":"My Family"},{"zh":"堂妹","en":"little girl cousin","py":"tángmèi","pic":"⭐","cat":"My Family"},{"zh":"外公","en":"Mom's dad","py":"wàigōng","pic":"⭐","cat":"My Family"},{"zh":"外婆","en":"Mom's mom","py":"wàipó","pic":"⭐","cat":"My Family"},{"zh":"祖父","en":"grandfather","py":"zǔfù","pic":"⭐","cat":"My Family"},{"zh":"祖母","en":"grandmother","py":"zǔmǔ","pic":"⭐","cat":"My Family"},{"zh":"兒子","en":"son","py":"érzi","pic":"⭐","cat":"My Family"},{"zh":"女兒","en":"daughter","py":"nǚ'ér","pic":"⭐","cat":"My Family"},{"zh":"孫子","en":"grandson","py":"sūnzi","pic":"⭐","cat":"My Family"},{"zh":"孫女","en":"granddaughter","py":"sūnnǚ","pic":"⭐","cat":"My Family"},{"zh":"丈夫","en":"husband","py":"zhàngfu","pic":"⭐","cat":"My Family"},{"zh":"妻子","en":"wife","py":"qīzi","pic":"⭐","cat":"My Family"},{"zh":"醫生","en":"doctor","py":"yīshēng","pic":"⭐","cat":"My Family"},{"zh":"護士","en":"nurse","py":"hùshì","pic":"⭐","cat":"My Family"},{"zh":"警察","en":"police officer","py":"jǐngchá","pic":"👮","cat":"My Family"},{"zh":"廚師","en":"chef","py":"chúshī","pic":"⭐","cat":"My Family"},{"zh":"青色","en":"teal","py":"qīngsè","pic":"⭐","cat":"Colors"},{"zh":"草綠","en":"grass green","py":"cǎolǜ","pic":"⭐","cat":"Colors"},{"zh":"桃色","en":"peach pink","py":"táosè","pic":"⭐","cat":"Colors"},{"zh":"米色","en":"beige","py":"mǐsè","pic":"⭐","cat":"Colors"},{"zh":"透明","en":"clear","py":"tòumíng","pic":"⭐","cat":"Colors"},{"zh":"天藍","en":"sky blue","py":"tiānlán","pic":"⭐","cat":"Colors"},{"zh":"深藍","en":"dark blue","py":"shēnlán","pic":"⭐","cat":"Colors"},{"zh":"淺藍","en":"light blue","py":"qiǎnlán","pic":"⭐","cat":"Colors"},{"zh":"深綠","en":"dark green","py":"shēnlǜ","pic":"⭐","cat":"Colors"},{"zh":"淺綠","en":"light green","py":"qiǎnlǜ","pic":"⭐","cat":"Colors"},{"zh":"桃紅","en":"peach red","py":"táohóng","pic":"⭐","cat":"Colors"},{"zh":"米白","en":"cream white","py":"mǐbái","pic":"⭐","cat":"Colors"},{"zh":"咖啡色","en":"coffee brown","py":"kāfēisè","pic":"⭐","cat":"Colors"},{"zh":"檸檬黃","en":"lemon yellow","py":"níngménghuáng","pic":"⭐","cat":"Colors"},{"zh":"玫瑰紅","en":"rose red","py":"méiguihóng","pic":"⭐","cat":"Colors"},{"zh":"酒紅","en":"wine red","py":"jiǔhóng","pic":"⭐","cat":"Colors"},{"zh":"墨綠","en":"ink green","py":"mòlǜ","pic":"⭐","cat":"Colors"},{"zh":"湖藍","en":"lake blue","py":"húlán","pic":"⭐","cat":"Colors"},{"zh":"奶油色","en":"cream","py":"nǎiyóusè","pic":"⭐","cat":"Colors"},{"zh":"珍珠白","en":"pearl white","py":"zhēnzhūbái","pic":"⭐","cat":"Colors"},{"zh":"游泳","en":"swim","py":"yóuyǒng","pic":"🏊","cat":"Actions"},{"zh":"唱歌","en":"sing","py":"chànggē","pic":"⭐","cat":"Actions"},{"zh":"跳舞","en":"dance","py":"tiàowǔ","pic":"💃","cat":"Actions"},{"zh":"畫畫","en":"draw","py":"huàhuà","pic":"⭐","cat":"Actions"},{"zh":"讀書","en":"read","py":"dúshū","pic":"⭐","cat":"Actions"},{"zh":"寫字","en":"write","py":"xiězì","pic":"✍️","cat":"Actions"},{"zh":"刷牙","en":"brush teeth","py":"shuāyá","pic":"⭐","cat":"Actions"},{"zh":"洗澡","en":"take a bath","py":"xǐzǎo","pic":"⭐","cat":"Actions"},{"zh":"穿衣","en":"get dressed","py":"chuānyī","pic":"⭐","cat":"Actions"},{"zh":"拿","en":"take","py":"ná","pic":"⭐","cat":"Actions"},{"zh":"放","en":"put down","py":"fàng","pic":"⭐","cat":"Actions"},{"zh":"推","en":"push","py":"tuī","pic":"⭐","cat":"Actions"},{"zh":"拉","en":"pull","py":"lā","pic":"⭐","cat":"Actions"},{"zh":"抱","en":"hug","py":"bào","pic":"⭐","cat":"Actions"},{"zh":"踢","en":"kick","py":"tī","pic":"⭐","cat":"Actions"},{"zh":"扔","en":"throw","py":"rēng","pic":"⭐","cat":"Actions"},{"zh":"接","en":"catch","py":"jiē","pic":"⭐","cat":"Actions"},{"zh":"爬","en":"climb","py":"pá","pic":"🧗","cat":"Actions"},{"zh":"飛","en":"fly","py":"fēi","pic":"⭐","cat":"Actions"},{"zh":"騎車","en":"ride a bike","py":"qíchē","pic":"🚴","cat":"Actions"},{"zh":"雨","en":"rain","py":"yǔ","pic":"🌧️","cat":"Weather"},{"zh":"雪","en":"snow","py":"xuě","pic":"❄️","cat":"Weather"},{"zh":"風","en":"wind","py":"fēng","pic":"🌬️","cat":"Weather"},{"zh":"雲","en":"cloud","py":"yún","pic":"☁️","cat":"Weather"},{"zh":"電","en":"lightning","py":"diàn","pic":"⚡","cat":"Weather"},{"zh":"冰","en":"ice","py":"bīng","pic":"🧊","cat":"Weather"},{"zh":"冷","en":"cold","py":"lěng","pic":"🥶","cat":"Weather"},{"zh":"熱","en":"hot","py":"rè","pic":"🥵","cat":"Weather"},{"zh":"晴","en":"sunny","py":"qíng","pic":"☀️","cat":"Weather"},{"zh":"陰","en":"cloudy","py":"yīn","pic":"🌥️","cat":"Weather"},{"zh":"雷","en":"thunder","py":"léi","pic":"⛈️","cat":"Weather"},{"zh":"霧","en":"fog","py":"wù","pic":"🌫️","cat":"Weather"},{"zh":"涼","en":"cool","py":"liáng","pic":"⭐","cat":"Weather"},{"zh":"暖","en":"warm","py":"nuǎn","pic":"⭐","cat":"Weather"},{"zh":"乾","en":"dry","py":"gān","pic":"⭐","cat":"Weather"},{"zh":"濕","en":"wet","py":"shī","pic":"⭐","cat":"Weather"},{"zh":"春天","en":"spring","py":"chūntiān","pic":"⭐","cat":"Weather"},{"zh":"夏天","en":"summer","py":"xiàtiān","pic":"🏖️","cat":"Weather"},{"zh":"秋天","en":"autumn","py":"qiūtiān","pic":"🍂","cat":"Weather"},{"zh":"冬天","en":"winter","py":"dōngtiān","pic":"⛄","cat":"Weather"},{"zh":"門","en":"door","py":"mén","pic":"🚪","cat":"School"},{"zh":"尺","en":"ruler","py":"chǐ","pic":"📏","cat":"School"},{"zh":"書","en":"book","py":"shū","pic":"📚","cat":"School"},{"zh":"筆","en":"pen","py":"bǐ","pic":"🖊️","cat":"School"},{"zh":"紙","en":"paper","py":"zhǐ","pic":"📄","cat":"School"},{"zh":"窗","en":"window","py":"chuāng","pic":"🪟","cat":"School"},{"zh":"桌子","en":"desk","py":"zhuōzi","pic":"⭐","cat":"School"},{"zh":"椅子","en":"chair","py":"yǐzi","pic":"🪑","cat":"School"},{"zh":"書包","en":"schoolbag","py":"shūbāo","pic":"🎒","cat":"School"},{"zh":"鉛筆","en":"pencil","py":"qiānbǐ","pic":"✏️","cat":"School"},{"zh":"橡皮","en":"eraser","py":"xiàngpí","pic":"⭐","cat":"School"},{"zh":"剪刀","en":"scissors","py":"jiǎndāo","pic":"✂️","cat":"School"},{"zh":"老師","en":"teacher","py":"lǎoshī","pic":"⭐","cat":"School"},{"zh":"學生","en":"student","py":"xuéshēng","pic":"⭐","cat":"School"},{"zh":"同學","en":"classmate","py":"tóngxué","pic":"⭐","cat":"School"},{"zh":"學校","en":"school","py":"xuéxiào","pic":"🏫","cat":"School"},{"zh":"教室","en":"classroom","py":"jiàoshì","pic":"⭐","cat":"School"},{"zh":"黑板","en":"blackboard","py":"hēibǎn","pic":"⭐","cat":"School"},{"zh":"作業","en":"homework","py":"zuòyè","pic":"📝","cat":"School"},{"zh":"玩具","en":"toy","py":"wánjù","pic":"🧸","cat":"School"}]};
+var ANIMALS=[{id:"panda",face:"🐼",zh:"熊貓",en:"Panda"},{id:"rabbit",face:"🐰",zh:"兔子",en:"Rabbit"},{id:"cat",face:"🐱",zh:"貓咪",en:"Cat"},{id:"dog",face:"🐶",zh:"小狗",en:"Dog"},{id:"fox",face:"🦊",zh:"狐狸",en:"Fox"},{id:"pig",face:"🐷",zh:"小豬",en:"Pig"}];
+var CARS=[{id:"kart",art:"🏎️",zh:"賽車",en:"Kart",speed:1.06},{id:"car",art:"🚗",zh:"汽車",en:"Car",speed:1.0},{id:"truck",art:"🛻",zh:"貨車",en:"Truck",speed:0.96},{id:"bus",art:"🚌",zh:"巴士",en:"Bus",speed:0.93}];
+var DIFF={easy:{level:1,opts:3,ai:0.82},normal:{level:2,opts:4,ai:0.95},hard:{level:3,opts:4,ai:1.05}};
+var $=function(id){return document.getElementById(id)};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active")});$(id).classList.add("active")}
+function speak(text,lang){try{var u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=0.82;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+var AC=null;
+function beep(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=="running")AC.resume();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function cheer(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.25)},i*110)})}
+
+var G=null;
+function newGame(){
+ return {mode:"single",diff:"easy",animal:ANIMALS[0],car:CARS[0],fuel:0,bananas:0,invincibleUntil:0,
+ lane:1,dist:0,raceLeft:180,obstacleAt:20,paused:false,finished:false,
+ players:[],isHost:false,peer:null,conns:{},myId:"me",roomCode:"",quizDone:{},timers:[]};
+}
+G=newGame();
+function later(fn,ms){var t=setTimeout(fn,ms);G.timers.push(t);return t}
+function every(fn,ms){var t=setInterval(fn,ms);G.timers.push(t);return t}
+function clearTimers(){G.timers.forEach(function(t){clearTimeout(t);clearInterval(t)});G.timers=[]}
+function pool(){return WORDS[String(DIFF[G.diff].level)]}
+function makeQuestion(){
+ var p=pool(),target=pick(p),opts=[target];
+ var others=shuffle(p.filter(function(w){return w.zh!==target.zh}));
+ while(opts.length<DIFF[G.diff].opts)opts.push(others.pop());
+ return {target:target,opts:shuffle(opts)};
+}
+/* ---------- HOME ---------- */
+$("mode-single").onclick=function(){G.mode="single";$("mode-single").classList.add("sel");$("mode-multi").classList.remove("sel");beep(700,.08)};
+$("mode-multi").onclick=function(){G.mode="multi";$("mode-multi").classList.add("sel");$("mode-single").classList.remove("sel");beep(700,.08)};
+document.querySelectorAll("[data-diff]").forEach(function(b){b.onclick=function(){
+ G.diff=b.dataset.diff;
+ document.querySelectorAll("[data-diff]").forEach(function(x){x.classList.toggle("sel",x===b)});beep(700,.08);
+}});
+$("btn-start").onclick=function(){
+ beep(880,.12);
+ if(G.mode==="multi"){show("scr-lobby")}else{startSelect()}
+};
+$("btn-lobby-back").onclick=function(){resetAll();show("scr-home")};
+$("btn-again").onclick=function(){resetAll();show("scr-home")};
+function resetAll(){
+ clearTimers();hideOverlay();
+ if(G.peer){try{G.peer.destroy()}catch(e){}}
+ var mode=G.mode,diff=G.diff;G=newGame();G.mode=mode;G.diff=diff;
+ $("lobby-choice").style.display="";$("lobby-wait").style.display="none";$("lobby-timer").style.display="none";
+ $("join-code").value="";
+}
+
+/* ---------- MULTIPLAYER (PeerJS point-to-point, beta) ---------- */
+function peerIdFor(code){return "animal-chi-race-"+code.toLowerCase()}
+function makeCode(){var c="ABCDEFGHJKMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<6;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function netSend(to,msg){
+ if(G.isHost){var c=G.conns[to];if(c&&c.open)c.send(msg)}
+ else{var h=G.conns["host"];if(h&&h.open)h.send(msg)}
+}
+function netBroadcast(msg){Object.keys(G.conns).forEach(function(k){var c=G.conns[k];if(c&&c.open)c.send(msg)})}
+function lobbyPlayers(){
+ var list=[{id:G.myId,name:G.isHost?"你（房主）":"你"}];
+ Object.keys(G.conns).forEach(function(k){if(k!=="host")list.push({id:k,name:"玩家 "+k.slice(-4)})});
+ if(!G.isHost&&G.conns["host"])list.push({id:"host",name:"房主"});
+ return list;
+}
+function renderLobby(){
+ $("player-list").innerHTML=lobbyPlayers().map(function(p){return "<li>🏁 "+p.name+"</li>"}).join("");
+}
+$("btn-create").onclick=function(){
+ if(typeof Peer==="undefined"){$("lobby-note").textContent="連線元件載入失敗，請檢查網路後重試，或先玩單人模式。";return}
+ G.isHost=true;G.roomCode=makeCode();G.myId="host";
+ $("lobby-choice").style.display="none";$("lobby-wait").style.display="";$("lobby-timer").style.display="";
+ $("room-code").textContent=G.roomCode;$("lobby-status").textContent="把房間碼告訴朋友，等待加入…";
+ renderLobby();
+ G.peer=new Peer(peerIdFor(G.roomCode));
+ G.peer.on("connection",function(conn){
+   G.conns[conn.peer]=conn;
+   conn.on("open",function(){conn.send({t:"welcome",diff:G.diff});renderLobby();beep(990,.15);
+     $("lobby-status").textContent="已有玩家加入！30秒到自動開始。";});
+   conn.on("data",function(m){onNet(conn.peer,m)});
+   conn.on("close",function(){delete G.conns[conn.peer];renderLobby()});
+ });
+ G.peer.on("error",function(e){$("lobby-status").textContent="連線錯誤："+e.type+"，請返回重試。"});
+ var left=30;$("lobby-timer").textContent=left;
+ var iv=every(function(){
+   left--;$("lobby-timer").textContent=Math.max(0,left);
+   $("lobby-timer").classList.toggle("urgent",left<=5);
+   netBroadcast({t:"lobbyTick",left:left});
+   if(left<=0){clearInterval(iv);
+     if(Object.keys(G.conns).length>=1){netBroadcast({t:"startSelect",diff:G.diff});startSelect()}
+     else{$("lobby-status").textContent="30秒內沒有玩家加入。可以返回重建房間，或改玩單人模式（AI對手）。";
+       $("lobby-timer").style.display="none"}
+   }
+ },1000);
+};
+$("btn-join").onclick=function(){
+ if(typeof Peer==="undefined"){$("lobby-note").textContent="連線元件載入失敗，請檢查網路後重試。";return}
+ var code=$("join-code").value.trim().toUpperCase();
+ if(code.length<6){$("lobby-note").textContent="請輸入6碼房間碼。";return}
+ G.isHost=false;G.roomCode=code;
+ $("lobby-choice").style.display="none";$("lobby-wait").style.display="";$("lobby-timer").style.display="";
+ $("room-code").textContent=code;$("lobby-status").textContent="連線中…";
+ G.peer=new Peer();
+ G.peer.on("open",function(id){
+   G.myId=id;
+   var conn=G.peer.connect(peerIdFor(code),{reliable:true});
+   G.conns["host"]=conn;
+   conn.on("open",function(){$("lobby-status").textContent="已加入！等待房主開始…";renderLobby()});
+   conn.on("data",function(m){onNet("host",m)});
+   conn.on("error",function(){$("lobby-status").textContent="加入失敗，請確認房間碼。"});
+ });
+ G.peer.on("error",function(e){$("lobby-status").textContent="連線錯誤："+e.type});
+};
+function onNet(from,m){
+ if(!m||!m.t)return;
+ if(m.t==="welcome"){G.diff=m.diff;renderLobby()}
+ else if(m.t==="lobbyTick"){$("lobby-timer").textContent=Math.max(0,m.left);$("lobby-timer").classList.toggle("urgent",m.left<=5)}
+ else if(m.t==="startSelect"){G.diff=m.diff;startSelect()}
+ else if(m.t==="choice"){upsertRemote(from,m)}
+ else if(m.t==="quizDone"){
+   if(G.isHost){G.quizDone[from]=m.fuel;maybeStartRace()}
+ }
+ else if(m.t==="raceStart"){beginRace()}
+ else if(m.t==="progress"){
+   upsertRemote(from,m);
+   if(G.isHost){Object.keys(G.conns).forEach(function(k){if(k!==from&&G.conns[k].open)G.conns[k].send({t:"progress",id:from,dist:m.dist,animal:m.animal,car:m.car,name:m.name})})}
+ }
+ else if(m.t==="banana"){
+   if(m.target===G.myId||(!G.isHost&&m.target==="guest-me")){hitByBanana()}
+   else if(G.isHost&&G.conns[m.target]){G.conns[m.target].send(m)}
+ }
+}
+function upsertRemote(id,m){
+ var p=G.players.filter(function(x){return x.id===id})[0];
+ if(!p){p={id:id,ai:false,dist:0,lane:Math.floor(Math.random()*3),fuel:60};G.players.push(p)}
+ if(m.animal)p.animal=ANIMALS.filter(function(a){return a.id===m.animal})[0]||ANIMALS[0];
+ if(m.car)p.car=CARS.filter(function(c){return c.id===m.car})[0]||CARS[0];
+ if(typeof m.dist==="number")p.dist=m.dist;
+ if(m.name)p.name=m.name;
+}
+
+/* ---------- SELECT (5s) ---------- */
+function startSelect(){
+ clearTimers();show("scr-select");
+ var ag=$("animal-grid"),cg=$("car-grid");ag.innerHTML="";cg.innerHTML="";
+ ANIMALS.forEach(function(a){
+   var b=document.createElement("button");b.className="pick"+(a===G.animal?" sel":"");
+   b.innerHTML='<span class="face">'+a.face+'</span><span class="nm">'+a.zh+' '+a.en+'</span>';
+   b.onclick=function(){G.animal=a;ag.querySelectorAll(".pick").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");beep(800,.08);speak(a.en,"en-US")};
+   ag.appendChild(b);
+ });
+ CARS.forEach(function(c){
+   var b=document.createElement("button");b.className="pick"+(c===G.car?" sel":"");
+   b.innerHTML='<span class="carart">'+c.art+'</span><span class="nm">'+c.zh+'</span>';
+   b.onclick=function(){G.car=c;cg.querySelectorAll(".pick").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");beep(800,.08)};
+   cg.appendChild(b);
+ });
+ var left=5;$("select-timer").textContent=left;$("select-timer").classList.remove("urgent");
+ speak("Choose your animal and car!","en-US");
+ var iv=every(function(){
+   left--;$("select-timer").textContent=Math.max(0,left);
+   $("select-timer").classList.toggle("urgent",left<=2);
+   if(left>0)beep(600,.07);
+   if(left<=0){clearInterval(iv);cheer();
+     netSend(G.isHost?null:"host",{t:"choice",animal:G.animal.id,car:G.car.id,name:"玩家"});
+     if(G.isHost)netBroadcast({t:"choice",animal:G.animal.id,car:G.car.id,name:"房主"});
+     startFuelQuiz();
+   }
+ },1000);
+}
+
+/* ---------- QUIZ ENGINE ---------- */
+var quizState=null;
+function renderQuestion(container,q,onAnswer){
+ var pic=container.querySelector(".q-pic"),en=container.querySelector(".q-en"),
+     hint=container.querySelector(".q-hint"),opts=container.querySelector(".q-opts"),
+     fb=container.querySelector(".q-feedback");
+ pic.textContent=(q.target.pic&&q.target.pic!=="⭐")?q.target.pic:"❓";
+ en.textContent="Which one is “"+q.target.en+"”?";
+ hint.textContent="";fb.textContent="";
+ opts.innerHTML="";
+ q.opts.forEach(function(w){
+   var b=document.createElement("button");b.className="opt";b.textContent=w.zh;
+   b.onclick=function(){
+     if(quizState&&quizState.locked)return;
+     if(quizState)quizState.locked=true;
+     if(w.zh===q.target.zh){b.classList.add("right");fb.textContent="🎉 答對了！"+q.target.zh+" ("+q.target.py+")";beep(1046,.18);speak(q.target.zh,"zh-TW");onAnswer(true)}
+     else{b.classList.add("wrong");
+       opts.querySelectorAll(".opt").forEach(function(x){if(x.textContent===q.target.zh)x.classList.add("right")});
+       fb.textContent="正確答案是「"+q.target.zh+"」("+q.target.py+")";beep(220,.25);speak(q.target.zh,"zh-TW");onAnswer(false)}
+   };
+   opts.appendChild(b);
+ });
+ speak("Which one is "+q.target.en+"?","en-US");
+ return {showHint:function(){hint.textContent="拼音 Pinyin: "+q.target.py}};
+}
+/* fuel quiz screen uses fixed ids; adapt via wrapper object */
+function fuelQuizQuestion(){
+ var q=makeQuestion();quizState={locked:false};
+ $("q-pic").textContent=(q.target.pic&&q.target.pic!=="⭐")?q.target.pic:"❓";
+ $("q-en").textContent="Which one is “"+q.target.en+"”?";
+ $("q-hint").textContent="";$("q-feedback").textContent="";
+ var opts=$("q-opts");opts.innerHTML="";
+ q.opts.forEach(function(w){
+   var b=document.createElement("button");b.className="opt";b.textContent=w.zh;
+   b.onclick=function(){
+     if(quizState.locked)return;quizState.locked=true;
+     if(w.zh===q.target.zh){b.classList.add("right");G.fuel+=3;updateFuelUI();
+       $("q-feedback").textContent="🎉 +3秒油料！"+q.target.zh+" ("+q.target.py+")";beep(1046,.15);speak(q.target.zh,"zh-TW")}
+     else{b.classList.add("wrong");
+       opts.querySelectorAll(".opt").forEach(function(x){if(x.textContent===q.target.zh)x.classList.add("right")});
+       $("q-feedback").textContent="答案是「"+q.target.zh+"」("+q.target.py+")";beep(220,.2);speak(q.target.zh,"zh-TW")}
+     later(fuelQuizQuestion,900);
+   };
+   opts.appendChild(b);
+ });
+ $("btn-hint").onclick=function(){$("q-hint").textContent="拼音 Pinyin: "+q.target.py;beep(700,.08)};
+ speak("Which one is "+q.target.en+"?","en-US");
+}
+function updateFuelUI(){
+ $("fuel-label").textContent="⛽ 油料 Fuel: "+G.fuel+" 秒";
+ $("fuel-fill").style.width=Math.min(100,G.fuel/90*100)+"%";
+}
+function startFuelQuiz(){
+ show("scr-quiz");G.fuel=0;updateFuelUI();
+ $("quiz-title").innerHTML='集油料！<span class="en">Answer for Fuel! (+3s each)</span>';
+ fuelQuizQuestion();
+ var left=30;$("quiz-timer").textContent=left;$("quiz-timer").classList.remove("urgent");
+ var iv=every(function(){
+   left--;$("quiz-timer").textContent=Math.max(0,left);
+   $("quiz-timer").classList.toggle("urgent",left<=5);
+   if(left<=0){clearInterval(iv);quizState={locked:true};
+     $("q-feedback").textContent="⛽ 共集到 "+G.fuel+" 秒油料！";
+     cheer();
+     if(G.mode==="multi"&&!G.isHost){netSend("host",{t:"quizDone",fuel:G.fuel});$("q-feedback").textContent+=" 等待其他玩家…";
+       later(function(){if(!G.finished&&$("scr-quiz").classList.contains("active"))beginRace()},8000);}
+     else if(G.mode==="multi"&&G.isHost){G.quizDone[G.myId]=G.fuel;
+       later(function(){netBroadcast({t:"raceStart"});beginRace()},6000);
+       maybeStartRace();}
+     else later(beginRace,900);
+   }
+ },1000);
+}
+function maybeStartRace(){
+ var need=Object.keys(G.conns).length+1;
+ if(Object.keys(G.quizDone).length>=need){netBroadcast({t:"raceStart"});beginRace()}
+}
+
+/* ---------- RACE ---------- */
+function setupPlayers(){
+ var prevRemotes=G.players.filter(function(p){return !p.me&&!p.ai});
+ G.players=[{id:G.myId,me:true,ai:false,animal:G.animal,car:G.car,dist:0,lane:G.lane,name:"你"}].concat(prevRemotes);
+ if(G.mode==="single"){
+   var others=shuffle(ANIMALS.filter(function(a){return a!==G.animal})).slice(0,3);
+   others.forEach(function(a,i){G.players.push({id:"ai"+i,ai:true,animal:a,car:pick(CARS),dist:0,lane:i%3,
+     fuel:45+Math.random()*40,pace:0.9+Math.random()*0.25,name:a.zh})});
+ }else{
+   /* remote players already in G.players via choice messages: merge */
+   var remotes=prevRemotes;
+   /* fill to 4 with AI so the track is lively */
+   var aiCount=Math.max(0,3-remotes.length);
+   var others2=shuffle(ANIMALS.filter(function(a){return a!==G.animal})).slice(0,aiCount);
+   others2.forEach(function(a,i){G.players.push({id:"ai"+i,ai:true,animal:a,car:pick(CARS),dist:0,lane:i%3,
+     fuel:45+Math.random()*40,pace:0.9+Math.random()*0.25,name:a.zh+"(AI)"})});
+   G.players.forEach(function(p){p.dist=0;if(!p.animal)p.animal=pick(ANIMALS);if(!p.car)p.car=pick(CARS);if(!p.name)p.name="玩家"});
+ }
+}
+function beginRace(){
+ if($("scr-race").classList.contains("active"))return;
+ clearTimers();hideOverlay();setupPlayers();
+ G.dist=0;G.raceLeft=180;G.obstacleAt=20;G.paused=false;G.finished=false;G.lane=1;
+ show("scr-race");$("road").classList.add("moving");
+ $("race-msg").textContent="🏁 出發！Go! Go! Go!";speak("Go!","en-US");cheer();
+ renderKarts();updateHUD();
+ var last=Date.now();
+ every(function(){
+   var now=Date.now(),dt=(now-last)/1000;last=now;
+   if(G.finished)return;
+   G.raceLeft-=dt;
+   if(G.raceLeft<=0){G.raceLeft=0;finishRace();return}
+   var raceElapsed=180-G.raceLeft;
+   if(!G.paused){
+     if(G.fuel>0){G.fuel=Math.max(0,G.fuel-dt);G.dist+=dt*10*G.car.speed;
+       if(G.fuel<=0){refuelQuiz()}}
+     G.players[0].dist=G.dist;G.players[0].lane=G.lane;
+   }
+   G.players.forEach(function(p){
+     if(p.ai){if(p.fuel>0&&!p.stopped){p.fuel-=dt;p.dist+=dt*10*p.car.speed*DIFF[G.diff].ai*p.pace}
+       if(p.fuel<=0&&!p.refueling){p.refueling=true;later(function(){p.fuel=20+Math.random()*25;p.refueling=false},4000+Math.random()*4000)}}
+   });
+   if(raceElapsed>=G.obstacleAt&&!G.paused){G.obstacleAt+=20;obstacleEvent()}
+   renderKarts();updateHUD();
+ },200);
+ every(function(){
+   if(G.mode==="multi"&&!G.finished){
+     var m={t:"progress",id:G.myId,dist:Math.round(G.dist),animal:G.animal.id,car:G.car.id,name:G.isHost?"房主":"玩家"};
+     if(G.isHost)netBroadcast(m);else netSend("host",m);
+   }
+ },600);
+}
+function rankOf(){
+ var sorted=G.players.slice().sort(function(a,b){return b.dist-a.dist});
+ return sorted.indexOf(G.players[0])+1;
+}
+function updateHUD(){
+ var t=Math.max(0,Math.ceil(G.raceLeft));
+ $("hud-time").textContent=Math.floor(t/60)+":"+("0"+(t%60)).slice(-2);
+ $("hud-fuel").textContent=Math.ceil(G.fuel)+"s";
+ $("hud-rank").textContent=rankOf()+" / "+G.players.length;
+ $("hud-item").textContent=(G.bananas>0?"🍌×"+G.bananas:"-")+(Date.now()<G.invincibleUntil?" ⭐":"");
+ $("ctl-banana").disabled=G.bananas<=0||G.paused;
+}
+function renderKarts(){
+ var box=$("karts");box.innerHTML="";
+ var maxD=Math.max.apply(null,G.players.map(function(p){return p.dist}).concat([1]));
+ G.players.forEach(function(p){
+   var d=document.createElement("div");
+   d.className="kart"+(p.me?" me":"")+(p.crashed?" crashed":"")+((p.me&&Date.now()<G.invincibleUntil)?" invincible":"");
+   var laneX=[26,50,74][p.lane||1];
+   var rel=p.me?8:8+((p.dist-G.dist)/60)*70;
+   rel=Math.max(2,Math.min(78,rel));
+   d.style.left=laneX+"%";d.style.bottom=rel+"%";
+   d.innerHTML='<div class="head">'+p.animal.face+'</div><div class="body">'+p.car.art+'</div><span class="tag">'+p.name+'</span>';
+   box.appendChild(d);
+ });
+}
+$("ctl-left").onclick=function(){if(G.lane>0)G.lane--;beep(500,.06);renderKarts()};
+$("ctl-right").onclick=function(){if(G.lane<2)G.lane++;beep(500,.06);renderKarts()};
+$("ctl-banana").onclick=function(){
+ if(G.bananas<=0)return;G.bananas--;
+ var ahead=G.players.filter(function(p){return !p.me}).sort(function(a,b){return Math.abs(a.dist-G.dist)-Math.abs(b.dist-G.dist)})[0];
+ $("race-msg").textContent="🍌 香蕉皮丟向 "+(ahead?ahead.name:"對手")+"！";beep(900,.12);
+ if(ahead&&ahead.ai){
+   if(Math.random()<0.75){ahead.stopped=true;$("race-msg").textContent="🍌 "+ahead.name+" 踩到香蕉皮，停下來答題！";
+     later(function(){ahead.stopped=false},3500)}
+   else $("race-msg").textContent="🍌 "+ahead.name+" 躲開了！";
+ }else if(ahead){
+   var m={t:"banana",target:ahead.id};
+   if(G.isHost)netSend(ahead.id,m);else netSend("host",m);
+ }
+ updateHUD();
+};
+function hitByBanana(){
+ if(Date.now()<G.invincibleUntil){$("race-msg").textContent="⭐ 無敵模式！香蕉皮沒有效果！";return}
+ if(G.paused)return;
+ $("race-msg").textContent="🍌 踩到香蕉皮！答題時間！";
+ obstacleQuiz(false);
+}
+
+/* ---------- OBSTACLE / ROULETTE ---------- */
+function showOverlay(html){$("sheet").innerHTML=html;$("overlay").classList.add("on")}
+function hideOverlay(){$("overlay").classList.remove("on")}
+function obstacleEvent(){
+ G.paused=true;$("road").classList.remove("moving");
+ $("gate").style.top="38%";beep(300,.2);
+ later(function(){
+   $("gate").style.top="-60px";
+   var outcomes=["quiz","banana","star"];
+   var result=pick(outcomes);
+   var finalDeg={quiz:720,banana:480,star:600}[result]+Math.floor(Math.random()*60)-30;
+   showOverlay('<h2>🚧 撞到障礙物！<br>轉盤決定命運…</h2><div class="pointer">▼</div>'+
+     '<div id="wheel"><span class="seg" style="transform:translate(-50%,-50%) rotate(0deg) translateY(-62px)">中</span>'+
+     '<span class="seg" style="transform:translate(-50%,-50%) rotate(120deg) translateY(-62px)">⭐</span>'+
+     '<span class="seg" style="transform:translate(-50%,-50%) rotate(240deg) translateY(-62px)">🍌</span></div>'+
+     '<div class="feedback" id="wheel-msg">轉轉轉…</div>');
+   requestAnimationFrame(function(){requestAnimationFrame(function(){$("wheel").style.transform="rotate("+finalDeg+"deg)"})});
+   var ticks=0;var tiv=every(function(){beep(600+ticks*30,.05);ticks++;if(ticks>16)clearInterval(tiv)},140);
+   later(function(){
+     if(result==="quiz"){$("wheel-msg").textContent="「中」中文字考題！";later(function(){obstacleQuiz(true)},700)}
+     else if(result==="banana"){G.bananas++;$("wheel-msg").textContent="🍌 得到香蕉皮！可以在駕駛時丟向對手！";cheer();
+       later(resumeDriving,1300)}
+     else{G.invincibleUntil=Date.now()+10000;$("wheel-msg").textContent="⭐ 五角星！無敵10秒，香蕉皮無法傷害！";cheer();
+       later(resumeDriving,1300)}
+     updateHUD();
+   },2600);
+ },850);
+}
+function resumeDriving(){
+ hideOverlay();G.paused=false;$("road").classList.add("moving");
+ $("race-msg").textContent="繼續駕駛！";updateHUD();
+}
+function obstacleQuiz(fromWheel){
+ G.paused=true;$("road").classList.remove("moving");
+ var q=makeQuestion();quizState={locked:false};
+ showOverlay('<h2>「中」中文字考題</h2>'+
+  '<div class="prompt"><div class="pic q-pic"></div><div class="en q-en"></div><div class="hint q-hint"></div></div>'+
+  '<div class="opts q-opts"></div><div class="feedback q-feedback"></div>'+
+  '<p class="note">答對 +6秒油料；答錯翻車2秒！</p>');
+ var ctl=renderQuestion($("sheet"),q,function(correct){
+   later(function(){
+     if(correct){G.fuel+=6;cheer();$("race-msg").textContent="✅ 答對！+6秒油料！";resumeDriving()}
+     else{hideOverlay();crashCar()}
+     updateHUD();
+   },900);
+ });
+}
+function crashCar(){
+ var me=G.players[0];me.crashed=true;renderKarts();
+ $("race-msg").textContent="💥 翻車了！2秒後恢復…";beep(180,.4);
+ later(function(){me.crashed=false;renderKarts();resumeDriving()},2000);
+}
+function refuelQuiz(){
+ if(G.paused)return;G.paused=true;$("road").classList.remove("moving");
+ $("race-msg").textContent="⛽ 沒油了！15秒答題補油！";speak("Out of fuel! Answer questions!","en-US");
+ var gained=0,left=15;
+ showOverlay('<h2>⛽ 沒油了！補油答題</h2><div class="timer" id="refuel-timer">15</div>'+
+  '<div class="fuellabel" id="refuel-gained">已補油料：0 秒（每題+3秒）</div>'+
+  '<div class="prompt"><div class="pic q-pic"></div><div class="en q-en"></div><div class="hint q-hint"></div></div>'+
+  '<div class="opts q-opts"></div><div class="feedback q-feedback"></div>');
+ function nextQ(){
+   if(left<=0)return;
+   var q=makeQuestion();quizState={locked:false};
+   renderQuestion($("sheet"),q,function(correct){
+     if(correct){gained+=3;var el=$("refuel-gained");if(el)el.textContent="已補油料："+gained+" 秒（每題+3秒）"}
+     later(nextQ,600);
+   });
+ }
+ nextQ();
+ var iv=every(function(){
+   left--;var el=$("refuel-timer");if(el){el.textContent=Math.max(0,left);el.classList.toggle("urgent",left<=5)}
+   if(left<=0){clearInterval(iv);G.fuel+=Math.max(gained,3);cheer();
+     $("race-msg").textContent="⛽ 補了 "+Math.max(gained,3)+" 秒油料，繼續出發！";
+     resumeDriving()}
+ },1000);
+}
+function finishRace(){
+ G.finished=true;clearTimers();hideOverlay();
+ var sorted=G.players.slice().sort(function(a,b){return b.dist-a.dist});
+ $("rank-list").innerHTML=sorted.map(function(p,i){
+   return '<div class="'+(p.me?"me":"")+'"><span>'+["🥇","🥈","🥉","4️⃣"][i]+" "+p.animal.face+" "+p.name+'</span><span>'+Math.round(p.dist)+' m</span></div>';
+ }).join("");
+ var r=rankOf();
+ $("finish-msg").textContent=r===1?"🏆 冠軍！太厲害了！":("你得到第 "+r+" 名！再接再厲！");
+ speak(r===1?"You are the champion!":"Great race!","en-US");cheer();
+ show("scr-finish");
+}
+
+</script>
+</body>
+</html>
