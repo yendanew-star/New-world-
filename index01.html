@@ -1343,6 +1343,59 @@ button{min-height:40px}
   .cat-zh{font-size:12px}
   .cat-done{font-size:10px}
 }
+
+/* ---------- L3 timed challenge: countdown bar + answer reveal ----------
+   The bar is a normal in-flow row between the progress stars and the
+   question bubble, so it can never cover the question or the options;
+   the options region (the flexible part of the game screen) absorbs
+   its height on short screens. Hidden entirely on L1 / L2. */
+.timer-bar{display:none;flex:0 0 auto;align-self:center;width:100%;max-width:560px;
+  align-items:center;gap:10px;margin:0 0 8px;padding:5px 12px;
+  background:var(--card);border:3px solid var(--card-edge);border-radius:999px;
+  box-shadow:var(--shadow)}
+.timer-bar.show{display:flex}
+.timer-clock{flex:0 0 auto;display:grid;place-items:center;color:var(--ink-soft)}
+.timer-clock svg{width:21px;height:21px;display:block}
+.timer-label{flex:0 0 auto;min-width:72px;font-size:14.5px;font-weight:800;
+  line-height:1.2;color:var(--ink-soft);white-space:nowrap}
+.timer-num{flex:0 0 auto;min-width:1.6em;text-align:center;
+  font-size:clamp(20px,calc(3.4*var(--u)),28px);font-weight:800;line-height:1;
+  font-variant-numeric:tabular-nums;transition:color .2s}
+.timer-track{flex:1 1 auto;min-width:0;height:12px;border-radius:999px;
+  background:var(--sky2);overflow:hidden}
+@media (prefers-color-scheme: dark){.timer-track{background:#1d3a6e}}
+.timer-fill{display:block;height:100%;width:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--good),#7ed492);
+  transition:width .1s linear}
+.timer-bar.waiting .timer-fill{opacity:.45}
+.timer-bar.urgent{border-color:#e53935}
+.timer-bar.urgent .timer-clock,.timer-bar.urgent .timer-label{color:#e53935}
+.timer-bar.urgent .timer-num{color:#e53935;transform:scale(1.22)}
+.timer-bar.urgent .timer-fill{background:linear-gradient(90deg,#e53935,#ff7a59)}
+.timer-bar.pulse .timer-num{animation:timerPulse .45s ease}
+@keyframes timerPulse{0%{transform:scale(1.55)}100%{transform:scale(1.22)}}
+.timer-bar.stopped .timer-fill{background:#b9c8ea}
+/* reveal: correct answer glows, the wrong pick is greyed with a cross,
+   the rest dim; options are disabled so answering has stopped */
+.opt:disabled{opacity:1;color:inherit;cursor:default}
+.opt.answer-correct{border-color:var(--good);border-bottom-color:var(--good);
+  background:#e7fbef;transform:scale(1.04);z-index:1;
+  animation:answerGlow .9s ease-in-out infinite}
+@media (prefers-color-scheme: dark){.opt.answer-correct{background:#1d4a38}}
+@keyframes answerGlow{0%,100%{box-shadow:0 0 0 0 rgba(47,191,113,0),var(--shadow)}
+  50%{box-shadow:0 0 0 9px rgba(47,191,113,.38),var(--shadow)}}
+.opt.answer-wrong{opacity:.45;filter:grayscale(.6);border-color:#e53935;
+  border-bottom-color:#e53935}
+.opt.answer-wrong::after{content:"\2715";position:absolute;top:5px;right:11px;
+  color:#e53935;font-size:26px;font-weight:900;line-height:1}
+.opt.answer-dim{opacity:.38}
+.feedback-line.reveal{color:var(--accent-dark)}
+@media (prefers-color-scheme: dark){.feedback-line.reveal{color:var(--accent)}}
+@media (prefers-reduced-motion: reduce){
+  .opt.answer-correct,.timer-bar.pulse .timer-num{animation:none}
+  .opt.answer-correct{transform:none}
+  .timer-fill{transition:none}
+}
 </style>
 </head>
 <body>
@@ -1439,6 +1492,12 @@ button{min-height:40px}
       <span class="game-title" id="gameTitle"></span>
     </div>
     <div class="progress-stars" id="progressStars" aria-label="Progress"></div>
+    <div class="timer-bar" id="timerBar" role="timer" aria-label="10 seconds to answer">
+      <span class="timer-clock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.8 2M9.5 2.5h5"/></svg></span>
+      <span class="timer-label" id="timerLabel">Time</span>
+      <span class="timer-num" id="timerNum">10</span>
+      <span class="timer-track" aria-hidden="true"><span class="timer-fill" id="timerFill"></span></span>
+    </div>
 
     <div class="prompt-row">
       <div class="prompt-mascot" id="promptMascot" aria-hidden="true"></div>
@@ -1531,7 +1590,7 @@ button{min-height:40px}
 <div class="panel-backdrop" id="panelBackdrop">
   <div class="panel" role="dialog" aria-label="For parents">
     <h2>For Parents<span class="zh">給爸媽</span></h2>
-    <p class="panel-sub">Use the L1 / L2 / L3 buttons at the top to switch levels: L1 has 6 pages of 10 words (60 words), L2 has 8 pages of 15 words (120 new words), and L3 has 10 pages of 20 words (200 new words) — 380 words in all. Every level teaches completely different words, so finishing L1, then L2, then L3 covers the common words young children learn first. The only word that returns is 十 (ten), which comes back in L3 Numbers as the start of place value: 十, 百, 千, 萬, 億, 兆. Each adventure starts with a short English story that introduces every word and picture before the game begins. In the game the question never shows the Chinese character, and pinyin under the choices stays hidden until the sound hint.</p>
+    <p class="panel-sub">Use the L1 / L2 / L3 buttons at the top to switch levels: L1 has 6 pages of 10 words (60 words), L2 has 8 pages of 15 words (120 new words), and L3 has 10 pages of 20 words (200 new words) — 380 words in all. Every level teaches completely different words, so finishing L1, then L2, then L3 covers the common words young children learn first. The only word that returns is 十 (ten), which comes back in L3 Numbers as the start of place value: 十, 百, 千, 萬, 億, 兆. Each adventure starts with a short English story that introduces every word and picture before the game begins. In the game the question never shows the Chinese character, and pinyin under the choices stays hidden until the sound hint. L3 adds a timer: each question allows 10 seconds after the spoken prompt, with ticking sounds and an urgent warning in the last 3 seconds. A wrong answer or a timeout reveals the correct word, earns no star for that question, and moves on to the next one.</p>
 
     <div class="setting-row">
       <div><div class="s-label">Sound &amp; voice</div><div class="s-desc">English guidance, Mandarin words, cheers</div></div>
@@ -2168,6 +2227,10 @@ var state = {
   level:1,
   cat:null, catIndex:0, round:0, target:null, hintLevel:0, wrongs:0,
   locked:false, idleTimer:null, idleSpoken:false,
+  score:0, results:[], roundSeq:0,
+  timerActive:false, timerInterval:null, timerDeadline:0, timerRemainingMs:10000,
+  timerLastWhole:10,
+  timerFallback:null, revealTimer:null, revealSpeechTimer:null,
   earned:{}, totalStars:0, completed:{},
   storyIndex:0, storyPlaying:false, storyTimer:null, storyToken:0, awaitingStart:false
 };
@@ -2891,6 +2954,64 @@ function tone(freq, t0, dur, type, vol){
 }
 function sfxPop(){ tone(620,0,.12,"sine",.14); tone(930,.05,.14,"sine",.12); }
 function sfxWrong(){ tone(320,0,.18,"triangle",.10); tone(262,.14,.22,"triangle",.10); }
+/* L3 countdown: a short clock tick each second, denser higher beeps in
+   the last 3 seconds, and a soft collective crowd sigh ("ahh...") that
+   glides down when time runs out or the answer is wrong. All respect
+   the sound setting through ensureAudio(). */
+function sfxTick(){
+  var ctx = ensureAudio(); if(!ctx) return;
+  var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "square";
+  o.frequency.setValueAtTime(1750, t);
+  o.frequency.exponentialRampToValueAtTime(1150, t + .035);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.045, t + .006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + .045);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t); o.stop(t + .06);
+}
+function sfxUrgent(){
+  tone(1568, 0, .09, "sine", .10);
+  tone(1568, .17, .09, "sine", .10);
+}
+function sfxCrowdSigh(){
+  var ctx = ensureAudio(); if(!ctx) return;
+  var t0 = ctx.currentTime;
+  var master = ctx.createGain(); master.gain.value = .9;
+  var lp = ctx.createBiquadFilter(); lp.type = "lowpass";
+  lp.frequency.value = 1250; lp.Q.value = .4;
+  master.connect(lp); lp.connect(ctx.destination);
+  /* five soft voices gliding down together, slightly staggered */
+  [330, 392, 440, 494, 587].forEach(function(base, i){
+    var start = t0 + i * .045, dur = 1.12;
+    var o = ctx.createOscillator(), g = ctx.createGain(), bp = ctx.createBiquadFilter();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(base * 1.06, start);
+    o.frequency.exponentialRampToValueAtTime(base * .72, start + dur * .82);
+    bp.type = "bandpass"; bp.Q.value = .85;
+    bp.frequency.setValueAtTime(760, start);
+    bp.frequency.exponentialRampToValueAtTime(430, start + dur);
+    g.gain.setValueAtTime(0.0001, start);
+    g.gain.exponentialRampToValueAtTime(0.038, start + .14);
+    g.gain.setValueAtTime(0.038, start + dur * .55);
+    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    o.connect(bp); bp.connect(g); g.connect(master);
+    o.start(start); o.stop(start + dur + .05);
+  });
+  /* a breath of filtered noise under the voices */
+  var dur2 = 1.05, buf = ctx.createBuffer(1, ctx.sampleRate * dur2, ctx.sampleRate);
+  var data = buf.getChannelData(0);
+  for(var i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  var src = ctx.createBufferSource(); src.buffer = buf;
+  var bp2 = ctx.createBiquadFilter(); bp2.type = "bandpass"; bp2.Q.value = .7;
+  bp2.frequency.setValueAtTime(850, t0);
+  bp2.frequency.exponentialRampToValueAtTime(420, t0 + dur2);
+  var g2 = ctx.createGain();
+  g2.gain.setValueAtTime(0.0001, t0);
+  g2.gain.exponentialRampToValueAtTime(0.028, t0 + .16);
+  g2.gain.exponentialRampToValueAtTime(0.0001, t0 + dur2);
+  src.connect(bp2); bp2.connect(g2); g2.connect(master); src.start();
+}
 function sfxChime(){ [523,659,784,1047,1319].forEach(function(f,i){ tone(f, i*.11, .5, "sine", .16); }); }
 function sfxCheer(){
   var ctx = ensureAudio(); if(!ctx) return;
@@ -2983,6 +3104,9 @@ function renderHome(){
   });
   $("homeNote").innerHTML = state.level === 1
     ? 'Start with Page 1 — every adventure begins with a story, and the words grow a little harder each page. <span class="zh">從第一頁開始，慢慢挑戰更難的字！</span>'
+    : state.level === 3
+    ? 'Level 3 has ' + CATS.length + ' pages with ' + CATS[0].words.length
+      + ' brand-new words on each page. In the game you have 10 seconds for every answer — good luck!'
     : 'Level ' + state.level + ' has ' + CATS.length + ' pages with '
       + CATS[0].words.length + ' brand-new words on each page — none repeat from the earlier levels. Pick a page to begin!';
   CATS.forEach(function(cat, i){
@@ -3013,6 +3137,7 @@ function renderHome(){
 }
 function setLevel(level){
   if(!LEVELS[level]) return;
+  cancelRoundTimers(); hideTimerUI();
   cancelStory();
   clearTimeout(state.idleTimer);
   state.awaitingStart = false;
@@ -3026,17 +3151,21 @@ function setLevel(level){
 
 /* ================= game flow ================= */
 function startCategory(index){
+  cancelRoundTimers(); hideTimerUI();
   state.catIndex = index; state.cat = CATS[index];
   startStory();
 }
 function beginGame(){
   cancelStory();
+  cancelRoundTimers();
   state.round = 0; state.target = null; state.awaitingStart = true;
+  state.score = 0; state.results = [];
   state.earned[progressKey(state.cat)] = 0;
   $("gameTitle").innerHTML = state.cat.en + '<span class="zh">'+state.cat.zh+'</span>';
   $("bubbleText").textContent = ""; $("bubbleSub").textContent = "";
   $("bubblePic").innerHTML = ""; $("bubblePic").setAttribute("aria-label","");
   $("options").innerHTML = ""; $("progressStars").innerHTML = "";
+  resetTimerUI();
   showView("gameView");
   speakSeq([{text:"Now let's play!",lang:"en"}]);
   setTimeout(function(){
@@ -3263,7 +3392,7 @@ function renderProgress(justEarned){
   box.className = "progress-stars count-" + state.cat.words.length;
   for(var i=0;i<state.cat.words.length;i++){
     var span = document.createElement("span");
-    span.innerHTML = starSVG(i < state.round || (justEarned && i===state.round));
+    span.innerHTML = starSVG(!!state.results[i]);
     if(justEarned && i===state.round) span.firstChild.classList.add("earned");
     box.appendChild(span);
   }
@@ -3287,7 +3416,179 @@ function promptParts(){
   var t = state.target, parts = askParts(t);
   return [{text:parts[0] + t.en + parts[1],lang:"en"},{text:t.zh,lang:"zh"}];
 }
+/* ================= L3 timed challenge =================
+   Only L3 is timed: 10 seconds per question, starting when the spoken
+   prompt finishes (immediately when sound is off). A tick sounds each
+   second; the last 3 seconds turn red with urgent double beeps. A
+   timeout or a wrong answer stops answering at once, plays the crowd
+   sigh, reveals the correct answer with no star, then moves on after
+   about 3 seconds. L1 / L2 never show or run the timer. Every timer
+   callback carries the round sequence number, so leaving the question
+   (Home, level switch, next round) can never leave a stray timer or
+   sound behind, and the countdown can never start twice. */
+function isTimedLevel(){ return state.level === 3; }
+function updateTimerUI(remainingMs){
+  var whole = Math.max(0, Math.min(10, Math.ceil(remainingMs / 1000)));
+  $("timerNum").textContent = whole;
+  $("timerFill").style.width = Math.max(0, Math.min(100, remainingMs / 100)) + "%";
+  $("timerBar").classList.toggle("urgent",
+    state.timerActive && remainingMs <= 3000 && remainingMs > 0);
+  $("timerBar").setAttribute("aria-label",
+    whole + (whole === 1 ? " second" : " seconds") + " to answer");
+  return whole;
+}
+function resetTimerUI(){
+  var bar = $("timerBar");
+  if(!isTimedLevel()){
+    bar.classList.remove("show","urgent","waiting","stopped","pulse");
+    return;
+  }
+  bar.classList.add("show","waiting");
+  bar.classList.remove("urgent","stopped","pulse");
+  $("timerLabel").textContent = settings.sound ? "Listen" : "Time";
+  updateTimerUI(10000);
+}
+function hideTimerUI(){
+  $("timerBar").classList.remove("show","urgent","waiting","stopped","pulse");
+}
+function stopL3Timer(){
+  if(state.timerInterval) clearInterval(state.timerInterval);
+  state.timerInterval = null; state.timerActive = false;
+  if(state.timerFallback) clearTimeout(state.timerFallback);
+  state.timerFallback = null;
+  $("timerBar").classList.remove("urgent","pulse");
+}
+function cancelRoundTimers(){
+  state.roundSeq++;
+  stopL3Timer();
+  if(state.revealTimer) clearTimeout(state.revealTimer);
+  state.revealTimer = null;
+  if(state.revealSpeechTimer) clearTimeout(state.revealSpeechTimer);
+  state.revealSpeechTimer = null;
+}
+function freezeTimerUI(label, remainingMs){
+  stopL3Timer();
+  if(!isTimedLevel()) return;
+  var bar = $("timerBar");
+  bar.classList.add("show","stopped");
+  bar.classList.remove("waiting","urgent","pulse");
+  $("timerLabel").textContent = label;
+  updateTimerUI(remainingMs);
+}
+function startL3Timer(seq){
+  if(!isTimedLevel() || seq !== state.roundSeq || state.locked || state.timerActive) return;
+  if(!$("gameView").classList.contains("active")) return;
+  if(state.timerFallback) clearTimeout(state.timerFallback);
+  state.timerFallback = null;
+  state.timerActive = true;
+  /* Remaining time is counted down by the interval ticks themselves
+     and cross-checked against a monotonic deadline, so the countdown
+     stays accurate even if the wall clock changes. */
+  state.timerDeadline = performance.now() + 10000;
+  state.timerRemainingMs = 10000;
+  state.timerLastWhole = 10;
+  var bar = $("timerBar");
+  bar.classList.add("show");
+  bar.classList.remove("waiting","stopped","urgent","pulse");
+  $("timerLabel").textContent = "Time";
+  updateTimerUI(10000);
+  sfxTick();
+  state.timerInterval = setInterval(function(){ tickL3Timer(seq); }, 100);
+}
+function tickL3Timer(seq){
+  if(seq !== state.roundSeq || !state.timerActive) return;
+  state.timerRemainingMs -= 100;
+  var remaining = Math.min(state.timerRemainingMs,
+    state.timerDeadline - performance.now());
+  state.timerRemainingMs = remaining;
+  if(remaining <= 0){
+    updateTimerUI(0);
+    revealAnswer(null, "timeout", seq);
+    return;
+  }
+  var whole = updateTimerUI(remaining);
+  if(whole !== state.timerLastWhole){
+    state.timerLastWhole = whole;
+    if(whole <= 3){
+      var bar = $("timerBar");
+      bar.classList.remove("pulse"); void bar.offsetWidth; bar.classList.add("pulse");
+      sfxUrgent();
+    } else {
+      sfxTick();
+    }
+  }
+}
+/* Backstop: if the prompt speech is interrupted (hint, replay, mute)
+   and its finish callback never arrives, the countdown still starts.
+   Interrupting speech also starts it when that speech finishes, and
+   startL3Timer ignores every call after the first. */
+function scheduleTimerFallback(seq){
+  if(state.timerFallback) clearTimeout(state.timerFallback);
+  state.timerFallback = null;
+  if(!isTimedLevel() || !settings.sound) return;
+  var promptLen = promptParts()[0].text.length;
+  var ms = Math.min(8500, 3800 + promptLen * 95 + (settings.slow ? 1200 : 0));
+  state.timerFallback = setTimeout(function(){ startL3Timer(seq); }, ms);
+}
+/* Timeout or wrong answer on L3: answering stops, the crowd sighs,
+   the correct answer is revealed and read aloud, no star is earned,
+   and the next question follows after about 3 seconds. */
+function revealAnswer(chosenBtn, reason, seq){
+  seq = (typeof seq === "number") ? seq : state.roundSeq;
+  if(state.locked || seq !== state.roundSeq) return;
+  state.locked = true;
+  var t = state.target;
+  var remaining = reason === "timeout" ? 0
+    : (state.timerActive ? Math.max(0, state.timerRemainingMs) : 10000);
+  freezeTimerUI(reason === "timeout" ? "Time's up" : "Answer", remaining);
+  clearTimeout(state.idleTimer);
+  var hb = $("hintBtn"); hb.disabled = true; hb.classList.remove("pulse");
+  var opts = $("options").children;
+  for(var i = 0; i < opts.length; i++){
+    var btn = opts[i];
+    btn.disabled = true;
+    btn.classList.remove("hint-glow");
+    if(btn.getAttribute("data-zh") === t.zh){
+      btn.classList.add("answer-correct");
+      btn.setAttribute("aria-label", "Correct answer: " + t.zh + ", " + t.en);
+      var py = btn.querySelector(".opt-pinyin");
+      if(py){ py.textContent = py.getAttribute("data-py"); py.classList.add("revealed"); }
+    } else if(btn === chosenBtn){
+      btn.classList.add("answer-wrong");
+      btn.setAttribute("aria-label", "Your answer was not correct");
+    } else {
+      btn.classList.add("answer-dim");
+    }
+  }
+  $("peek").classList.add("revealed");
+  $("hintText").innerHTML = 'The answer is <span class="zh"><b>' + t.zh + '</b></span> · '
+    + t.py + ' <span class="zh">(' + t.zy + ')</span> — ' + t.en;
+  var fb = $("feedbackLine");
+  fb.textContent = reason === "timeout"
+    ? "Time's up! The glowing word is the answer."
+    : "Oops! The glowing word is the answer.";
+  fb.classList.add("reveal");
+  sfxCrowdSigh();
+  state.revealSpeechTimer = setTimeout(function(){
+    if(seq === state.roundSeq && $("gameView").classList.contains("active")){
+      speakSeq([{text:t.zh,lang:"zh"},{text:t.en,lang:"en"},{text:t.zh,lang:"zh"}]);
+    }
+  }, 600);
+  state.revealTimer = setTimeout(function(){ advanceAfterReveal(seq); }, 3000);
+}
+function advanceAfterReveal(seq){
+  if(seq !== state.roundSeq || !$("gameView").classList.contains("active")) return;
+  state.revealTimer = null;
+  state.round++;
+  nextRound();
+}
 function nextRound(){
+  stopL3Timer();
+  if(state.revealTimer) clearTimeout(state.revealTimer);
+  state.revealTimer = null;
+  if(state.revealSpeechTimer) clearTimeout(state.revealSpeechTimer);
+  state.revealSpeechTimer = null;
+  var seq = ++state.roundSeq;
   if(state.round >= state.cat.words.length){ completeCategory(); return; }
   state.awaitingStart = false;
   state.target = state.cat.words[state.round];
@@ -3302,12 +3603,16 @@ function nextRound(){
   var bp = $("bubblePic");
   bp.innerHTML = pictureHTML(t, t.num ? "small" : "");
   bp.setAttribute("aria-label", "Picture of the " + t.en);
-  $("bubbleSub").textContent = "Listen · tap the right word";
+  $("bubbleSub").textContent = isTimedLevel()
+    ? "Listen · you have 10 seconds!" : "Listen · tap the right word";
   $("feedbackLine").textContent = "";
+  $("feedbackLine").classList.remove("reveal");
   /* hint reset */
   $("peek").classList.remove("revealed");
   $("peekPic").innerHTML = pictureHTML(t, t.num ? "small" : "");
-  $("hintText").textContent = "Need a little help? Tap the hint button!";
+  $("hintText").textContent = isTimedLevel()
+    ? "Need a little help? Tap the hint button — the clock keeps ticking!"
+    : "Need a little help? Tap the hint button!";
   var hb = $("hintBtn"); hb.disabled = false; hb.classList.remove("pulse");
   /* options: distractors from same category, near in difficulty */
   var others = state.cat.words.filter(function(w){ return w!==t; });
@@ -3327,11 +3632,18 @@ function nextRound(){
     btn.addEventListener("click", function(){ choose(btn, w); });
     box.appendChild(btn);
   });
-  speakSeq(promptParts());
+  resetTimerUI();
+  if(isTimedLevel()){
+    scheduleTimerFallback(seq);
+    speakSeq(promptParts(), function(){ startL3Timer(seq); });
+  } else {
+    speakSeq(promptParts());
+  }
   armIdleTimer();
 }
 function armIdleTimer(){
   clearTimeout(state.idleTimer);
+  if(isTimedLevel()) return;
   state.idleTimer = setTimeout(function(){
     if(state.locked || state.hintLevel>=3) return;
     $("hintBtn").classList.add("pulse");
@@ -3347,13 +3659,21 @@ function choose(btn, word){
   if(word === state.target){
     state.locked = true;
     clearTimeout(state.idleTimer);
+    var remaining = state.timerActive
+      ? Math.max(0, state.timerRemainingMs) : 10000;
+    freezeTimerUI("Great!", remaining);
     btn.classList.add("correct-flash");
-    state.earned[progressKey(state.cat)] = state.round + 1;
+    state.score++;
+    state.results[state.round] = true;
+    state.earned[progressKey(state.cat)] = state.score;
     state.totalStars++;
     $("totalStars").textContent = state.totalStars;
     renderProgress(true);
     sfxChime();
     setTimeout(showReward, 650);
+  } else if(isTimedLevel()){
+    /* L3: one chance only — sigh, reveal the answer, no star, move on */
+    revealAnswer(btn, "wrong");
   } else {
     state.wrongs++;
     btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong");
@@ -3376,7 +3696,7 @@ function giveHint(auto){
   if(state.hintLevel === 1){
     $("peek").classList.add("revealed");
     $("hintText").innerHTML = "Hint: " + t.clue;
-    speakSeq([{text:"Hint! "+t.clue,lang:"en"}]);
+    speakSeq([{text:"Hint! "+t.clue,lang:"en"}], function(){ startL3Timer(state.roundSeq); });
   } else if(state.hintLevel === 2){
     if(settings.pinyin){
       var pys = $("options").querySelectorAll(".opt-pinyin");
@@ -3384,7 +3704,7 @@ function giveHint(auto){
     }
     $("hintText").innerHTML = 'Sounds like <span class="pinyin-big">'+t.py+'</span> <span class="zh">('+t.zy+')</span>.'
       + (settings.pinyin ? ' Pinyin is under the words!' : ' Listen!');
-    speakSeq([{text:"Listen carefully.",lang:"en"},{text:t.zh,lang:"zh"},{text:t.zh,lang:"zh"}]);
+    speakSeq([{text:"Listen carefully.",lang:"en"},{text:t.zh,lang:"zh"},{text:t.zh,lang:"zh"}], function(){ startL3Timer(state.roundSeq); });
   } else {
     $("hintText").innerHTML = 'Look — the glowing word is <span class="zh">'+t.zh+'</span>!';
     var opts = $("options").children;
@@ -3392,7 +3712,7 @@ function giveHint(auto){
       if(opts[i].getAttribute("data-zh") === t.zh) opts[i].classList.add("hint-glow");
     }
     hb.disabled = true;
-    speakSeq([{text:"Look at the glowing word. You can tap it!",lang:"en"},{text:t.zh,lang:"zh"}]);
+    speakSeq([{text:"Look at the glowing word. You can tap it!",lang:"en"},{text:t.zh,lang:"zh"}], function(){ startL3Timer(state.roundSeq); });
   }
   if(auto) $("feedbackLine").textContent = "Here's a hint to help you!";
   armIdleTimer();
@@ -3444,11 +3764,16 @@ function hideReward(){
 
 /* ================= complete ================= */
 function completeCategory(){
+  cancelRoundTimers(); hideTimerUI();
   state.completed[progressKey(state.cat)] = true;
   $("completeView").className = "view count-" + state.cat.words.length;
   showView("completeView");
   $("completeTitle").innerHTML = "You finished "+state.cat.en+"! <span class='zh'>太棒了！</span>";
-  $("completeSub").textContent = "You earned "+state.cat.words.length+" stars. Here are your new words:";
+  var earnedCount = state.score;
+  $("completeSub").textContent = (earnedCount >= state.cat.words.length
+    ? "You earned "+earnedCount+" stars."
+    : "You earned "+earnedCount+" of "+state.cat.words.length+" stars.")
+    + " Here are your new words:";
   var grid = $("reviewGrid"); grid.innerHTML = "";
   grid.className = "review-grid count-" + state.cat.words.length;
   state.cat.words.forEach(function(w){
@@ -3475,7 +3800,8 @@ function completeCategory(){
   launchFireworksOnComplete();
   sfxCheer(); sfxChime();
   speakSeq([
-    {text:"Amazing! You finished "+state.cat.en+"! You earned "+state.cat.words.length+" stars!",lang:"en"},
+    {text:"Amazing! You finished "+state.cat.en+"! You earned "+earnedCount
+      +(earnedCount >= state.cat.words.length ? "" : " of "+state.cat.words.length)+" stars!",lang:"en"},
     {text:"太棒了",lang:"zh"}
   ]);
 }
@@ -3511,12 +3837,20 @@ function init(){
   });
 
   $("hintBtn").addEventListener("click", function(){ giveHint(false); });
-  $("speakBtn").addEventListener("click", function(){ ensureAudio(); if(state.target) speakSeq(promptParts()); });
+  $("speakBtn").addEventListener("click", function(){
+    ensureAudio();
+    if(!state.target) return;
+    var seq = state.roundSeq;
+    if(isTimedLevel() && !state.timerActive && !state.locked) scheduleTimerFallback(seq);
+    speakSeq(promptParts(), function(){ startL3Timer(seq); });
+  });
   $("backBtn").addEventListener("click", function(){
+    cancelRoundTimers(); hideTimerUI();
     clearTimeout(state.idleTimer); state.awaitingStart = false;
     stopSpeak(); sfxPop(); renderHome(); showView("homeView");
   });
   $("storyBackBtn").addEventListener("click", function(){
+    cancelRoundTimers(); hideTimerUI();
     cancelStory(); sfxPop(); renderHome(); showView("homeView");
   });
   $("storySkipBtn").addEventListener("click", function(){ ensureAudio(); sfxPop(); beginGame(); });
@@ -3556,7 +3890,7 @@ function init(){
   });
   $("playAgainBtn").addEventListener("click", function(){ ensureAudio(); sfxPop(); startCategory(state.catIndex); });
   $("nextCatBtn").addEventListener("click", function(){ ensureAudio(); sfxPop(); startCategory(Math.min(state.catIndex+1, CATS.length-1)); });
-  $("completeHomeBtn").addEventListener("click", function(){ sfxPop(); renderHome(); showView("homeView"); });
+  $("completeHomeBtn").addEventListener("click", function(){ cancelRoundTimers(); hideTimerUI(); sfxPop(); renderHome(); showView("homeView"); });
 
   $("soundBtn").addEventListener("click", function(){
     settings.sound = !settings.sound;
