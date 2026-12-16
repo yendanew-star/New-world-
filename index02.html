@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>動物中文賽車 Animal Chinese Racing</title>
+<title>Animal Chinese Racing</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -109,68 +109,68 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
 
 <!-- HOME -->
 <section class="screen active" id="scr-home">
-  <h1>動物中文賽車<span class="en">Animal Chinese Racing</span></h1>
+  <h1>Animal Chinese<span class="en">Racing</span></h1>
   <div class="racers"><span class="racer">🐼🏎️</span><span class="racer">🐰🚗</span><span class="racer">🦊🛻</span><span class="racer">🐱🚙</span></div>
   <div class="card">
-    <p class="label">1. 選擇模式 Mode</p>
+    <p class="label">1. Choose Mode</p>
     <div class="row">
-      <button class="btn sel" id="mode-single">單人遊戲<small>Single Player</small></button>
-      <button class="btn" id="mode-multi">多人連線<small>Online Multiplayer</small></button>
+      <button class="btn sel" id="mode-single">Single Player<small>Race against AI animals</small></button>
+      <button class="btn" id="mode-multi">Multiplayer<small>Play online with friends</small></button>
     </div>
   </div>
   <div class="card">
-    <p class="label">2. 選擇難易度 Difficulty（中文字庫）</p>
+    <p class="label">2. Choose Difficulty (Chinese words)</p>
     <div class="row">
-      <button class="btn sel" data-diff="easy">Easy<small>L1 · 60字</small></button>
-      <button class="btn" data-diff="normal">Normal<small>L2 · 120字</small></button>
-      <button class="btn" data-diff="hard">Hard<small>L3 · 200字</small></button>
+      <button class="btn sel" data-diff="easy">Easy<small>L1 · 60 words</small></button>
+      <button class="btn" data-diff="normal">Normal<small>L2 · 120 words</small></button>
+      <button class="btn" data-diff="hard">Hard<small>L3 · 200 words</small></button>
     </div>
   </div>
-  <button class="btn big" id="btn-start">開始遊戲 Start!</button>
-  <p class="note">答對中文題目集油料，開車比賽3分鐘！<br>Answer Chinese questions to earn fuel and race!</p>
+  <button class="btn big" id="btn-start">Start!</button>
+  <p class="note">Answer Chinese questions to earn fuel,<br>then race for 3 minutes!</p>
 </section>
 
 <!-- LOBBY -->
 <section class="screen" id="scr-lobby">
-  <h1>多人連線<span class="en">Online Lobby</span></h1>
+  <h1>Online Lobby</h1>
   <div class="card" id="lobby-choice">
-    <p class="label">建立房間，或輸入房間碼加入</p>
-    <button class="btn green" id="btn-create" style="width:100%;margin-bottom:8px">建立房間 Create Room</button>
-    <input class="code" id="join-code" maxlength="6" placeholder="房間碼">
-    <button class="btn" id="btn-join" style="width:100%;margin-top:8px">加入房間 Join</button>
+    <p class="label">Create a room, or enter a room code to join</p>
+    <button class="btn green" id="btn-create" style="width:100%;margin-bottom:8px">Create Room</button>
+    <input class="code" id="join-code" maxlength="6" placeholder="CODE">
+    <button class="btn" id="btn-join" style="width:100%;margin-top:8px">Join Room</button>
   </div>
   <div class="card" id="lobby-wait" style="display:none">
-    <p class="label" style="text-align:center">房間碼 Room Code</p>
+    <p class="label" style="text-align:center">Room Code</p>
     <div class="bigcode" id="room-code">------</div>
-    <p class="sub" id="lobby-status">等待玩家加入…</p>
+    <p class="sub" id="lobby-status">Waiting for players…</p>
     <ul class="plist" id="player-list"></ul>
   </div>
   <div class="timer" id="lobby-timer" style="display:none">30</div>
-  <p class="note" id="lobby-note">等待30秒，至少1位玩家加入後開始；時間到截止加入。</p>
-  <button class="btn" id="btn-lobby-back">返回 Back</button>
+  <p class="note" id="lobby-note">Waiting 30 seconds. The race starts when time is up if at least 1 player has joined.</p>
+  <button class="btn" id="btn-lobby-back">Back</button>
 </section>
 
 <!-- SELECT -->
 <section class="screen" id="scr-select">
-  <h1>選擇駕駛<span class="en">Choose Your Racer!</span></h1>
+  <h1>Choose Your Racer!</h1>
   <div class="timer" id="select-timer">5</div>
   <div class="card">
-    <p class="label">可愛動物 Animal</p>
+    <p class="label">Animal</p>
     <div class="grid animals" id="animal-grid"></div>
   </div>
   <div class="card">
-    <p class="label">車輛 Vehicle</p>
+    <p class="label">Vehicle</p>
     <div class="grid cars" id="car-grid"></div>
   </div>
-  <p class="note">5秒內選擇，時間到自動選擇！</p>
+  <p class="note">Choose in 5 seconds — time up means auto-pick!</p>
 </section>
 
 <!-- QUIZ (fuel) -->
 <section class="screen" id="scr-quiz">
-  <h1 id="quiz-title">集油料！<span class="en">Earn Fuel!</span></h1>
+  <h1 id="quiz-title">Earn Fuel!</h1>
   <div class="timer" id="quiz-timer">30</div>
   <div class="fuelbar"><div class="fuelfill" id="fuel-fill"></div></div>
-  <div class="fuellabel" id="fuel-label">⛽ 油料 Fuel: 0 秒</div>
+  <div class="fuellabel" id="fuel-label">⛽ Fuel: 0 seconds</div>
   <div class="prompt">
     <div class="pic" id="q-pic">⭐</div>
     <div class="en" id="q-en">Which one is…?</div>
@@ -178,37 +178,37 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
   </div>
   <div class="opts" id="q-opts"></div>
   <div class="feedback" id="q-feedback"></div>
-  <button class="btn" id="btn-hint" style="flex:none;padding:8px 22px">💡 提示 Hint（拼音）</button>
+  <button class="btn" id="btn-hint" style="flex:none;padding:8px 22px">💡 Hint (Pinyin)</button>
 </section>
 
 <!-- RACE -->
 <section class="screen" id="scr-race">
   <div id="hud">
-    <div class="hudbox"><small>時間 Time</small><span id="hud-time">3:00</span></div>
-    <div class="hudbox"><small>油料 Fuel</small><span id="hud-fuel">0s</span></div>
-    <div class="hudbox"><small>名次 Rank</small><span id="hud-rank">-</span></div>
-    <div class="hudbox"><small>道具 Item</small><span id="hud-item">-</span></div>
+    <div class="hudbox"><small>Time</small><span id="hud-time">3:00</span></div>
+    <div class="hudbox"><small>Fuel</small><span id="hud-fuel">0s</span></div>
+    <div class="hudbox"><small>Rank</small><span id="hud-rank">-</span></div>
+    <div class="hudbox"><small>Item</small><span id="hud-item">-</span></div>
   </div>
   <div id="roadwrap">
     <div class="curb l"></div><div class="curb r"></div><div id="road"></div>
     <div id="speedo">0 km/h</div><div id="scenery"></div><div id="cones"></div><div id="gate">🚧🚧🚧</div>
     <div id="karts"></div>
   </div>
-  <div class="feedback" id="race-msg">出發！Go!</div>
+  <div class="feedback" id="race-msg">Go!</div>
   <div id="controls">
     <button class="ctl" id="ctl-left">⬅️</button>
-    <button class="ctl banana" id="ctl-banana" disabled>🍌 香蕉皮</button>
+    <button class="ctl banana" id="ctl-banana" disabled>🍌 Banana</button>
     <button class="ctl" id="ctl-right">➡️</button>
   </div>
 </section>
 
 <!-- FINISH -->
 <section class="screen" id="scr-finish">
-  <h1>比賽結束！<span class="en">Finish!</span></h1>
+  <h1>Finish!</h1>
   <div class="racers"><span class="racer">🏆</span><span class="racer">🎉</span><span class="racer">⭐</span></div>
   <div class="card"><div class="rank" id="rank-list"></div></div>
   <div class="feedback" id="finish-msg"></div>
-  <button class="btn big" id="btn-again">再玩一次 Play Again</button>
+  <button class="btn big" id="btn-again">Play Again</button>
 </section>
 
 <!-- OVERLAY -->
@@ -276,29 +276,29 @@ function netSend(to,msg){
 }
 function netBroadcast(msg){Object.keys(G.conns).forEach(function(k){var c=G.conns[k];if(c&&c.open)c.send(msg)})}
 function lobbyPlayers(){
- var list=[{id:G.myId,name:G.isHost?"你（房主）":"你"}];
- Object.keys(G.conns).forEach(function(k){if(k!=="host")list.push({id:k,name:"玩家 "+k.slice(-4)})});
- if(!G.isHost&&G.conns["host"])list.push({id:"host",name:"房主"});
+ var list=[{id:G.myId,name:G.isHost?"You (Host)":"You"}];
+ Object.keys(G.conns).forEach(function(k){if(k!=="host")list.push({id:k,name:"Player "+k.slice(-4)})});
+ if(!G.isHost&&G.conns["host"])list.push({id:"host",name:"Host"});
  return list;
 }
 function renderLobby(){
  $("player-list").innerHTML=lobbyPlayers().map(function(p){return "<li>🏁 "+p.name+"</li>"}).join("");
 }
 $("btn-create").onclick=function(){
- if(typeof Peer==="undefined"){$("lobby-note").textContent="連線元件載入失敗，請檢查網路後重試，或先玩單人模式。";return}
+ if(typeof Peer==="undefined"){$("lobby-note").textContent="Online component failed to load. Check your connection and try again, or play Single Player.";return}
  G.isHost=true;G.roomCode=makeCode();G.myId="host";
  $("lobby-choice").style.display="none";$("lobby-wait").style.display="";$("lobby-timer").style.display="";
- $("room-code").textContent=G.roomCode;$("lobby-status").textContent="把房間碼告訴朋友，等待加入…";
+ $("room-code").textContent=G.roomCode;$("lobby-status").textContent="Share this room code with your friend. Waiting to join…";
  renderLobby();
  G.peer=new Peer(peerIdFor(G.roomCode));
  G.peer.on("connection",function(conn){
    G.conns[conn.peer]=conn;
    conn.on("open",function(){conn.send({t:"welcome",diff:G.diff});renderLobby();beep(990,.15);
-     $("lobby-status").textContent="已有玩家加入！30秒到自動開始。";});
+     $("lobby-status").textContent="A player joined! The race starts when the 30 seconds are up.";});
    conn.on("data",function(m){onNet(conn.peer,m)});
    conn.on("close",function(){delete G.conns[conn.peer];renderLobby()});
  });
- G.peer.on("error",function(e){$("lobby-status").textContent="連線錯誤："+e.type+"，請返回重試。"});
+ G.peer.on("error",function(e){$("lobby-status").textContent="Connection error: "+e.type+". Go back and try again."});
  var left=30;$("lobby-timer").textContent=left;
  var iv=every(function(){
    left--;$("lobby-timer").textContent=Math.max(0,left);
@@ -306,28 +306,28 @@ $("btn-create").onclick=function(){
    netBroadcast({t:"lobbyTick",left:left});
    if(left<=0){clearInterval(iv);
      if(Object.keys(G.conns).length>=1){netBroadcast({t:"startSelect",diff:G.diff});startSelect()}
-     else{$("lobby-status").textContent="30秒內沒有玩家加入。可以返回重建房間，或改玩單人模式（AI對手）。";
+     else{$("lobby-status").textContent="No player joined in 30 seconds. Create a new room, or play Single Player against AI racers.";
        $("lobby-timer").style.display="none"}
    }
  },1000);
 };
 $("btn-join").onclick=function(){
- if(typeof Peer==="undefined"){$("lobby-note").textContent="連線元件載入失敗，請檢查網路後重試。";return}
+ if(typeof Peer==="undefined"){$("lobby-note").textContent="Online component failed to load. Check your connection and try again.";return}
  var code=$("join-code").value.trim().toUpperCase();
- if(code.length<6){$("lobby-note").textContent="請輸入6碼房間碼。";return}
+ if(code.length<6){$("lobby-note").textContent="Please enter the 6-letter room code.";return}
  G.isHost=false;G.roomCode=code;
  $("lobby-choice").style.display="none";$("lobby-wait").style.display="";$("lobby-timer").style.display="";
- $("room-code").textContent=code;$("lobby-status").textContent="連線中…";
+ $("room-code").textContent=code;$("lobby-status").textContent="Connecting…";
  G.peer=new Peer();
  G.peer.on("open",function(id){
    G.myId=id;
    var conn=G.peer.connect(peerIdFor(code),{reliable:true});
    G.conns["host"]=conn;
-   conn.on("open",function(){$("lobby-status").textContent="已加入！等待房主開始…";renderLobby()});
+   conn.on("open",function(){$("lobby-status").textContent="Joined! Waiting for the host to start…";renderLobby()});
    conn.on("data",function(m){onNet("host",m)});
-   conn.on("error",function(){$("lobby-status").textContent="加入失敗，請確認房間碼。"});
+   conn.on("error",function(){$("lobby-status").textContent="Could not join. Please check the room code."});
  });
- G.peer.on("error",function(e){$("lobby-status").textContent="連線錯誤："+e.type});
+ G.peer.on("error",function(e){$("lobby-status").textContent="Connection error: "+e.type});
 };
 function onNet(from,m){
  if(!m||!m.t)return;
@@ -363,13 +363,13 @@ function startSelect(){
  var ag=$("animal-grid"),cg=$("car-grid");ag.innerHTML="";cg.innerHTML="";
  ANIMALS.forEach(function(a){
    var b=document.createElement("button");b.className="pick"+(a===G.animal?" sel":"");
-   b.innerHTML='<span class="face">'+a.face+'</span><span class="nm">'+a.zh+' '+a.en+'</span>';
+   b.innerHTML='<span class="face">'+a.face+'</span><span class="nm">'+a.en+'</span>';
    b.onclick=function(){G.animal=a;ag.querySelectorAll(".pick").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");beep(800,.08);speak(a.en,"en-US")};
    ag.appendChild(b);
  });
  CARS.forEach(function(c){
    var b=document.createElement("button");b.className="pick"+(c===G.car?" sel":"");
-   b.innerHTML='<span class="carart">'+c.art+'</span><span class="nm">'+c.zh+'</span>';
+   b.innerHTML='<span class="carart">'+c.art+'</span><span class="nm">'+c.en+'</span>';
    b.onclick=function(){G.car=c;cg.querySelectorAll(".pick").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");beep(800,.08)};
    cg.appendChild(b);
  });
@@ -380,8 +380,8 @@ function startSelect(){
    $("select-timer").classList.toggle("urgent",left<=2);
    if(left>0)beep(600,.07);
    if(left<=0){clearInterval(iv);cheer();
-     netSend(G.isHost?null:"host",{t:"choice",animal:G.animal.id,car:G.car.id,name:"玩家"});
-     if(G.isHost)netBroadcast({t:"choice",animal:G.animal.id,car:G.car.id,name:"房主"});
+     netSend(G.isHost?null:"host",{t:"choice",animal:G.animal.id,car:G.car.id,name:"Player"});
+     if(G.isHost)netBroadcast({t:"choice",animal:G.animal.id,car:G.car.id,name:"Host"});
      startFuelQuiz();
    }
  },1000);
@@ -402,15 +402,15 @@ function renderQuestion(container,q,onAnswer){
    b.onclick=function(){
      if(quizState&&quizState.locked)return;
      if(quizState)quizState.locked=true;
-     if(w.zh===q.target.zh){b.classList.add("right");fb.textContent="🎉 答對了！"+q.target.zh+" ("+q.target.py+")";beep(1046,.18);speak(q.target.zh,"zh-TW");onAnswer(true)}
+     if(w.zh===q.target.zh){b.classList.add("right");fb.textContent="🎉 Correct! "+q.target.zh+" ("+q.target.py+")";beep(1046,.18);speak(q.target.zh,"zh-TW");onAnswer(true)}
      else{b.classList.add("wrong");
        opts.querySelectorAll(".opt").forEach(function(x){if(x.textContent===q.target.zh)x.classList.add("right")});
-       fb.textContent="正確答案是「"+q.target.zh+"」("+q.target.py+")";beep(220,.25);speak(q.target.zh,"zh-TW");onAnswer(false)}
+       fb.textContent="The answer is "+q.target.zh+" ("+q.target.py+")";beep(220,.25);speak(q.target.zh,"zh-TW");onAnswer(false)}
    };
    opts.appendChild(b);
  });
  speak("Which one is "+q.target.en+"?","en-US");
- return {showHint:function(){hint.textContent="拼音 Pinyin: "+q.target.py}};
+ return {showHint:function(){hint.textContent="Pinyin: "+q.target.py}};
 }
 /* fuel quiz screen uses fixed ids; adapt via wrapper object */
 function fuelQuizQuestion(){
@@ -424,33 +424,33 @@ function fuelQuizQuestion(){
    b.onclick=function(){
      if(quizState.locked)return;quizState.locked=true;
      if(w.zh===q.target.zh){b.classList.add("right");G.fuel+=3;updateFuelUI();
-       $("q-feedback").textContent="🎉 +3秒油料！"+q.target.zh+" ("+q.target.py+")";beep(1046,.15);speak(q.target.zh,"zh-TW")}
+       $("q-feedback").textContent="🎉 +3 seconds of fuel! "+q.target.zh+" ("+q.target.py+")";beep(1046,.15);speak(q.target.zh,"zh-TW")}
      else{b.classList.add("wrong");
        opts.querySelectorAll(".opt").forEach(function(x){if(x.textContent===q.target.zh)x.classList.add("right")});
-       $("q-feedback").textContent="答案是「"+q.target.zh+"」("+q.target.py+")";beep(220,.2);speak(q.target.zh,"zh-TW")}
+       $("q-feedback").textContent="The answer is "+q.target.zh+" ("+q.target.py+")";beep(220,.2);speak(q.target.zh,"zh-TW")}
      later(fuelQuizQuestion,650);
    };
    opts.appendChild(b);
  });
- $("btn-hint").onclick=function(){$("q-hint").textContent="拼音 Pinyin: "+q.target.py;beep(700,.08)};
+ $("btn-hint").onclick=function(){$("q-hint").textContent="Pinyin: "+q.target.py;beep(700,.08)};
  speak("Which one is "+q.target.en+"?","en-US");
 }
 function updateFuelUI(){
- $("fuel-label").textContent="⛽ 油料 Fuel: "+G.fuel+" 秒";
+ $("fuel-label").textContent="⛽ Fuel: "+G.fuel+" seconds";
  $("fuel-fill").style.width=Math.min(100,G.fuel/90*100)+"%";
 }
 function startFuelQuiz(){
  show("scr-quiz");G.fuel=0;updateFuelUI();
- $("quiz-title").innerHTML='集油料！<span class="en">Answer for Fuel! (+3s each)</span>';
+ $("quiz-title").innerHTML='Answer for Fuel!<span class="en">+3 seconds for each correct answer</span>';
  fuelQuizQuestion();
  var left=30;$("quiz-timer").textContent=left;$("quiz-timer").classList.remove("urgent");
  var iv=every(function(){
    left--;$("quiz-timer").textContent=Math.max(0,left);
    $("quiz-timer").classList.toggle("urgent",left<=5);
    if(left<=0){clearInterval(iv);quizState={locked:true};
-     $("q-feedback").textContent="⛽ 共集到 "+G.fuel+" 秒油料！";
+     $("q-feedback").textContent="⛽ You earned "+G.fuel+" seconds of fuel!";
      cheer();
-     if(G.mode==="multi"&&!G.isHost){netSend("host",{t:"quizDone",fuel:G.fuel});$("q-feedback").textContent+=" 等待其他玩家…";
+     if(G.mode==="multi"&&!G.isHost){netSend("host",{t:"quizDone",fuel:G.fuel});$("q-feedback").textContent+=" Waiting for other players…";
        later(function(){if(!G.finished&&$("scr-quiz").classList.contains("active"))beginRace()},8000);}
      else if(G.mode==="multi"&&G.isHost){G.quizDone[G.myId]=G.fuel;
        later(function(){netBroadcast({t:"raceStart"});beginRace()},6000);
@@ -466,11 +466,11 @@ function maybeStartRace(){
 
 /* ---------- RACE ---------- */
 function setupPlayers(){
- G.players=[{id:G.myId,me:true,ai:false,animal:G.animal,car:G.car,dist:0,lane:G.lane,name:"你"}];
+ G.players=[{id:G.myId,me:true,ai:false,animal:G.animal,car:G.car,dist:0,lane:G.lane,name:"You"}];
  if(G.mode==="single"){
    var others=shuffle(ANIMALS.filter(function(a){return a!==G.animal})).slice(0,3);
    others.forEach(function(a,i){G.players.push({id:"ai"+i,ai:true,animal:a,car:pick(CARS),dist:0,x:[28,50,72][i%3],
-     fuel:45+Math.random()*40,pace:0.9+Math.random()*0.25,name:a.zh})});
+     fuel:45+Math.random()*40,pace:0.9+Math.random()*0.25,name:a.en})});
  }else{
    /* remote players already in G.players via choice messages: merge */
    var remotes=G.players.filter(function(p){return !p.me});
@@ -478,8 +478,8 @@ function setupPlayers(){
    var aiCount=Math.max(0,3-remotes.length);
    var others2=shuffle(ANIMALS.filter(function(a){return a!==G.animal})).slice(0,aiCount);
    others2.forEach(function(a,i){G.players.push({id:"ai"+i,ai:true,animal:a,car:pick(CARS),dist:0,x:[28,50,72][i%3],
-     fuel:45+Math.random()*40,pace:0.9+Math.random()*0.25,name:a.zh+"(AI)"})});
-   G.players.forEach(function(p){p.dist=0;if(p.x===undefined)p.x=50;if(!p.animal)p.animal=pick(ANIMALS);if(!p.car)p.car=pick(CARS);if(!p.name)p.name="玩家"});
+     fuel:45+Math.random()*40,pace:0.9+Math.random()*0.25,name:a.en+"(AI)"})});
+   G.players.forEach(function(p){p.dist=0;if(p.x===undefined)p.x=50;if(!p.animal)p.animal=pick(ANIMALS);if(!p.car)p.car=pick(CARS);if(!p.name)p.name="Player"});
  }
 }
 function beginRace(){
@@ -488,7 +488,7 @@ function beginRace(){
  G.dist=0;G.raceLeft=180;G.obstacleAt=20;G.paused=false;G.finished=false;
  G.x=50;G.steer=0;G.tilt=0;G.speed=0;G.scroll=0;G.cones=[];G.coneTimer=2.5;G.slowUntil=0;G.dragX=null;
  show("scr-race");
- $("race-msg").textContent="🏁 出發！按住左右鍵轉向！";speak("Go!","en-US");cheer();
+ $("race-msg").textContent="🏁 Go! Hold the arrows to steer!";speak("Go!","en-US");cheer();
  buildScenery();$("cones").innerHTML="";$("karts").innerHTML="";
  G.players.forEach(function(p){p.el=null});
  renderKarts();updateHUD();
@@ -502,7 +502,7 @@ function beginRace(){
  G.raf=requestAnimationFrame(frame);
  every(function(){
    if(G.mode==="multi"&&!G.finished){
-     var m={t:"progress",id:G.myId,dist:Math.round(G.dist),animal:G.animal.id,car:G.car.id,name:G.isHost?"房主":"玩家"};
+     var m={t:"progress",id:G.myId,dist:Math.round(G.dist),animal:G.animal.id,car:G.car.id,name:G.isHost?"Host":"Player"};
      if(G.isHost)netBroadcast(m);else netSend("host",m);
    }
  },600);
@@ -563,8 +563,8 @@ function stepRace(dt){
      if(Date.now()>=G.invincibleUntil){
        G.slowUntil=Date.now()+1500;beep(200,.25);
        if(navigator.vibrate)navigator.vibrate(120);
-       $("race-msg").textContent="🚧 撞到三角錐！減速了！";
-     }else{$("race-msg").textContent="⭐ 無敵模式，撞開三角錐！"}
+       $("race-msg").textContent="🚧 You hit a cone! Slow down!";
+     }else{$("race-msg").textContent="⭐ Invincible! You smashed the cone!"}
    }
    if(c.y>106){c.el.remove();return false}
    return true;
@@ -645,11 +645,11 @@ bindSteer("ctl-left",-1);bindSteer("ctl-right",1);
 $("ctl-banana").onclick=function(){
  if(G.bananas<=0)return;G.bananas--;
  var ahead=G.players.filter(function(p){return !p.me}).sort(function(a,b){return Math.abs(a.dist-G.dist)-Math.abs(b.dist-G.dist)})[0];
- $("race-msg").textContent="🍌 香蕉皮丟向 "+(ahead?ahead.name:"對手")+"！";beep(900,.12);
+ $("race-msg").textContent="🍌 Banana thrown at "+(ahead?ahead.name:"a racer")+"!";beep(900,.12);
  if(ahead&&ahead.ai){
-   if(Math.random()<0.75){ahead.stopped=true;$("race-msg").textContent="🍌 "+ahead.name+" 踩到香蕉皮，停下來答題！";
+   if(Math.random()<0.75){ahead.stopped=true;$("race-msg").textContent="🍌 "+ahead.name+" slipped on the banana and must answer a question!";
      later(function(){ahead.stopped=false},3500)}
-   else $("race-msg").textContent="🍌 "+ahead.name+" 躲開了！";
+   else $("race-msg").textContent="🍌 "+ahead.name+" dodged it!";
  }else if(ahead){
    var m={t:"banana",target:ahead.id};
    if(G.isHost)netSend(ahead.id,m);else netSend("host",m);
@@ -657,9 +657,9 @@ $("ctl-banana").onclick=function(){
  updateHUD();
 };
 function hitByBanana(){
- if(Date.now()<G.invincibleUntil){$("race-msg").textContent="⭐ 無敵模式！香蕉皮沒有效果！";return}
+ if(Date.now()<G.invincibleUntil){$("race-msg").textContent="⭐ Invincible! The banana did nothing!";return}
  if(G.paused)return;
- $("race-msg").textContent="🍌 踩到香蕉皮！答題時間！";
+ $("race-msg").textContent="🍌 Banana peel! Answer a question!";
  obstacleQuiz(false);
 }
 
@@ -674,18 +674,18 @@ function obstacleEvent(){
    var outcomes=["quiz","banana","star"];
    var result=pick(outcomes);
    var finalDeg={quiz:0,banana:240,star:120}[result]+720+Math.floor(Math.random()*60)-30;
-   showOverlay('<h2>🚧 撞到障礙物！<br>轉盤決定命運…</h2><div class="pointer">▼</div>'+
-     '<div id="wheel"><span class="seg" style="transform:translate(-50%,-50%) rotate(0deg) translateY(-62px)">中</span>'+
-     '<span class="seg" style="transform:translate(-50%,-50%) rotate(120deg) translateY(-62px)">⭐</span>'+
-     '<span class="seg" style="transform:translate(-50%,-50%) rotate(240deg) translateY(-62px)">🍌</span></div>'+
-     '<div class="feedback" id="wheel-msg">轉轉轉…</div>');
+   showOverlay('<h2>🚧 You hit an obstacle!<br>Spin the wheel…</h2><div class="pointer">▼</div>'+
+     '<div id="wheel"><span class="seg" style="transform:translate(-50%,-50%) rotate(0deg) translateY(-54px)">中</span>'+
+     '<span class="seg" style="transform:translate(-50%,-50%) rotate(120deg) translateY(-54px)">⭐</span>'+
+     '<span class="seg" style="transform:translate(-50%,-50%) rotate(240deg) translateY(-54px)">🍌</span></div>'+
+     '<div class="feedback" id="wheel-msg">Spinning…</div>');
    requestAnimationFrame(function(){requestAnimationFrame(function(){$("wheel").style.transform="rotate("+finalDeg+"deg)"})});
    var ticks=0;var tiv=every(function(){beep(600+ticks*30,.05);ticks++;if(ticks>16)clearInterval(tiv)},140);
    later(function(){
-     if(result==="quiz"){$("wheel-msg").textContent="「中」中文字考題！";later(function(){obstacleQuiz(true)},700)}
-     else if(result==="banana"){G.bananas++;$("wheel-msg").textContent="🍌 得到香蕉皮！可以在駕駛時丟向對手！";cheer();
+     if(result==="quiz"){$("wheel-msg").textContent="Chinese question!";later(function(){obstacleQuiz(true)},700)}
+     else if(result==="banana"){G.bananas++;$("wheel-msg").textContent="🍌 You got a banana peel! Throw it at other racers!";cheer();
        later(resumeDriving,1300)}
-     else{G.invincibleUntil=Date.now()+10000;$("wheel-msg").textContent="⭐ 五角星！無敵10秒，香蕉皮無法傷害！";cheer();
+     else{G.invincibleUntil=Date.now()+10000;$("wheel-msg").textContent="⭐ Star! Invincible for 10 seconds!";cheer();
        later(resumeDriving,1300)}
      updateHUD();
    },2600);
@@ -693,18 +693,18 @@ function obstacleEvent(){
 }
 function resumeDriving(){
  hideOverlay();G.paused=false;
- $("race-msg").textContent="繼續駕駛！";updateHUD();
+ $("race-msg").textContent="Keep driving!";updateHUD();
 }
 function obstacleQuiz(fromWheel){
  G.paused=true;
  var q=makeQuestion();quizState={locked:false};
- showOverlay('<h2>「中」中文字考題</h2>'+
+ showOverlay('<h2>Chinese Question</h2>'+
   '<div class="prompt"><div class="pic q-pic"></div><div class="en q-en"></div><div class="hint q-hint"></div></div>'+
   '<div class="opts q-opts"></div><div class="feedback q-feedback"></div>'+
-  '<p class="note">答對 +6秒油料；答錯翻車2秒！</p>');
+  '<p class="note">Correct: +6 seconds of fuel. Wrong: crash for 2 seconds!</p>');
  var ctl=renderQuestion($("sheet"),q,function(correct){
    later(function(){
-     if(correct){G.fuel+=6;cheer();$("race-msg").textContent="✅ 答對！+6秒油料！";resumeDriving()}
+     if(correct){G.fuel+=6;cheer();$("race-msg").textContent="✅ Correct! +6 seconds of fuel!";resumeDriving()}
      else{hideOverlay();crashCar()}
      updateHUD();
    },900);
@@ -712,22 +712,22 @@ function obstacleQuiz(fromWheel){
 }
 function crashCar(){
  var me=G.players[0];me.crashed=true;renderKarts();
- $("race-msg").textContent="💥 翻車了！2秒後恢復…";beep(180,.4);
+ $("race-msg").textContent="💥 Crash! Back in 2 seconds…";beep(180,.4);
  later(function(){me.crashed=false;renderKarts();resumeDriving()},2000);
 }
 function refuelQuiz(){
  if(G.paused)return;G.paused=true;
- $("race-msg").textContent="⛽ 沒油了！15秒答題補油！";speak("Out of fuel! Answer questions!","en-US");
+ $("race-msg").textContent="⛽ Out of fuel! Answer questions for 15 seconds!";speak("Out of fuel! Answer questions!","en-US");
  var gained=0,left=15;
- showOverlay('<h2>⛽ 沒油了！補油答題</h2><div class="timer" id="refuel-timer">15</div>'+
-  '<div class="fuellabel" id="refuel-gained">已補油料：0 秒（每題+3秒）</div>'+
+ showOverlay('<h2>⛽ Out of Fuel!</h2><div class="timer" id="refuel-timer">15</div>'+
+  '<div class="fuellabel" id="refuel-gained">Fuel earned: 0 seconds (+3 each)</div>'+
   '<div class="prompt"><div class="pic q-pic"></div><div class="en q-en"></div><div class="hint q-hint"></div></div>'+
   '<div class="opts q-opts"></div><div class="feedback q-feedback"></div>');
  function nextQ(){
    if(left<=0)return;
    var q=makeQuestion();quizState={locked:false};
    renderQuestion($("sheet"),q,function(correct){
-     if(correct){gained+=3;var el=$("refuel-gained");if(el)el.textContent="已補油料："+gained+" 秒（每題+3秒）"}
+     if(correct){gained+=3;var el=$("refuel-gained");if(el)el.textContent="Fuel earned: "+gained+" seconds (+3 each)"}
      later(nextQ,600);
    });
  }
@@ -735,7 +735,7 @@ function refuelQuiz(){
  var iv=every(function(){
    left--;var el=$("refuel-timer");if(el){el.textContent=Math.max(0,left);el.classList.toggle("urgent",left<=5)}
    if(left<=0){clearInterval(iv);G.fuel+=Math.max(gained,3);cheer();
-     $("race-msg").textContent="⛽ 補了 "+Math.max(gained,3)+" 秒油料，繼續出發！";
+     $("race-msg").textContent="⛽ +"+Math.max(gained,3)+" seconds of fuel. Go!";
      resumeDriving()}
  },1000);
 }
@@ -746,7 +746,7 @@ function finishRace(){
    return '<div class="'+(p.me?"me":"")+'"><span>'+["🥇","🥈","🥉","4️⃣"][i]+" "+p.animal.face+" "+p.name+'</span><span>'+Math.round(p.dist)+' m</span></div>';
  }).join("");
  var r=rankOf();
- $("finish-msg").textContent=r===1?"🏆 冠軍！太厲害了！":("你得到第 "+r+" 名！再接再厲！");
+ $("finish-msg").textContent=r===1?"🏆 Champion! Amazing!":("You finished #"+r+"! Great race!");
  speak(r===1?"You are the champion!":"Great race!","en-US");cheer();
  show("scr-finish");
 }
