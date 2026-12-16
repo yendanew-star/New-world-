@@ -2901,7 +2901,7 @@ function speakSeq(parts, done){
   $("speakBtn").classList.add("speaking");
   function next(){
     if(token !== speakToken) return;
-    if(idx >= parts.length){ $("speakBtn").classList.remove("speaking"); if(done) done(); return; }
+    if(idx >= parts.length){ $("speakBtn").classList.remove("speaking"); resumeAudio(); if(done) done(); return; }
     var part = parts[idx++];
     var u = new SpeechSynthesisUtterance(part.text);
     if(part.lang === "zh"){
@@ -2932,26 +2932,67 @@ function speakSeq(parts, done){
 }
 function stopSpeak(){ speakToken++; if("speechSynthesis" in window) window.speechSynthesis.cancel(); $("speakBtn").classList.remove("speaking"); if(typeof resetKaraoke==="function") resetKaraoke(); }
 
-/* ================= audio: sound effects ================= */
-var audioCtx = null;
+/* ================= audio: sound effects =================
+   One shared AudioContext for every effect in every block. iOS can
+   leave it "interrupted" (not just "suspended") after speech
+   synthesis or an audio-session interruption; scheduling into a
+   non-running context is silent, so resume is attempted whenever
+   the state is anything but "running", on every user gesture, and
+   each effect waits for the context to actually run before it is
+   scheduled (dropping itself if that takes too long, so stale
+   countdown ticks never burst out late). */
+var audioCtx = null, audioResumePromise = null;
+function resumeAudio(){
+  if(!audioCtx || !settings.sound) return null;
+  if(audioCtx.state === "running") return Promise.resolve(audioCtx);
+  if(!audioResumePromise){
+    try{
+      audioResumePromise = Promise.resolve(audioCtx.resume()).then(
+        function(){ audioResumePromise = null; return audioCtx; },
+        function(){ audioResumePromise = null; return audioCtx; });
+    }catch(e){ audioResumePromise = null; return null; }
+  }
+  return audioResumePromise;
+}
 function ensureAudio(){
   if(!settings.sound) return null;
   try{
     if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if(audioCtx.state === "suspended") audioCtx.resume();
+    if(audioCtx.state !== "running") resumeAudio();
     primeSigh();
     return audioCtx;
   }catch(e){ return null; }
 }
-function tone(freq, t0, dur, type, vol){
+function withAudio(fn){
   var ctx = ensureAudio(); if(!ctx) return;
-  var o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = type || "sine"; o.frequency.value = freq;
-  g.gain.setValueAtTime(0.0001, ctx.currentTime + t0);
-  g.gain.exponentialRampToValueAtTime(vol || 0.16, ctx.currentTime + t0 + 0.02);
-  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t0 + dur);
-  o.connect(g); g.connect(ctx.destination);
-  o.start(ctx.currentTime + t0); o.stop(ctx.currentTime + t0 + dur + 0.05);
+  if(ctx.state === "running"){ fn(ctx); return; }
+  var requestedAt = Date.now(), pr = resumeAudio();
+  if(!pr) return;
+  pr.then(function(){
+    if(settings.sound && ctx.state === "running" && Date.now() - requestedAt <= 450) fn(ctx);
+  });
+}
+/* Recover the context at the first tap/keypress after any
+   interruption, whichever block or path the child is on, and when
+   the page comes back to the foreground. */
+["pointerdown","touchend","click","keydown"].forEach(function(ev){
+  document.addEventListener(ev, function(){ if(settings.sound) ensureAudio(); }, true);
+});
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden) resumeAudio();
+});
+window.addEventListener("pageshow", function(){ resumeAudio(); });
+window.addEventListener("focus", function(){ resumeAudio(); });
+function tone(freq, t0, dur, type, vol){
+  withAudio(function(ctx){
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, ctx.currentTime + t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.16, ctx.currentTime + t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t0 + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime + t0); o.stop(ctx.currentTime + t0 + dur + 0.05);
+  });
 }
 function sfxPop(){ tone(620,0,.12,"sine",.14); tone(930,.05,.14,"sine",.12); }
 function sfxWrong(){ tone(320,0,.18,"triangle",.10); tone(262,.14,.22,"triangle",.10); }
@@ -2960,20 +3001,21 @@ function sfxWrong(){ tone(320,0,.18,"triangle",.10); tone(262,.14,.22,"triangle"
    is a recorded human crowd sigh (below), not a synthesized tone.
    All respect the sound setting. */
 function sfxTick(){
-  var ctx = ensureAudio(); if(!ctx) return;
-  var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = "square";
-  o.frequency.setValueAtTime(1750, t);
-  o.frequency.exponentialRampToValueAtTime(1150, t + .035);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.045, t + .006);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + .045);
-  o.connect(g); g.connect(ctx.destination);
-  o.start(t); o.stop(t + .06);
+  withAudio(function(ctx){
+    var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "square";
+    o.frequency.setValueAtTime(1750, t);
+    o.frequency.exponentialRampToValueAtTime(1150, t + .04);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.085, t + .006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + .06);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + .08);
+  });
 }
 function sfxUrgent(){
-  tone(1568, 0, .09, "sine", .10);
-  tone(1568, .17, .09, "sine", .10);
+  tone(1568, 0, .09, "sine", .13);
+  tone(1568, .17, .09, "sine", .13);
 }
 /* Recorded human crowd sigh ("aww..." letdown, 2.0s) from
    facecam.ai/sound-effects/aww (free to download and use), embedded
@@ -3271,7 +3313,7 @@ function preloadSigh(){
    play/pause, so the timeout sigh — which fires with no tap —
    is allowed to play on iOS. */
 function primeSigh(){
-  if(sighPrimed || !settings.sound) return;
+  if(sighPrimed || sighWanted || !settings.sound) return;
   var a = preloadSigh(); if(!a) return;
   sighPrimed = true;
   try{
@@ -3280,9 +3322,10 @@ function primeSigh(){
       a.muted = false;
       if(!sighWanted){ try{ a.pause(); a.currentTime = 0; }catch(e){} }
     };
+    var failed = function(){ sighPrimed = false; done(); };
     var pr = a.play();
-    if(pr && pr.then) pr.then(done, done); else done();
-  }catch(e){ a.muted = false; }
+    if(pr && pr.then) pr.then(done, failed); else done();
+  }catch(e){ sighPrimed = false; a.muted = false; }
 }
 function stopCrowdSigh(){
   sighWanted = false;
@@ -3295,13 +3338,13 @@ function sfxCrowdSigh(){
   try{
     a.pause(); a.currentTime = 0; a.muted = false; a.volume = .6;
     var pr = a.play();
-    if(pr && pr.catch) pr.catch(function(){ sighWanted = false; });
-  }catch(e){ sighWanted = false; }
+    if(pr && pr.catch) pr.catch(function(){ sighWanted = false; sighPrimed = false; });
+  }catch(e){ sighWanted = false; sighPrimed = false; }
 }
 preloadSigh();
 function sfxChime(){ [523,659,784,1047,1319].forEach(function(f,i){ tone(f, i*.11, .5, "sine", .16); }); }
 function sfxCheer(){
-  var ctx = ensureAudio(); if(!ctx) return;
+  withAudio(function(ctx){
   /* crowd-like swell: filtered noise */
   var dur = 2.2, buf = ctx.createBuffer(1, ctx.sampleRate*dur, ctx.sampleRate);
   var data = buf.getChannelData(0);
@@ -3324,9 +3367,10 @@ function sfxCheer(){
     o.connect(og); og.connect(ctx.destination);
     o.start(ctx.currentTime + .15 + i*.22); o.stop(ctx.currentTime + .7 + i*.22);
   });
+  });
 }
 function sfxBoom(){
-  var ctx = ensureAudio(); if(!ctx) return;
+  withAudio(function(ctx){
   var dur=.45, buf=ctx.createBuffer(1, ctx.sampleRate*dur, ctx.sampleRate), data=buf.getChannelData(0);
   for(var i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,2);
   var src=ctx.createBufferSource(); src.buffer=buf;
@@ -3334,6 +3378,7 @@ function sfxBoom(){
   var g=ctx.createGain(); g.gain.value=.5;
   src.connect(lp); lp.connect(g); g.connect(ctx.destination); src.start();
   for(var k=0;k<7;k++) tone(1800+Math.random()*2200, .06+Math.random()*.3, .16, "sine", .035);
+  });
 }
 
 /* ================= fireworks ================= */
