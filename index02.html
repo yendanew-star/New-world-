@@ -61,7 +61,8 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
 #hud{width:100%;display:flex;gap:6px;align-items:stretch}
 .hudbox{flex:1;background:rgba(255,255,255,.94);border-radius:14px;text-align:center;padding:4px 2px;font-weight:900;font-size:15px;line-height:1.2;box-shadow:0 4px 0 rgba(33,48,77,.18)}
 .hudbox small{display:block;font-size:11px;color:#6b7a94}
-#roadwrap{flex:1;min-height:0;width:100%;position:relative;border-radius:20px;overflow:hidden;box-shadow:0 6px 0 rgba(33,48,77,.25);background:#79c25f}
+#roadwrap{flex:1;min-height:0;width:100%;position:relative;border-radius:20px;overflow:hidden;box-shadow:0 6px 0 rgba(33,48,77,.25);background:#8fd8ff}
+#roadcanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #road{position:absolute;inset:0 12%;background:#5a6472;background-image:repeating-linear-gradient(180deg,#fff 0 26px,transparent 26px 56px),repeating-linear-gradient(180deg,#fff 0 26px,transparent 26px 56px);background-size:6px 56px,6px 56px;background-position:33% 0,66% 0;background-repeat:repeat-y}
 
 .curb{position:absolute;top:0;bottom:0;width:12%;background:repeating-linear-gradient(180deg,#e2543e 0 24px,#fff 24px 48px)}
@@ -69,6 +70,7 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
 .kart{position:absolute;width:64px;margin-left:-32px;text-align:center;z-index:3;will-change:left,bottom,transform;pointer-events:none}
 .kart .head{font-size:34px;line-height:1;position:relative;z-index:2}
 .kart .body{font-size:40px;line-height:.9;margin-top:-20px}
+.kart .shadow{width:52px;height:13px;margin:-4px auto 0;background:rgba(0,0,0,.32);border-radius:50%;filter:blur(2px)}
 .kart .tag{font-size:11px;font-weight:900;background:rgba(255,255,255,.92);border-radius:999px;padding:0 6px;display:inline-block}
 .kart.me .tag{background:#ffd93d}
 .kart.crashed{animation:spin .5s linear infinite}
@@ -195,7 +197,7 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
     <div class="hudbox"><small>Item</small><span id="hud-item">-</span></div>
   </div>
   <div id="roadwrap">
-    <div class="curb l"></div><div class="curb r"></div><div id="road"></div>
+    <canvas id="roadcanvas"></canvas>
     <div id="speedo">0 km/h</div><button id="soundbtn" aria-label="Sound on or off">🔊</button><div id="countdown"></div><div id="scenery"></div><div id="cones"></div><div id="gate">🚧🚧🚧</div>
     <div id="karts"></div>
   </div>
@@ -652,7 +654,7 @@ function buildScenery(){
    var leftSide=i%2===0;
    el.style.left=leftSide?"1.5%":"auto";el.style.right=leftSide?"auto":"1.5%";
    box.appendChild(el);
-   G.scenery.push({el:el,y:i*11});
+   G.scenery.push({el:el,y:i*11,left:leftSide});
  }
 }
 function stepRace(dt){
@@ -683,11 +685,14 @@ function stepRace(dt){
  G.tilt+=(tiltTarget-G.tilt)*Math.min(1,dt*10);
  /* road + scenery scroll tied to real speed */
  G.scroll+=dt*460*G.speed;
- $("road").style.backgroundPosition="33% "+(G.scroll%56)+"px,66% "+(G.scroll%56)+"px";
- document.querySelectorAll(".curb").forEach(function(c){c.style.backgroundPosition="0 "+(G.scroll%48)+"px"});
+ drawRoad();
  if(G.scenery)G.scenery.forEach(function(it){
    it.y+=dt*46*G.speed;if(it.y>104)it.y-=112;
+   var sc=0.35+Math.max(0,it.y)/70;
    it.el.style.top=it.y+"%";
+   it.el.style.transform="scale("+sc+")";
+   if(it.left)it.el.style.left=(15-Math.max(0,it.y)*0.17)+"%";
+   else it.el.style.right=(15-Math.max(0,it.y)*0.17)+"%";
  });
  /* cones to dodge */
  if(!G.paused&&G.speed>0.1){
@@ -696,7 +701,10 @@ function stepRace(dt){
  }
  G.cones=G.cones.filter(function(c){
    c.y+=dt*44*G.speed;
-   c.el.style.top=c.y+"%";c.el.style.left=c.x+"%";
+   var cpersp=0.3+0.7*Math.max(0,Math.min(1,c.y/92));
+   c.el.style.top=c.y+"%";
+   c.el.style.left=(50+(c.x-50)*cpersp)+"%";
+   if(!c.hit)c.el.style.transform="scale("+(0.35+Math.max(0,c.y)/75)+")";
    if(!c.hit&&c.y>74&&c.y<88&&Math.abs(c.x-G.x)<8.5&&G.speed>0.1){
      c.hit=true;c.el.style.transform="rotate(80deg)";c.el.style.opacity=".55";
      if(Date.now()>=G.invincibleUntil){
@@ -730,6 +738,72 @@ function spawnCone(){
  $("cones").appendChild(el);
  G.cones.push({el:el,x:[28,50,72][Math.floor(Math.random()*3)]+(Math.random()*8-4),y:-8,hit:false});
 }
+
+/* ---------- PSEUDO-3D ROAD (original art, behind-car view) ---------- */
+function drawRoad(){
+  var cv=$("roadcanvas");if(!cv||!cv.getContext)return;
+  var wrap=$("roadwrap"),W=wrap.clientWidth,H=wrap.clientHeight;
+  if(!W||!H)return;
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  var ctx=cv.getContext("2d");if(!ctx)return;
+  var horizon=H*0.27;
+  /* sky */
+  var sky=ctx.createLinearGradient(0,0,0,horizon);
+  sky.addColorStop(0,"#4db8ff");sky.addColorStop(0.7,"#aee6ff");sky.addColorStop(1,"#e8fbff");
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,horizon+1);
+  /* sun + clouds (drift slowly) */
+  ctx.fillStyle="#fff3a6";ctx.beginPath();ctx.arc(W*0.82,horizon*0.34,20,0,7);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.92)";
+  var drift=(G.scroll*0.008)%(W+160);
+  [[0.16,0.3,26],[0.55,0.18,20],[0.36,0.48,16]].forEach(function(c){
+    var cx=((c[0]*W-drift)%(W+160)+(W+160))%(W+160)-80,cy=horizon*c[1],r=c[2];
+    ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.arc(cx+r*0.9,cy+3,r*0.75,0,7);ctx.arc(cx-r*0.9,cy+4,r*0.7,0,7);ctx.fill();
+  });
+  /* distant city silhouette */
+  ctx.fillStyle="#7fb2d9";
+  var bw=[26,40,20,52,30,44,24,38,30,48,22,36],bx=-6;
+  for(var i=0;i<bw.length;i++){var bh=14+((i*37)%30);ctx.fillRect(bx,horizon-bh,bw[i],bh);bx+=bw[i]+4}
+  ctx.fillStyle="#5b93c4";ctx.fillRect(0,horizon-3,W,3);
+  /* grass */
+  var gr=ctx.createLinearGradient(0,horizon,0,H);
+  gr.addColorStop(0,"#7ed37e");gr.addColorStop(1,"#3f9e4d");
+  ctx.fillStyle=gr;ctx.fillRect(0,horizon,W,H-horizon);
+  /* road segments with perspective */
+  var segs=16,phase=(G.scroll/56)%1;
+  for(var s2=segs-1;s2>=0;s2--){
+    var t1=(s2+phase)/segs,t0=(s2+1+phase)/segs;
+    if(t0>1.06)continue;
+    var y1=horizon+(H-horizon)*Math.pow(t1,2.1);
+    var y0=horizon+(H-horizon)*Math.pow(Math.min(t0,1.06),2.1);
+    var w1=W*(0.035+0.45*Math.pow(t1,1.6));
+    var w0=W*(0.035+0.45*Math.pow(Math.min(t0,1.06),1.6));
+    var alt=(s2+Math.floor(G.scroll/56))%2===0;
+    /* rumble strips */
+    ctx.fillStyle=alt?"#e2543e":"#ffffff";
+    quad(ctx,W/2-w1*1.14,y1,W/2+w1*1.14,y1,W/2+w0*1.14,y0,W/2-w0*1.14,y0);
+    /* asphalt */
+    ctx.fillStyle=alt?"#5d6675":"#646e7e";
+    quad(ctx,W/2-w1,y1,W/2+w1,y1,W/2+w0,y0,W/2-w0,y0);
+    /* lane lines */
+    if(alt){
+      ctx.fillStyle="rgba(255,255,255,.92)";
+      [-0.34,0.34].forEach(function(off){
+        var lw1=Math.max(1,w1*0.035),lw0=Math.max(1,w0*0.035);
+        quad(ctx,W/2+w1*off-lw1,y1,W/2+w1*off+lw1,y1,W/2+w0*off+lw0,y0,W/2+w0*off-lw0,y0);
+      });
+    }
+  }
+  /* speed vignette */
+  if(G.speed>0.75){
+    var vg=ctx.createRadialGradient(W/2,H*0.55,H*0.35,W/2,H*0.55,H*0.85);
+    vg.addColorStop(0,"rgba(255,255,255,0)");vg.addColorStop(1,"rgba(255,255,255,.20)");
+    ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  }
+}
+function quad(ctx,x1,y1,x2,y2,x3,y3,x4,y4){
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.lineTo(x4,y4);
+  ctx.closePath();ctx.fill();
+}
 function rankOf(){
  var sorted=G.players.slice().sort(function(a,b){return b.dist-a.dist});
  return sorted.indexOf(G.players[0])+1;
@@ -747,7 +821,7 @@ function renderKarts(){
  G.players.forEach(function(p){
    if(!p.el){
      var d=document.createElement("div");
-     d.innerHTML='<div class="head">'+p.animal.face+'</div><div class="body">'+p.car.art+'</div><span class="tag">'+p.name+'</span>';
+     d.innerHTML='<div class="head">'+p.animal.face+'</div><div class="body">'+p.car.art+'</div><div class="shadow"></div><span class="tag">'+p.name+'</span>';
      box.appendChild(d);p.el=d;
    }
    p.el.className="kart"+(p.me?" me":"")+(p.crashed?" crashed":"")+((p.me&&Date.now()<G.invincibleUntil)?" invincible":"");
@@ -760,8 +834,10 @@ function renderKarts(){
      rel=7+((p.dist-G.dist)/38)*62;
      rel=Math.max(1,Math.min(76,rel));
    }
-   var scale=p.me?1:Math.max(0.72,Math.min(1.05,0.82+rel/160));
-   p.el.style.left=(p.x||50)+"%";
+   var depth=Math.max(0,Math.min(1,rel/78));
+   var scale=p.me?1.28:Math.max(0.42,1.22-depth*0.78);
+   var screenX=50+((p.x||50)-50)*(1-depth*0.74);
+   p.el.style.left=screenX+"%";
    p.el.style.bottom=rel+"%";
    p.el.style.transform="rotate("+(p.me?G.tilt:0)+"deg) scale("+scale+")";
    p.el.style.zIndex=p.me?6:3;
