@@ -63,13 +63,12 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
 .hudbox small{display:block;font-size:11px;color:#6b7a94}
 #roadwrap{flex:1;min-height:0;width:100%;position:relative;border-radius:20px;overflow:hidden;box-shadow:0 6px 0 rgba(33,48,77,.25);background:#79c25f}
 #road{position:absolute;inset:0 12%;background:#5a6472;background-image:repeating-linear-gradient(180deg,#fff 0 26px,transparent 26px 56px),repeating-linear-gradient(180deg,#fff 0 26px,transparent 26px 56px);background-size:6px 56px,6px 56px;background-position:33% 0,66% 0;background-repeat:repeat-y}
-#road.moving{animation:scroll .45s linear infinite}
-@keyframes scroll{from{background-position:33% 0,66% 0}to{background-position:33% 56px,66% 56px}}
+
 .curb{position:absolute;top:0;bottom:0;width:12%;background:repeating-linear-gradient(180deg,#e2543e 0 24px,#fff 24px 48px)}
 .curb.l{left:0}.curb.r{right:0}
-.kart{position:absolute;width:64px;margin-left:-32px;text-align:center;transition:left .25s,bottom .4s;z-index:3}
+.kart{position:absolute;width:64px;margin-left:-32px;text-align:center;z-index:3;will-change:left,bottom,transform;pointer-events:none}
 .kart .head{font-size:34px;line-height:1;position:relative;z-index:2}
-.kart .body{font-size:40px;line-height:.9;margin-top:-12px}
+.kart .body{font-size:40px;line-height:.9;margin-top:-20px}
 .kart .tag{font-size:11px;font-weight:900;background:rgba(255,255,255,.92);border-radius:999px;padding:0 6px;display:inline-block}
 .kart.me .tag{background:#ffd93d}
 .kart.crashed{animation:spin .5s linear infinite}
@@ -77,7 +76,12 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
 .kart.invincible{filter:drop-shadow(0 0 10px gold)}
 #gate{position:absolute;left:12%;right:12%;top:-60px;text-align:center;font-size:38px;z-index:2;transition:top .8s linear}
 #controls{width:100%;display:flex;gap:8px}
-.ctl{flex:1;border:0;border-radius:16px;padding:12px 4px;font:inherit;font-size:20px;font-weight:900;background:#fff;box-shadow:0 5px 0 rgba(33,48,77,.25);cursor:pointer}
+.ctl{flex:1;border:0;border-radius:16px;padding:12px 4px;font:inherit;font-size:20px;font-weight:900;background:#fff;box-shadow:0 5px 0 rgba(33,48,77,.25);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.ctl.held{background:#ffd93d;transform:translateY(3px)}
+#speedo{position:absolute;left:8px;top:8px;z-index:5;background:rgba(20,30,50,.78);color:#fff;font-weight:900;border-radius:999px;padding:3px 12px;font-size:16px;pointer-events:none}
+.scenery{position:absolute;font-size:26px;z-index:1;pointer-events:none;will-change:top}
+.cone{position:absolute;font-size:30px;z-index:2;pointer-events:none;margin-left:-15px;will-change:top}
+#roadwrap{touch-action:none}
 .ctl:disabled{opacity:.45}
 .ctl.banana{background:#fff3b0}
 /* overlay */
@@ -187,13 +191,13 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
   </div>
   <div id="roadwrap">
     <div class="curb l"></div><div class="curb r"></div><div id="road"></div>
-    <div id="gate">🚧🚧🚧</div>
+    <div id="speedo">0 km/h</div><div id="scenery"></div><div id="cones"></div><div id="gate">🚧🚧🚧</div>
     <div id="karts"></div>
   </div>
   <div class="feedback" id="race-msg">出發！Go!</div>
   <div id="controls">
     <button class="ctl" id="ctl-left">⬅️</button>
-    <button class="ctl banana" id="ctl-banana" disabled>🍌 丟香蕉皮</button>
+    <button class="ctl banana" id="ctl-banana" disabled>🍌 香蕉皮</button>
     <button class="ctl" id="ctl-right">➡️</button>
   </div>
 </section>
@@ -424,7 +428,7 @@ function fuelQuizQuestion(){
      else{b.classList.add("wrong");
        opts.querySelectorAll(".opt").forEach(function(x){if(x.textContent===q.target.zh)x.classList.add("right")});
        $("q-feedback").textContent="答案是「"+q.target.zh+"」("+q.target.py+")";beep(220,.2);speak(q.target.zh,"zh-TW")}
-     later(fuelQuizQuestion,900);
+     later(fuelQuizQuestion,650);
    };
    opts.appendChild(b);
  });
@@ -462,55 +466,127 @@ function maybeStartRace(){
 
 /* ---------- RACE ---------- */
 function setupPlayers(){
- var prevRemotes=G.players.filter(function(p){return !p.me&&!p.ai});
- G.players=[{id:G.myId,me:true,ai:false,animal:G.animal,car:G.car,dist:0,lane:G.lane,name:"你"}].concat(prevRemotes);
+ G.players=[{id:G.myId,me:true,ai:false,animal:G.animal,car:G.car,dist:0,lane:G.lane,name:"你"}];
  if(G.mode==="single"){
    var others=shuffle(ANIMALS.filter(function(a){return a!==G.animal})).slice(0,3);
-   others.forEach(function(a,i){G.players.push({id:"ai"+i,ai:true,animal:a,car:pick(CARS),dist:0,lane:i%3,
+   others.forEach(function(a,i){G.players.push({id:"ai"+i,ai:true,animal:a,car:pick(CARS),dist:0,x:[28,50,72][i%3],
      fuel:45+Math.random()*40,pace:0.9+Math.random()*0.25,name:a.zh})});
  }else{
    /* remote players already in G.players via choice messages: merge */
-   var remotes=prevRemotes;
+   var remotes=G.players.filter(function(p){return !p.me});
    /* fill to 4 with AI so the track is lively */
    var aiCount=Math.max(0,3-remotes.length);
    var others2=shuffle(ANIMALS.filter(function(a){return a!==G.animal})).slice(0,aiCount);
-   others2.forEach(function(a,i){G.players.push({id:"ai"+i,ai:true,animal:a,car:pick(CARS),dist:0,lane:i%3,
+   others2.forEach(function(a,i){G.players.push({id:"ai"+i,ai:true,animal:a,car:pick(CARS),dist:0,x:[28,50,72][i%3],
      fuel:45+Math.random()*40,pace:0.9+Math.random()*0.25,name:a.zh+"(AI)"})});
-   G.players.forEach(function(p){p.dist=0;if(!p.animal)p.animal=pick(ANIMALS);if(!p.car)p.car=pick(CARS);if(!p.name)p.name="玩家"});
+   G.players.forEach(function(p){p.dist=0;if(p.x===undefined)p.x=50;if(!p.animal)p.animal=pick(ANIMALS);if(!p.car)p.car=pick(CARS);if(!p.name)p.name="玩家"});
  }
 }
 function beginRace(){
- if($("scr-race").classList.contains("active"))return;
+ if($("scr-race").classList.contains("active")&&G.raf)return;
  clearTimers();hideOverlay();setupPlayers();
- G.dist=0;G.raceLeft=180;G.obstacleAt=20;G.paused=false;G.finished=false;G.lane=1;
- show("scr-race");$("road").classList.add("moving");
- $("race-msg").textContent="🏁 出發！Go! Go! Go!";speak("Go!","en-US");cheer();
+ G.dist=0;G.raceLeft=180;G.obstacleAt=20;G.paused=false;G.finished=false;
+ G.x=50;G.steer=0;G.tilt=0;G.speed=0;G.scroll=0;G.cones=[];G.coneTimer=2.5;G.slowUntil=0;G.dragX=null;
+ show("scr-race");
+ $("race-msg").textContent="🏁 出發！按住左右鍵轉向！";speak("Go!","en-US");cheer();
+ buildScenery();$("cones").innerHTML="";$("karts").innerHTML="";
+ G.players.forEach(function(p){p.el=null});
  renderKarts();updateHUD();
- var last=Date.now();
- every(function(){
-   var now=Date.now(),dt=(now-last)/1000;last=now;
-   if(G.finished)return;
-   G.raceLeft-=dt;
-   if(G.raceLeft<=0){G.raceLeft=0;finishRace();return}
-   var raceElapsed=180-G.raceLeft;
-   if(!G.paused){
-     if(G.fuel>0){G.fuel=Math.max(0,G.fuel-dt);G.dist+=dt*10*G.car.speed;
-       if(G.fuel<=0){refuelQuiz()}}
-     G.players[0].dist=G.dist;G.players[0].lane=G.lane;
-   }
-   G.players.forEach(function(p){
-     if(p.ai){if(p.fuel>0&&!p.stopped){p.fuel-=dt;p.dist+=dt*10*p.car.speed*DIFF[G.diff].ai*p.pace}
-       if(p.fuel<=0&&!p.refueling){p.refueling=true;later(function(){p.fuel=20+Math.random()*25;p.refueling=false},4000+Math.random()*4000)}}
-   });
-   if(raceElapsed>=G.obstacleAt&&!G.paused){G.obstacleAt+=20;obstacleEvent()}
-   renderKarts();updateHUD();
- },200);
+ var last=performance.now();
+ function frame(now){
+   if(G.finished){G.raf=null;return}
+   var dt=Math.min(0.05,(now-last)/1000);last=now;
+   stepRace(dt);
+   G.raf=requestAnimationFrame(frame);
+ }
+ G.raf=requestAnimationFrame(frame);
  every(function(){
    if(G.mode==="multi"&&!G.finished){
      var m={t:"progress",id:G.myId,dist:Math.round(G.dist),animal:G.animal.id,car:G.car.id,name:G.isHost?"房主":"玩家"};
      if(G.isHost)netBroadcast(m);else netSend("host",m);
    }
  },600);
+}
+function buildScenery(){
+ var box=$("scenery");box.innerHTML="";G.scenery=[];
+ var icons=["🌳","🌼","🌲","🌻","🍄","🌷"];
+ for(var i=0;i<10;i++){
+   var el=document.createElement("div");el.className="scenery";
+   el.textContent=icons[i%icons.length];
+   var leftSide=i%2===0;
+   el.style.left=leftSide?"1.5%":"auto";el.style.right=leftSide?"auto":"1.5%";
+   box.appendChild(el);
+   G.scenery.push({el:el,y:i*11});
+ }
+}
+function stepRace(dt){
+ G.raceLeft-=dt;
+ if(G.raceLeft<=0){G.raceLeft=0;updateHUD();finishRace();return}
+ var raceElapsed=180-G.raceLeft;
+ var slowed=Date.now()<G.slowUntil;
+ var target=(!G.paused&&G.fuel>0)?(slowed?0.35*G.car.speed:G.car.speed):0;
+ var rate=target>G.speed?0.55:1.4;
+ G.speed+=Math.max(-rate*dt,Math.min(rate*dt,target-G.speed));
+ if(G.speed<0.001)G.speed=0;
+ if(!G.paused&&G.fuel>0&&G.speed>0.08){
+   G.fuel=Math.max(0,G.fuel-dt);
+   if(G.fuel<=0){refuelQuiz()}
+ }
+ G.dist+=dt*11*G.speed;
+ /* steering: hold buttons, drag, or arrow keys */
+ var steer=G.steer;
+ if(G.dragX!==null){var diff=G.dragX-G.x;steer=Math.max(-1,Math.min(1,diff/6));if(Math.abs(diff)<0.6)steer=0}
+ if(steer!==0&&G.speed>0.05&&!G.paused){
+   G.x+=steer*42*dt*(0.45+G.speed*0.65);
+   G.x=Math.max(21,Math.min(79,G.x));
+ }
+ var tiltTarget=(steer!==0&&G.speed>0.05&&!G.paused)?steer*15:0;
+ G.tilt+=(tiltTarget-G.tilt)*Math.min(1,dt*10);
+ /* road + scenery scroll tied to real speed */
+ G.scroll+=dt*460*G.speed;
+ $("road").style.backgroundPosition="33% "+(G.scroll%56)+"px,66% "+(G.scroll%56)+"px";
+ document.querySelectorAll(".curb").forEach(function(c){c.style.backgroundPosition="0 "+(G.scroll%48)+"px"});
+ if(G.scenery)G.scenery.forEach(function(it){
+   it.y+=dt*46*G.speed;if(it.y>104)it.y-=112;
+   it.el.style.top=it.y+"%";
+ });
+ /* cones to dodge */
+ if(!G.paused&&G.speed>0.1){
+   G.coneTimer-=dt;
+   if(G.coneTimer<=0){G.coneTimer=2.2+Math.random()*1.6;spawnCone()}
+ }
+ G.cones=G.cones.filter(function(c){
+   c.y+=dt*44*G.speed;
+   c.el.style.top=c.y+"%";c.el.style.left=c.x+"%";
+   if(!c.hit&&c.y>74&&c.y<88&&Math.abs(c.x-G.x)<8.5&&G.speed>0.1){
+     c.hit=true;c.el.style.transform="rotate(80deg)";c.el.style.opacity=".55";
+     if(Date.now()>=G.invincibleUntil){
+       G.slowUntil=Date.now()+1500;beep(200,.25);
+       if(navigator.vibrate)navigator.vibrate(120);
+       $("race-msg").textContent="🚧 撞到三角錐！減速了！";
+     }else{$("race-msg").textContent="⭐ 無敵模式，撞開三角錐！"}
+   }
+   if(c.y>106){c.el.remove();return false}
+   return true;
+ });
+ /* opponents */
+ G.players.forEach(function(p){
+   if(p.ai){
+     if(p.fuel>0&&!p.stopped){p.fuel-=dt;p.dist+=dt*11*p.car.speed*DIFF[G.diff].ai*p.pace}
+     if(p.fuel<=0&&!p.refueling){p.refueling=true;later(function(){p.fuel=20+Math.random()*25;p.refueling=false},4000+Math.random()*4000)}
+     if(Math.random()<dt*0.25)p.tx=[28,50,72][Math.floor(Math.random()*3)];
+     if(p.tx===undefined)p.tx=p.x||50;
+     p.x=(p.x||50)+Math.max(-22*dt,Math.min(22*dt,p.tx-(p.x||50)));
+   }
+ });
+ G.players[0].dist=G.dist;G.players[0].x=G.x;
+ if(raceElapsed>=G.obstacleAt&&!G.paused){G.obstacleAt+=20;obstacleEvent()}
+ renderKarts();updateHUD();
+}
+function spawnCone(){
+ var el=document.createElement("div");el.className="cone";el.textContent="🚧";
+ $("cones").appendChild(el);
+ G.cones.push({el:el,x:[28,50,72][Math.floor(Math.random()*3)]+(Math.random()*8-4),y:-8,hit:false});
 }
 function rankOf(){
  var sorted=G.players.slice().sort(function(a,b){return b.dist-a.dist});
@@ -525,21 +601,47 @@ function updateHUD(){
  $("ctl-banana").disabled=G.bananas<=0||G.paused;
 }
 function renderKarts(){
- var box=$("karts");box.innerHTML="";
- var maxD=Math.max.apply(null,G.players.map(function(p){return p.dist}).concat([1]));
+ var box=$("karts");
  G.players.forEach(function(p){
-   var d=document.createElement("div");
-   d.className="kart"+(p.me?" me":"")+(p.crashed?" crashed":"")+((p.me&&Date.now()<G.invincibleUntil)?" invincible":"");
-   var laneX=[26,50,74][p.lane||1];
-   var rel=p.me?8:8+((p.dist-G.dist)/60)*70;
-   rel=Math.max(2,Math.min(78,rel));
-   d.style.left=laneX+"%";d.style.bottom=rel+"%";
-   d.innerHTML='<div class="head">'+p.animal.face+'</div><div class="body">'+p.car.art+'</div><span class="tag">'+p.name+'</span>';
-   box.appendChild(d);
+   if(!p.el){
+     var d=document.createElement("div");
+     d.innerHTML='<div class="head">'+p.animal.face+'</div><div class="body">'+p.car.art+'</div><span class="tag">'+p.name+'</span>';
+     box.appendChild(d);p.el=d;
+   }
+   p.el.className="kart"+(p.me?" me":"")+(p.crashed?" crashed":"")+((p.me&&Date.now()<G.invincibleUntil)?" invincible":"");
+   var rel=p.me?7:7+((p.dist-G.dist)/55)*62;
+   rel=Math.max(1,Math.min(70,rel));
+   var scale=p.me?1:Math.max(0.72,Math.min(1.05,0.82+rel/160));
+   p.el.style.left=(p.x||50)+"%";
+   p.el.style.bottom=rel+"%";
+   p.el.style.transform="rotate("+(p.me?G.tilt:0)+"deg) scale("+scale+")";
+   p.el.style.zIndex=p.me?6:3;
  });
+ var sp=$("speedo");if(sp)sp.textContent=Math.round(G.speed*88)+" km/h";
 }
-$("ctl-left").onclick=function(){if(G.lane>0)G.lane--;beep(500,.06);renderKarts()};
-$("ctl-right").onclick=function(){if(G.lane<2)G.lane++;beep(500,.06);renderKarts()};
+function bindSteer(id,dir){
+ var b=$(id);
+ function on(e){e.preventDefault();G.steer=dir;b.classList.add("held");if(G.speed>0.05)beep(500,.05)}
+ function off(){if(G.steer===dir)G.steer=0;b.classList.remove("held")}
+ b.addEventListener("pointerdown",on);
+ b.addEventListener("pointerup",off);
+ b.addEventListener("pointerleave",off);
+ b.addEventListener("pointercancel",off);
+ b.addEventListener("contextmenu",function(e){e.preventDefault()});
+}
+bindSteer("ctl-left",-1);bindSteer("ctl-right",1);
+(function(){
+ var wrap=$("roadwrap");
+ function posX(e){var r=wrap.getBoundingClientRect();return Math.max(21,Math.min(79,(e.clientX-r.left)/r.width*100))}
+ wrap.addEventListener("pointerdown",function(e){G.dragX=posX(e)});
+ wrap.addEventListener("pointermove",function(e){if(G.dragX!==null)G.dragX=posX(e)});
+ ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+   wrap.addEventListener(ev,function(){G.dragX=null})});
+ document.addEventListener("keydown",function(e){
+   if(e.key==="ArrowLeft")G.steer=-1;if(e.key==="ArrowRight")G.steer=1});
+ document.addEventListener("keyup",function(e){
+   if((e.key==="ArrowLeft"&&G.steer===-1)||(e.key==="ArrowRight"&&G.steer===1))G.steer=0});
+})();
 $("ctl-banana").onclick=function(){
  if(G.bananas<=0)return;G.bananas--;
  var ahead=G.players.filter(function(p){return !p.me}).sort(function(a,b){return Math.abs(a.dist-G.dist)-Math.abs(b.dist-G.dist)})[0];
@@ -565,13 +667,13 @@ function hitByBanana(){
 function showOverlay(html){$("sheet").innerHTML=html;$("overlay").classList.add("on")}
 function hideOverlay(){$("overlay").classList.remove("on")}
 function obstacleEvent(){
- G.paused=true;$("road").classList.remove("moving");
+ G.paused=true;
  $("gate").style.top="38%";beep(300,.2);
  later(function(){
    $("gate").style.top="-60px";
    var outcomes=["quiz","banana","star"];
    var result=pick(outcomes);
-   var finalDeg={quiz:720,banana:480,star:600}[result]+Math.floor(Math.random()*60)-30;
+   var finalDeg={quiz:0,banana:240,star:120}[result]+720+Math.floor(Math.random()*60)-30;
    showOverlay('<h2>🚧 撞到障礙物！<br>轉盤決定命運…</h2><div class="pointer">▼</div>'+
      '<div id="wheel"><span class="seg" style="transform:translate(-50%,-50%) rotate(0deg) translateY(-62px)">中</span>'+
      '<span class="seg" style="transform:translate(-50%,-50%) rotate(120deg) translateY(-62px)">⭐</span>'+
@@ -590,11 +692,11 @@ function obstacleEvent(){
  },850);
 }
 function resumeDriving(){
- hideOverlay();G.paused=false;$("road").classList.add("moving");
+ hideOverlay();G.paused=false;
  $("race-msg").textContent="繼續駕駛！";updateHUD();
 }
 function obstacleQuiz(fromWheel){
- G.paused=true;$("road").classList.remove("moving");
+ G.paused=true;
  var q=makeQuestion();quizState={locked:false};
  showOverlay('<h2>「中」中文字考題</h2>'+
   '<div class="prompt"><div class="pic q-pic"></div><div class="en q-en"></div><div class="hint q-hint"></div></div>'+
@@ -614,7 +716,7 @@ function crashCar(){
  later(function(){me.crashed=false;renderKarts();resumeDriving()},2000);
 }
 function refuelQuiz(){
- if(G.paused)return;G.paused=true;$("road").classList.remove("moving");
+ if(G.paused)return;G.paused=true;
  $("race-msg").textContent="⛽ 沒油了！15秒答題補油！";speak("Out of fuel! Answer questions!","en-US");
  var gained=0,left=15;
  showOverlay('<h2>⛽ 沒油了！補油答題</h2><div class="timer" id="refuel-timer">15</div>'+
@@ -638,7 +740,7 @@ function refuelQuiz(){
  },1000);
 }
 function finishRace(){
- G.finished=true;clearTimers();hideOverlay();
+ G.finished=true;clearTimers();hideOverlay();if(G.raf)cancelAnimationFrame(G.raf);G.raf=null;
  var sorted=G.players.slice().sort(function(a,b){return b.dist-a.dist});
  $("rank-list").innerHTML=sorted.map(function(p,i){
    return '<div class="'+(p.me?"me":"")+'"><span>'+["🥇","🥈","🥉","4️⃣"][i]+" "+p.animal.face+" "+p.name+'</span><span>'+Math.round(p.dist)+' m</span></div>';
