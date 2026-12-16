@@ -229,9 +229,48 @@ var $=function(id){return document.getElementById(id)};
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active")});$(id).classList.add("active")}
-function speak(text,lang){if(window.__soundOff)return;try{var u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=0.82;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speak(text,lang){if(window.__soundOff)return;try{var u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=0.82;
+ u.onend=function(){if(AC&&AC.state!=="running")AC.resume()};
+ u.onerror=function(){if(AC&&AC.state!=="running")AC.resume()};
+ speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 var AC=null;
-function beep(f,d){if(window.__soundOff)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=="running")AC.resume();var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function ensureAC(){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state!=="running"){var p=AC.resume();if(p&&p.catch)p.catch(function(){})}
+    return AC;
+  }catch(e){return null}
+}
+/* iOS leaves the audio engine "interrupted" after speech; only schedule
+   sounds once it is actually running, otherwise they are silently lost. */
+function withAC(fn){
+  var ac=ensureAC();if(!ac)return;
+  if(ac.state==="running"){fn(ac);return}
+  var p=ac.resume();
+  if(p&&p.then){p.then(function(){if(ac.state==="running")fn(ac)}).catch(function(){})}
+}
+function unlockAudio(){
+  var ac=ensureAC();if(!ac)return;
+  try{
+    var buf=ac.createBuffer(1,1,22050),src=ac.createBufferSource();
+    src.buffer=buf;src.connect(ac.destination);src.start(0);
+  }catch(e){}
+}
+document.addEventListener("pointerdown",unlockAudio);
+document.addEventListener("touchend",unlockAudio);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&AC&&AC.state!=="running")AC.resume();
+});
+function beep(f,d){
+  if(window.__soundOff)return;
+  withAC(function(ac){
+    var o=ac.createOscillator(),g=ac.createGain();
+    o.frequency.value=f;
+    g.gain.setValueAtTime(0.22,ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+d);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);
+  });
+}
 function cheer(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.25)},i*110)})}
 
 var G=null;
@@ -258,17 +297,9 @@ var MELODY=[523,587,659,784,659,587,523,587,659,659,587,523,440,523,587,523,
             523,587,659,784,880,784,659,587,659,587,523,587,523,0,523,0];
 var BASS=[131,0,196,0,175,0,196,0,131,0,196,0,147,0,196,0,
           131,0,196,0,175,0,196,0,131,0,147,0,131,0,131,0];
-function ensureAC(){
-  try{
-    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-    if(AC.state!=="running")AC.resume();
-    return AC;
-  }catch(e){return null}
-}
 function startEngine(){
   if(engineNodes||window.__soundOff)return;
-  var ac=ensureAC();if(!ac)return;
-  try{
+  withAC(function(ac){ try{
     var osc=ac.createOscillator(),osc2=ac.createOscillator(),
         filter=ac.createBiquadFilter(),gain=ac.createGain();
     osc.type="sawtooth";osc.frequency.value=55;
@@ -278,16 +309,23 @@ function startEngine(){
     osc.connect(filter);osc2.connect(filter);filter.connect(gain);gain.connect(ac.destination);
     osc.start();osc2.start();
     engineNodes={osc:osc,osc2:osc2,filter:filter,gain:gain};
-  }catch(e){}
+  }catch(e){} });
 }
+var lastEngineTry=0;
 function updateEngine(){
-  if(!engineNodes)return;
+  if(!engineNodes){
+    if(!window.__soundOff&&!G.finished&&Date.now()-lastEngineTry>600){
+      lastEngineTry=Date.now();startEngine();
+    }
+    return;
+  }
+  if(AC&&AC.state!=="running"){AC.resume();return}
   var ac=AC,sp=G.speed||0,duck=G.paused?0.35:1;
   var f=52+sp*105+(G.countdown?18:0);
   engineNodes.osc.frequency.setTargetAtTime(f,ac.currentTime,0.08);
   engineNodes.osc2.frequency.setTargetAtTime(f/2,ac.currentTime,0.08);
   engineNodes.filter.frequency.setTargetAtTime(320+sp*700,ac.currentTime,0.1);
-  engineNodes.gain.gain.setTargetAtTime((0.012+sp*0.035)*duck,ac.currentTime,0.12);
+  engineNodes.gain.gain.setTargetAtTime((0.03+sp*0.07)*duck,ac.currentTime,0.12);
 }
 function stopEngine(){
   if(!engineNodes)return;
@@ -298,14 +336,13 @@ function stopEngine(){
 }
 function note(freq,dur,type,vol){
   if(!freq||window.__soundOff)return;
-  var ac=ensureAC();if(!ac)return;
-  try{
+  withAC(function(ac){ try{
     var o=ac.createOscillator(),g=ac.createGain();
     o.type=type;o.frequency.value=freq;
     g.gain.setValueAtTime(vol,ac.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur);
     o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur);
-  }catch(e){}
+  }catch(e){} });
 }
 function startMusic(){
   if(musicIv||window.__soundOff)return;
@@ -313,8 +350,8 @@ function startMusic(){
   musicIv=setInterval(function(){
     if(window.__soundOff||G.finished)return;
     var duck=G.paused?0.4:1;
-    note(MELODY[musicStep%MELODY.length],0.34,"triangle",0.05*duck);
-    if(musicStep%2===0)note(BASS[(musicStep/2)%BASS.length],0.5,"sine",0.055*duck);
+    note(MELODY[musicStep%MELODY.length],0.34,"triangle",0.1*duck);
+    if(musicStep%2===0)note(BASS[(musicStep/2)%BASS.length],0.5,"sine",0.1*duck);
     musicStep++;
   },300);
 }
@@ -327,7 +364,7 @@ $("soundbtn").onclick=function(){
   if(window.__soundOff){stopRaceAudio();try{speechSynthesis.cancel()}catch(e){}}
   else if($("scr-race").classList.contains("active")&&!G.finished){startRaceAudio()}
 };
-document.addEventListener("pointerdown",function(){ensureAC()},{once:false});
+
 
 /* ---------- HOME ---------- */
 $("mode-single").onclick=function(){G.mode="single";$("mode-single").classList.add("sel");$("mode-multi").classList.remove("sel");beep(700,.08)};
