@@ -175,6 +175,24 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
  .poster-deck{padding:8px}.poster-deck .row{margin-bottom:7px}.poster-sun{font-size:32px}
 }
 
+
+/* select preview stage */
+.pv-stage{position:relative;width:100%;border-radius:22px;overflow:hidden;text-align:center;padding:6px 0 8px;
+ background:linear-gradient(180deg,#5fc4ff 0%,#bdeaff 55%,#8fe08a 56%,#57b957 100%);
+ box-shadow:0 7px 0 rgba(33,48,77,.22),inset 0 0 0 3px rgba(255,255,255,.6)}
+.pv-stage::before{content:"☁️";position:absolute;left:10px;top:6px;font-size:26px;opacity:.9}
+.pv-stage::after{content:"☀️";position:absolute;right:10px;top:6px;font-size:26px}
+.pv-hero{position:relative;z-index:2;line-height:1}
+.pv-head{display:block;font-size:clamp(46px,13vw,62px);position:relative;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.pv-car{display:block;font-size:clamp(62px,18vw,86px);margin-top:-30px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
+.pv-hero.pop{animation:pvPop .38s ease-out}
+@keyframes pvPop{0%{transform:scale(.82) translateY(8px)}55%{transform:scale(1.1) translateY(-6px)}100%{transform:scale(1)}}
+.pv-floor{height:14px;margin:2px 14% 6px;border-radius:4px;transform:perspective(120px) rotateX(40deg);
+ background:repeating-conic-gradient(#222 0 25%,#fff 0 50%) 0 0/14px 14px;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.pv-name{display:inline-block;background:rgba(20,40,80,.85);color:#ffd93d;font-weight:900;font-size:17px;
+ border-radius:999px;padding:3px 18px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+@media (max-height:640px){.pv-head{font-size:40px}.pv-car{font-size:56px;margin-top:-24px}.pv-name{font-size:15px}}
+
 @media (max-height:620px){
  h1{font-size:26px}.racer{font-size:28px}.btn{padding:9px 4px;font-size:16px}.btn.big{padding:11px;font-size:19px}
  .prompt .pic{font-size:40px;min-height:44px}.opt{font-size:28px;padding:9px 4px}
@@ -242,6 +260,11 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
 <section class="screen" id="scr-select">
   <h1>Choose Your Racer!</h1>
   <div class="timer" id="select-timer">5</div>
+  <div class="pv-stage">
+    <div class="pv-hero" id="pv-hero"><span class="pv-head" id="pv-head">🐼</span><span class="pv-car" id="pv-car">🏎️</span></div>
+    <div class="pv-floor"></div>
+    <span class="pv-name" id="pv-name">Panda · Kart</span>
+  </div>
   <div class="card">
     <p class="label">Animal</p>
     <div class="grid animals" id="animal-grid"></div>
@@ -562,21 +585,28 @@ function upsertRemote(id,m){
 }
 
 /* ---------- SELECT (5s) ---------- */
+function updatePreview(){
+ $("pv-head").textContent=G.animal.face;
+ $("pv-car").textContent=G.car.art;
+ $("pv-name").textContent=G.animal.en+" · "+G.car.en;
+ var h=$("pv-hero");h.classList.remove("pop");void h.offsetWidth;h.classList.add("pop");
+}
 function startSelect(){
  clearTimers();show("scr-select");
  var ag=$("animal-grid"),cg=$("car-grid");ag.innerHTML="";cg.innerHTML="";
  ANIMALS.forEach(function(a){
    var b=document.createElement("button");b.className="pick"+(a===G.animal?" sel":"");
    b.innerHTML='<span class="face">'+a.face+'</span><span class="nm">'+a.en+'</span>';
-   b.onclick=function(){G.animal=a;ag.querySelectorAll(".pick").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");beep(800,.08);speak(a.en,"en-US")};
+   b.onclick=function(){G.animal=a;ag.querySelectorAll(".pick").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");updatePreview();beep(800,.08);speak(a.en,"en-US")};
    ag.appendChild(b);
  });
  CARS.forEach(function(c){
    var b=document.createElement("button");b.className="pick"+(c===G.car?" sel":"");
    b.innerHTML='<span class="carart">'+c.art+'</span><span class="nm">'+c.en+'</span>';
-   b.onclick=function(){G.car=c;cg.querySelectorAll(".pick").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");beep(800,.08)};
+   b.onclick=function(){G.car=c;cg.querySelectorAll(".pick").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");updatePreview();beep(800,.08);speak(c.en,"en-US")};
    cg.appendChild(b);
  });
+ updatePreview();
  var left=5;$("select-timer").textContent=left;$("select-timer").classList.remove("urgent");
  speak("Choose your animal and car!","en-US");
  var iv=every(function(){
