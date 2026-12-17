@@ -348,18 +348,28 @@ function speak(text,lang){if(window.__soundOff)return;
     speechSynthesis.speak(u)}catch(e){}
  },220);
 }
-/* English prompt first, then the Chinese reading at the end */
+/* English prompt first, then the Chinese reading at the end.
+   Chained via onend: iOS truncates queued utterances of different
+   languages, so never queue both at once. */
 function speakPrompt(enText,zhText){if(window.__soundOff)return;
  var my=++speechToken;
  try{speechSynthesis.cancel()}catch(e){}
  setTimeout(function(){
    if(my!==speechToken||window.__soundOff)return;
    try{
+     var done=false;
+     var speakZh=function(){
+       if(done||my!==speechToken||window.__soundOff)return;done=true;
+       try{var u2=new SpeechSynthesisUtterance(zhText);u2.lang="zh-TW";u2.rate=0.72;
+        u2.onend=function(){if(AC&&AC.state!=="running")AC.resume()};
+        u2.onerror=function(){if(AC&&AC.state!=="running")AC.resume()};
+        speechSynthesis.speak(u2)}catch(e){}
+     };
      var u1=new SpeechSynthesisUtterance(enText);u1.lang="en-US";u1.rate=0.82;
-     var u2=new SpeechSynthesisUtterance(zhText);u2.lang="zh-TW";u2.rate=0.72;
-     u2.onend=function(){if(AC&&AC.state!=="running")AC.resume()};
-     u2.onerror=function(){if(AC&&AC.state!=="running")AC.resume()};
-     speechSynthesis.speak(u1);speechSynthesis.speak(u2);
+     u1.onend=speakZh;u1.onerror=speakZh;
+     speechSynthesis.speak(u1);
+     /* fallback if onend never fires on iOS */
+     setTimeout(speakZh,Math.max(1600,enText.length*95));
    }catch(e){}
  },380);
 }
