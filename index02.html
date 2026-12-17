@@ -39,7 +39,7 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
 .grid{display:grid;gap:8px;width:100%}
 .grid.animals{grid-template-columns:repeat(3,1fr)}
 .grid.cars{grid-template-columns:repeat(4,1fr)}
-.pick{border:0;border-radius:16px;background:#fff;padding:8px 2px;font:inherit;cursor:pointer;box-shadow:0 5px 0 rgba(33,48,77,.22);text-align:center;line-height:1.15}
+.pick{border:0;border-radius:16px;background:#fff;padding:8px 2px;font:inherit;color:#21304d;cursor:pointer;box-shadow:0 5px 0 rgba(33,48,77,.22);text-align:center;line-height:1.15}
 .pick .face{font-size:34px;display:block}
 .pick .nm{font-size:13px;font-weight:800;display:block}
 .pick.sel{background:#ffd93d;outline:3px solid #ff5d47}
@@ -183,8 +183,8 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
 .pv-stage::before{content:"☁️";position:absolute;left:10px;top:6px;font-size:26px;opacity:.9}
 .pv-stage::after{content:"☀️";position:absolute;right:10px;top:6px;font-size:26px}
 .pv-hero{position:relative;z-index:2;line-height:1}
-.pv-head{display:block;font-size:clamp(46px,13vw,62px);position:relative;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
-.pv-car{display:block;font-size:clamp(62px,18vw,86px);margin-top:-30px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
+.pv-head{display:block;font-size:clamp(42px,12vw,54px);position:relative;z-index:2;filter:drop-shadow(0 4px 4px rgba(0,0,0,.25))}
+.pv-car{display:block;font-size:clamp(58px,16.5vw,78px);margin-top:-34px;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}
 .pv-hero.pop{animation:pvPop .38s ease-out}
 @keyframes pvPop{0%{transform:scale(.82) translateY(8px)}55%{transform:scale(1.1) translateY(-6px)}100%{transform:scale(1)}}
 .pv-floor{height:14px;margin:2px 14% 6px;border-radius:4px;transform:perspective(120px) rotateX(40deg);
@@ -259,7 +259,7 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
 <!-- SELECT -->
 <section class="screen" id="scr-select">
   <h1>Choose Your Racer!</h1>
-  <div class="timer" id="select-timer">5</div>
+  <div class="timer" id="select-timer">10</div>
   <div class="pv-stage">
     <div class="pv-hero" id="pv-hero"><span class="pv-head" id="pv-head">🐼</span><span class="pv-car" id="pv-car">🏎️</span></div>
     <div class="pv-floor"></div>
@@ -273,7 +273,7 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
     <p class="label">Vehicle</p>
     <div class="grid cars" id="car-grid"></div>
   </div>
-  <p class="note">Choose in 5 seconds — time up means auto-pick!</p>
+  <p class="note">Choose in 10 seconds — time up means auto-pick!</p>
 </section>
 
 <!-- QUIZ (fuel) -->
@@ -584,7 +584,7 @@ function upsertRemote(id,m){
  if(m.name)p.name=m.name;
 }
 
-/* ---------- SELECT (5s) ---------- */
+/* ---------- SELECT (10s) ---------- */
 function updatePreview(){
  $("pv-head").textContent=G.animal.face;
  $("pv-car").textContent=G.car.art;
@@ -607,7 +607,7 @@ function startSelect(){
    cg.appendChild(b);
  });
  updatePreview();
- var left=5;$("select-timer").textContent=left;$("select-timer").classList.remove("urgent");
+ var left=10;$("select-timer").textContent=left;$("select-timer").classList.remove("urgent");
  speak("Choose your animal and car!","en-US");
  var iv=every(function(){
    left--;$("select-timer").textContent=Math.max(0,left);
