@@ -319,8 +319,8 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
   <div class="racers"><span class="racer">🏆</span><span class="racer">🎉</span><span class="racer">⭐</span></div>
   <div class="card"><div class="rank" id="rank-list"></div></div>
   <div class="feedback" id="finish-msg"></div>
-  <button class="btn big" id="btn-again">Play Again?</button>
-  <button class="btn green" id="btn-home" style="width:100%">🏠 Home</button>
+  <button class="btn big" id="btn-again" style="width:100%;flex:none">Play Again?</button>
+  <button class="btn green" id="btn-home" style="width:100%;flex:none">🏠 Home</button>
 </section>
 
 <!-- OVERLAY -->
@@ -417,7 +417,7 @@ var G=null;
 function newGame(){
  return {mode:"single",diff:"easy",animal:ANIMALS[0],car:CARS[0],fuel:0,bananas:0,invincibleUntil:0,
  lane:1,dist:0,raceLeft:180,obstacleAt:20,paused:false,finished:false,
- players:[],isHost:false,peer:null,conns:{},myId:"me",roomCode:"",quizDone:{},timers:[]};
+ players:[],isHost:false,peer:null,conns:{},myId:"me",roomCode:"",quizDone:{},timers:[],stats:{total:0,wrong:0,timeMs:0}};
 }
 G=newGame();
 function later(fn,ms){var t=setTimeout(fn,ms);G.timers.push(t);return t}
@@ -676,7 +676,17 @@ function startSelect(){
 
 /* ---------- QUIZ ENGINE ---------- */
 var quizState=null;
+function targetRank(){
+ var st=G.stats||{total:0,wrong:0,timeMs:0};
+ if(!st.total)return 2;
+ var rate=st.wrong/st.total,avg=st.timeMs/st.total;
+ if(rate<0.05)return avg<=4000?1:2;
+ if(rate<=0.15)return 2;
+ if(rate<=0.40)return 3;
+ return 4;
+}
 function renderQuestion(container,q,onAnswer){
+ var qStart=Date.now();
  var pic=container.querySelector(".q-pic"),en=container.querySelector(".q-en"),
      hint=container.querySelector(".q-hint"),opts=container.querySelector(".q-opts"),
      fb=container.querySelector(".q-feedback");
@@ -689,6 +699,8 @@ function renderQuestion(container,q,onAnswer){
    b.onclick=function(){
      if(quizState&&quizState.locked)return;
      if(quizState)quizState.locked=true;
+     G.stats.total++;G.stats.timeMs+=Date.now()-qStart;
+     if(w.zh!==q.target.zh)G.stats.wrong++;
      if(w.zh===q.target.zh){b.classList.add("right");fb.textContent="🎉 Correct! "+q.target.zh+" ("+q.target.py+")";beep(1046,.18);speak(q.target.zh,"zh-TW");onAnswer(true)}
      else{b.classList.add("wrong");
        opts.querySelectorAll(".opt").forEach(function(x){if(x.textContent===q.target.zh)x.classList.add("right")});
@@ -885,12 +897,23 @@ function stepRace(dt){
    return true;
  });
  /* opponents */
+ var aiSorted=G.players.filter(function(p){return p.ai}).sort(function(a,b){return b.dist-a.dist});
+ var aheadWanted=G.mode==="single"?targetRank()-1:-1;
  G.players.forEach(function(p){
    if(p.ai){
      if(!p.slowUntil)p.slowUntil=0;
      if(Math.random()<dt*0.045&&Date.now()>p.slowUntil){p.slowUntil=Date.now()+2000}
      var aiSlow=Date.now()<p.slowUntil?0.3:1;
-     if(p.fuel>0&&!p.stopped){p.fuel-=dt;p.dist+=dt*11*p.car.speed*DIFF[G.diff].ai*p.pace*aiSlow}
+     var band=1;
+     if(aheadWanted>=0){
+       var aiIdx=aiSorted.indexOf(p),shouldAhead=aiIdx<aheadWanted;
+       var gap=p.dist-G.dist;
+       if(shouldAhead&&gap<55)band=1.45;
+       else if(shouldAhead&&gap>170)band=0.55;
+       else if(!shouldAhead&&gap>-55)band=0.42;
+       else if(!shouldAhead&&gap<-190)band=1.3;
+     }
+     if(p.fuel>0&&!p.stopped){p.fuel-=dt;p.dist+=dt*11*p.car.speed*DIFF[G.diff].ai*p.pace*aiSlow*band}
      if(p.fuel<=0&&!p.refueling){p.refueling=true;later(function(){p.fuel=20+Math.random()*25;p.refueling=false},4000+Math.random()*4000)}
      if(Math.random()<dt*0.25)p.tx=[28,50,72][Math.floor(Math.random()*3)];
      if(p.tx===undefined)p.tx=p.x||50;
@@ -1101,6 +1124,7 @@ function obstacleQuiz(fromWheel){
    ql--;var el=$("quiz-limit");
    if(el){el.textContent=Math.max(0,ql);el.classList.toggle("urgent",ql<=3)}
    if(ql<=0&&!answered){answered=true;clearInterval(qiv);
+     G.stats.total++;G.stats.wrong++;G.stats.timeMs+=10000;
      if(quizState)quizState.locked=true;
      hideOverlay();crashCar();
      $("race-msg").textContent="⏰ Time up! Back to driving!";
@@ -1155,6 +1179,13 @@ function refuelQuiz(){
 }
 function finishRace(outOfFuel){
  G.finished=true;clearTimers();hideOverlay();stopRaceAudio();if(G.raf)cancelAnimationFrame(G.raf);G.raf=null;
+ if(G.mode==="single"&&G.players.length>1){
+   var tr=targetRank(),ais=G.players.filter(function(p){return p.ai}).sort(function(a,b){return b.dist-a.dist});
+   ais.forEach(function(p,i){
+     if(i<tr-1)p.dist=Math.max(p.dist,G.dist+45*(tr-1-i)+Math.random()*25);
+     else p.dist=Math.min(p.dist,Math.max(0,G.dist-45*(i-(tr-2))-Math.random()*25));
+   });
+ }
  var sorted=G.players.slice().sort(function(a,b){return b.dist-a.dist});
  $("rank-list").innerHTML=sorted.map(function(p,i){
    return '<div class="'+(p.me?"me":"")+'"><span>'+["🥇","🥈","🥉","4️⃣"][i]+" "+p.animal.face+" "+p.name+'</span><span>'+Math.round(p.dist)+' m</span></div>';
