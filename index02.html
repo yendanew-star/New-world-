@@ -838,20 +838,16 @@ function beginRace(){
  },600);
 }
 function buildScenery(){
- var box=$("scenery");box.innerHTML="";G.scenery=[];
- var icons=["🌳","🌼","🌲","🌻","🍄","🌷"];
- for(var i=0;i<10;i++){
-   var el=document.createElement("div");el.className="scenery";
-   el.textContent=icons[i%icons.length];
-   var leftSide=i%2===0;
-   var sy=28+i*7;
-   el.style.top=sy+"%";
-   el.style.transform="scale("+(0.15+Math.max(0,sy-24)/55)+")";
-   el.style.left=leftSide?(15-sy*0.17)+"%":"auto";
-   el.style.right=leftSide?"auto":(15-sy*0.17)+"%";
-   box.appendChild(el);
-   G.scenery.push({el:el,y:28+i*7,left:leftSide});
- }
+ /* roadside is drawn on the canvas now (shops + lamps, curve-aligned);
+    the old floating tree/flower icons overlapped the shops, so none are added */
+ var box=$("scenery");if(box)box.innerHTML="";G.scenery=[];
+}
+/* road geometry at a screen y (top %): same curve/perspective as drawRoad,
+   so karts and cones stay on the road through bends */
+function roadGeomAtY(y){
+ var t=Math.max(0,Math.min(1,(y-27)/73));
+ t=Math.pow(t,1/2.1);
+ return {t:t,center:50+(G.curvePct||0)*Math.pow(1-t,2.2),half:3.5+45*Math.pow(t,1.6)};
 }
 function stepRace(dt){
  updateEngine();
@@ -897,9 +893,9 @@ function stepRace(dt){
  }
  G.cones=G.cones.filter(function(c){
    c.y+=dt*44*G.speed;
-   var cpersp=0.3+0.7*Math.max(0,Math.min(1,c.y/92));
+   var crg=roadGeomAtY(c.y);
    c.el.style.top=c.y+"%";
-   c.el.style.left=(50+(c.x-50)*cpersp+(G.curvePct||0)*Math.pow(Math.max(0,(92-c.y)/92),2))+"%";
+   c.el.style.left=(crg.center+(c.x-50)*(crg.half/48.5))+"%";
    if(!c.hit)c.el.style.transform="scale("+(0.12+Math.max(0,c.y-22)/60)+")";
    if(!c.hit&&c.y>74&&c.y<88&&Math.abs(c.x-G.x)<8.5&&G.speed>0.1){
      c.hit=true;c.el.style.transform="rotate(80deg)";c.el.style.opacity=".55";
@@ -1092,7 +1088,8 @@ function renderKarts(){
    }
    var depth=Math.max(0,Math.min(1,rel/78));
    var scale=p.me?1.28:Math.max(0.42,1.22-depth*0.78);
-   var screenX=50+((p.x||50)-50)*(1-depth*0.74)+(G.curvePct||0)*Math.pow(depth,2.2);
+   var krg=roadGeomAtY(100-rel);
+   var screenX=krg.center+((p.x||50)-50)*(krg.half/48.5);
    p.el.style.left=screenX+"%";
    p.el.style.bottom=rel+"%";
    p.el.style.transform="rotate("+(p.me?G.tilt:0)+"deg) scale("+scale+")";
