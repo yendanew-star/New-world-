@@ -341,14 +341,22 @@ function speak(text,lang){if(window.__soundOff)return;try{var u=new SpeechSynthe
  u.onerror=function(){if(AC&&AC.state!=="running")AC.resume()};
  speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 /* English prompt first, then the Chinese reading at the end */
-function speakPrompt(enText,zhText){if(window.__soundOff)return;try{
- speechSynthesis.cancel();
- var u1=new SpeechSynthesisUtterance(enText);u1.lang="en-US";u1.rate=0.82;
- var u2=new SpeechSynthesisUtterance(zhText);u2.lang="zh-TW";u2.rate=0.72;
- u2.onend=function(){if(AC&&AC.state!=="running")AC.resume()};
- u2.onerror=function(){if(AC&&AC.state!=="running")AC.resume()};
- speechSynthesis.speak(u1);speechSynthesis.speak(u2);
-}catch(e){}}
+var promptToken=0;
+function speakPrompt(enText,zhText){if(window.__soundOff)return;
+ var my=++promptToken;
+ try{speechSynthesis.cancel()}catch(e){}
+ /* iOS drops utterances queued immediately after cancel(); wait a beat */
+ setTimeout(function(){
+   if(my!==promptToken||window.__soundOff)return;
+   try{
+     var u1=new SpeechSynthesisUtterance(enText);u1.lang="en-US";u1.rate=0.82;
+     var u2=new SpeechSynthesisUtterance(zhText);u2.lang="zh-TW";u2.rate=0.72;
+     u2.onend=function(){if(AC&&AC.state!=="running")AC.resume()};
+     u2.onerror=function(){if(AC&&AC.state!=="running")AC.resume()};
+     speechSynthesis.speak(u1);speechSynthesis.speak(u2);
+   }catch(e){}
+ },380);
+}
 var AC=null;
 function ensureAC(){
   try{
@@ -1086,7 +1094,7 @@ function crashCar(){
 }
 function refuelQuiz(){
  if(G.paused)return;G.paused=true;
- $("race-msg").textContent="⛽ Out of fuel! Answer questions for 15 seconds!";speak("Out of fuel! Answer questions!","en-US");
+ $("race-msg").textContent="⛽ Out of fuel! Answer questions for 15 seconds!";beep(520,.2);
  var gained=0,left=15;
  showOverlay('<h2>⛽ Out of Fuel!</h2><div class="timer" id="refuel-timer">15</div>'+
   '<div class="fuellabel" id="refuel-gained">Fuel earned: 0 seconds (+3 each)</div>'+
