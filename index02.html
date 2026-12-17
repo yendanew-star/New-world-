@@ -122,6 +122,7 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
 .poster-sub{position:relative;z-index:3;margin:4px auto 0;background:rgba(20,40,80,.72);color:#fff;font-weight:800;
  font-size:13px;border-radius:999px;padding:3px 14px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .poster-scene{position:relative;z-index:2;flex:1;min-height:120px;width:100%}
+#homecanvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:14px}
 .poster-road{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);width:118%;height:88%;
  background:linear-gradient(180deg,#7a8494,#4c5566);
  clip-path:polygon(41% 0,59% 0,100% 100%,0 100%)}
@@ -219,7 +220,7 @@ input.code{width:100%;font:inherit;font-size:26px;font-weight:900;text-align:cen
   <h1 class="poster-title"><span class="t1">ANIMAL CHINESE</span><span class="t2">RACING</span></h1>
   <div class="poster-scene">
     <div class="speedlines"></div>
-    <div class="poster-road"></div>
+    <canvas id="homecanvas"></canvas>
     <span class="poster-flag" style="left:4%">🏁</span>
     <span class="poster-flag" style="right:4%;animation-delay:.3s">🏁</span>
     <span class="poster-side" style="left:3%">🐰🚗</span>
@@ -514,6 +515,12 @@ $("soundbtn").onclick=function(){
 };
 
 
+/* home poster uses the same street scene (curved road, lamps, dark shops) */
+setInterval(function(){
+  if(!$("scr-home").classList.contains("active"))return;
+  G.scroll=(G.scroll||0)+7;G.dist=(G.dist||0)+1.6;G.speed=0.55;
+  drawRoad($("homecanvas"),document.querySelector(".poster-scene"));
+},50);
 /* ---------- HOME ---------- */
 $("mode-single").onclick=function(){G.mode="single";$("mode-single").classList.add("sel");$("mode-multi").classList.remove("sel");beep(700,.08)};
 $("mode-multi").onclick=function(){G.mode="multi";$("mode-multi").classList.add("sel");$("mode-single").classList.remove("sel");beep(700,.08)};
@@ -942,9 +949,10 @@ function spawnCone(){
 }
 
 /* ---------- PSEUDO-3D ROAD (original art, behind-car view) ---------- */
-function drawRoad(){
-  var cv=$("roadcanvas");if(!cv||!cv.getContext)return;
-  var wrap=$("roadwrap"),W=wrap.clientWidth,H=wrap.clientHeight;
+function drawRoad(cv,wrap){
+  cv=cv||$("roadcanvas");wrap=wrap||$("roadwrap");
+  if(!cv||!cv.getContext||!wrap)return;
+  var W=wrap.clientWidth,H=wrap.clientHeight;
   if(!W||!H)return;
   if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
   var ctx=cv.getContext("2d");if(!ctx)return;
