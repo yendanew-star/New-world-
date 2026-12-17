@@ -340,6 +340,15 @@ function speak(text,lang){if(window.__soundOff)return;try{var u=new SpeechSynthe
  u.onend=function(){if(AC&&AC.state!=="running")AC.resume()};
  u.onerror=function(){if(AC&&AC.state!=="running")AC.resume()};
  speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* English prompt first, then the Chinese reading at the end */
+function speakPrompt(enText,zhText){if(window.__soundOff)return;try{
+ speechSynthesis.cancel();
+ var u1=new SpeechSynthesisUtterance(enText);u1.lang="en-US";u1.rate=0.82;
+ var u2=new SpeechSynthesisUtterance(zhText);u2.lang="zh-TW";u2.rate=0.72;
+ u2.onend=function(){if(AC&&AC.state!=="running")AC.resume()};
+ u2.onerror=function(){if(AC&&AC.state!=="running")AC.resume()};
+ speechSynthesis.speak(u1);speechSynthesis.speak(u2);
+}catch(e){}}
 var AC=null;
 function ensureAC(){
   try{
@@ -651,7 +660,7 @@ function renderQuestion(container,q,onAnswer){
    };
    opts.appendChild(b);
  });
- speak("Which one is "+q.target.en+"?","en-US");
+ speakPrompt("Which one is "+q.target.en+"?",q.target.zh);
  return {showHint:function(){hint.textContent="Pinyin: "+q.target.py}};
 }
 /* fuel quiz screen uses fixed ids; adapt via wrapper object */
@@ -675,7 +684,7 @@ function fuelQuizQuestion(){
    opts.appendChild(b);
  });
  $("btn-hint").onclick=function(){$("q-hint").textContent="Pinyin: "+q.target.py;beep(700,.08)};
- speak("Which one is "+q.target.en+"?","en-US");
+ speakPrompt("Which one is "+q.target.en+"?",q.target.zh);
 }
 function updateFuelUI(){
  $("fuel-label").textContent="⛽ Fuel: "+G.fuel+" seconds";
