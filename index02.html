@@ -713,7 +713,7 @@ function renderQuestion(container,q,onAnswer){
 }
 /* fuel quiz screen uses fixed ids; adapt via wrapper object */
 function fuelQuizQuestion(){
- var q=makeQuestion();quizState={locked:false};
+ var q=makeQuestion();quizState={locked:false};var qStart=Date.now();
  $("q-pic").textContent=(q.target.pic&&q.target.pic!=="⭐")?q.target.pic:"❓";
  $("q-en").textContent="Which one is “"+q.target.en+"”?";
  $("q-hint").textContent="";$("q-feedback").textContent="";
@@ -722,9 +722,10 @@ function fuelQuizQuestion(){
    var b=document.createElement("button");b.className="opt";b.textContent=w.zh;
    b.onclick=function(){
      if(quizState.locked)return;quizState.locked=true;
-     if(w.zh===q.target.zh){b.classList.add("right");G.fuel+=3;updateFuelUI();
-       $("q-feedback").textContent="🎉 +3 seconds of fuel! "+q.target.zh+" ("+q.target.py+")";beep(1046,.15);speak(q.target.zh,"zh-TW")}
-     else{b.classList.add("wrong");
+     G.stats.total++;G.stats.timeMs+=Date.now()-qStart;
+     if(w.zh===q.target.zh){b.classList.add("right");G.fuel+=15;G.fuelCorrect=(G.fuelCorrect||0)+1;updateFuelUI();
+       $("q-feedback").textContent="🎉 +15 seconds of fuel! "+q.target.zh+" ("+q.target.py+")";beep(1046,.15);speak(q.target.zh,"zh-TW")}
+     else{b.classList.add("wrong");G.stats.wrong++;
        opts.querySelectorAll(".opt").forEach(function(x){if(x.textContent===q.target.zh)x.classList.add("right")});
        $("q-feedback").textContent="The answer is "+q.target.zh+" ("+q.target.py+")";beep(220,.2);speak(q.target.zh,"zh-TW")}
      later(fuelQuizQuestion,650);
@@ -736,18 +737,18 @@ function fuelQuizQuestion(){
 }
 function updateFuelUI(){
  $("fuel-label").textContent="⛽ Fuel: "+G.fuel+" seconds";
- $("fuel-fill").style.width=Math.min(100,G.fuel/90*100)+"%";
+ $("fuel-fill").style.width=Math.min(100,G.fuel/180*100)+"%";
 }
 function startFuelQuiz(){
- show("scr-quiz");G.fuel=0;updateFuelUI();
- $("quiz-title").innerHTML='Answer for Fuel!<span class="en">+3 seconds for each correct answer</span>';
+ show("scr-quiz");G.fuel=0;G.fuelCorrect=0;updateFuelUI();
+ $("quiz-title").innerHTML='Answer for Fuel!<span class="en">+15 seconds for each correct answer · 11 correct = race leader!</span>';
  fuelQuizQuestion();
  var left=30;$("quiz-timer").textContent=left;$("quiz-timer").classList.remove("urgent");
  var iv=every(function(){
    left--;$("quiz-timer").textContent=Math.max(0,left);
    $("quiz-timer").classList.toggle("urgent",left<=5);
    if(left<=0){clearInterval(iv);quizState={locked:true};
-     $("q-feedback").textContent="⛽ You earned "+G.fuel+" seconds of fuel!";
+     $("q-feedback").textContent="⛽ You earned "+G.fuel+" seconds of fuel!"+((G.fuelCorrect||0)>=11?" 👑 You start as the leader!":"");
      cheer();
      if(G.mode==="multi"&&!G.isHost){netSend("host",{t:"quizDone",fuel:G.fuel});$("q-feedback").textContent+=" Waiting for other players…";
        later(function(){if(!G.finished&&$("scr-quiz").classList.contains("active"))beginRace()},8000);}
@@ -784,11 +785,12 @@ function setupPlayers(){
 function beginRace(){
  if($("scr-race").classList.contains("active")&&G.raf)return;
  clearTimers();hideOverlay();setupPlayers();
- G.dist=0;G.raceLeft=180;G.obstacleAt=20;G.paused=false;G.finished=false;
- G.x=50;G.steer=0;G.tilt=0;G.speed=0;G.scroll=0;G.cones=[];G.coneTimer=2.5;G.slowUntil=0;G.dragX=null;G.stranded=false;G.playerBottom=7;
+ G.dist=(G.fuelCorrect||0)>=11?150:0;G.raceLeft=180;G.obstacleAtDist=G.dist+220;G.paused=false;G.finished=false;
+ if(G.players[0])G.players[0].dist=G.dist;
+ G.x=50;G.steer=0;G.tilt=0;G.speed=0;G.scroll=0;G.cones=[];G.coneTimer=1.92;G.slowUntil=0;G.dragX=null;G.stranded=false;G.playerBottom=7;
  show("scr-race");
  G.countdown=true;G.paused=true;
- $("race-msg").textContent="🏁 Ready…";startRaceAudio();
+ $("race-msg").textContent=(G.fuelCorrect||0)>=11?"👑 You are the leader! Ready…":"🏁 Ready…";startRaceAudio();
  var cd=$("countdown");cd.className="on";
  [3,2,1].forEach(function(n,i){
    later(function(){
@@ -877,7 +879,7 @@ function stepRace(dt){
  /* cones to dodge */
  if(!G.paused&&G.speed>0.1){
    G.coneTimer-=dt;
-   if(G.coneTimer<=0){G.coneTimer=2.2+Math.random()*1.6;spawnCone()}
+   if(G.coneTimer<=0){G.coneTimer=(2.2+Math.random()*1.6)/1.3;spawnCone()}
  }
  G.cones=G.cones.filter(function(c){
    c.y+=dt*44*G.speed;
@@ -888,9 +890,9 @@ function stepRace(dt){
    if(!c.hit&&c.y>74&&c.y<88&&Math.abs(c.x-G.x)<8.5&&G.speed>0.1){
      c.hit=true;c.el.style.transform="rotate(80deg)";c.el.style.opacity=".55";
      if(Date.now()>=G.invincibleUntil){
-       G.slowUntil=Date.now()+1500;beep(200,.25);
+       G.slowUntil=Date.now()+1000;beep(200,.25);
        if(navigator.vibrate)navigator.vibrate(120);
-       $("race-msg").textContent="🚧 You hit a cone! Slow down!";
+       $("race-msg").textContent="🚧 You hit a cone! Slowed for 1 second!";
      }else{$("race-msg").textContent="⭐ Invincible! You smashed the cone!"}
    }
    if(c.y>106){c.el.remove();return false}
@@ -921,7 +923,7 @@ function stepRace(dt){
    }
  });
  G.players[0].dist=G.dist;G.players[0].x=G.x;
- if(raceElapsed>=G.obstacleAt&&!G.paused&&!G.stranded){G.obstacleAt+=20;obstacleEvent()}
+ if(G.dist>=G.obstacleAtDist&&!G.paused&&!G.stranded){G.obstacleAtDist+=220;obstacleEvent()}
  renderKarts();updateHUD();
 }
 function spawnCone(){
@@ -1118,7 +1120,7 @@ function obstacleQuiz(fromWheel){
  showOverlay('<h2>Chinese Question</h2><div class="timer" id="quiz-limit" style="font-size:22px;padding:0 16px">10</div>'+
   '<div class="prompt"><div class="pic q-pic"></div><div class="en q-en"></div><div class="hint q-hint"></div></div>'+
   '<div class="opts q-opts"></div><div class="feedback q-feedback"></div>'+
-  '<p class="note">Correct: +6 seconds of fuel. Wrong: crash for 2 seconds!</p>');
+  '<p class="note">Correct: +6 seconds of fuel and +1 second of distance. Wrong: crash and -1 second of distance!</p>');
  var answered=false,ql=10;
  var qiv=every(function(){
    ql--;var el=$("quiz-limit");
@@ -1126,15 +1128,17 @@ function obstacleQuiz(fromWheel){
    if(ql<=0&&!answered){answered=true;clearInterval(qiv);
      G.stats.total++;G.stats.wrong++;G.stats.timeMs+=10000;
      if(quizState)quizState.locked=true;
+     G.dist=Math.max(0,G.dist-12);
      hideOverlay();crashCar();
-     $("race-msg").textContent="⏰ Time up! Back to driving!";
+     $("race-msg").textContent="⏰ Time up! Back to driving! -1 second of distance";
    }
  },1000);
  var ctl=renderQuestion($("sheet"),q,function(correct){
    if(answered)return;answered=true;clearInterval(qiv);
    later(function(){
-     if(correct){G.fuel+=6;cheer();$("race-msg").textContent="✅ Correct! +6 seconds of fuel!";resumeDriving()}
-     else{hideOverlay();crashCar()}
+     if(correct){G.fuel+=6;G.dist+=12;cheer();$("race-msg").textContent="✅ Correct! +6 seconds of fuel, +1 second of distance!";resumeDriving()}
+     else{G.dist=Math.max(0,G.dist-12);hideOverlay();crashCar();
+       $("race-msg").textContent="💥 Wrong! -1 second of distance. Crash! Back in 2 seconds…"}
      updateHUD();
    },900);
  });
@@ -1149,14 +1153,14 @@ function refuelQuiz(){
  $("race-msg").textContent="⛽ Out of fuel! Answer questions for 15 seconds!";beep(520,.2);
  var gained=0,left=15;
  showOverlay('<h2>⛽ Out of Fuel!</h2><div class="timer" id="refuel-timer">15</div>'+
-  '<div class="fuellabel" id="refuel-gained">Fuel earned: 0 seconds (+3 each)</div>'+
+  '<div class="fuellabel" id="refuel-gained">Fuel earned: 0 seconds (+15 each)</div>'+
   '<div class="prompt"><div class="pic q-pic"></div><div class="en q-en"></div><div class="hint q-hint"></div></div>'+
   '<div class="opts q-opts"></div><div class="feedback q-feedback"></div>');
  function nextQ(){
    if(left<=0)return;
    var q=makeQuestion();quizState={locked:false};
    renderQuestion($("sheet"),q,function(correct){
-     if(correct){gained+=3;var el=$("refuel-gained");if(el)el.textContent="Fuel earned: "+gained+" seconds (+3 each)"}
+     if(correct){gained+=15;var el=$("refuel-gained");if(el)el.textContent="Fuel earned: "+gained+" seconds (+15 each)"}
      later(nextQ,600);
    });
  }
